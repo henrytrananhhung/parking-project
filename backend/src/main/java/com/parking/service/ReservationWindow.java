@@ -15,7 +15,7 @@ import com.parking.exception.ErrorCode;
 /**
  * Reservations for tomorrow open daily at {@code open-time} (business timezone) and stay open until midnight.
  * The target date is always computed on the server, never taken from the client.
- * Demo deployments set RESERVATION_OPEN_TIME=00:00 (same rules, open all day) - there is no API override.
+ * The local and demo profiles default to 00:00 (same rules, open all day) - there is no API override.
  */
 @Component
 public class ReservationWindow {

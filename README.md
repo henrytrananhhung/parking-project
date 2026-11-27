@@ -31,8 +31,8 @@ Docs: [architecture](docs/architecture.md) · [decisions & pending mentor questi
 docker compose up -d                          # PostgreSQL 17 on :15432, Redis 7.2 on :6379 (password: parking)
 
 cd backend
-$env:RESERVATION_OPEN_TIME = '00:00'          # optional: reserve at any time of day
-.\gradlew.bat bootRun                         # API on http://localhost:8080 (profile: local)
+.\gradlew.bat bootRun                         # API on http://localhost:8080 (profile: local, window open all day;
+                                              # $env:RESERVATION_OPEN_TIME = '20:00' for the real rule)
 
 cd ..\frontend
 npm install
@@ -44,11 +44,12 @@ npm start                                     # UI on http://localhost:4200, pro
 ```powershell
 cd backend
 .\gradlew.bat test              # 78 unit tests (JUnit 5 + Mockito); no Docker, GCP or network needed
-.\gradlew.bat integrationTest   # 74 integration tests (Testcontainers PostgreSQL + Redis); Docker required
+.\gradlew.bat integrationTest   # 75 integration tests (Testcontainers PostgreSQL + Redis); Docker required
 ```
 
 Unit tests mock repositories and the KMS-backed `PasswordCipher`; time comes from `Clock.fixed`.
-Integration tests prove what mocks cannot: a 150-user race for the 80 spaces, concurrent reservations for the same space or
+Integration tests prove what mocks cannot: a 150-user race for the 80 spaces, a 100-user race for one space over real
+authenticated HTTP (one 201, the rest 409, only the winner charged), concurrent reservations for the same space or
 vehicle, concurrent balance deductions, retries and double submits (idempotency), rollback after the debit, connection-pool
 exhaustion, the real 20:00 window (driven by a movable test clock), HTTP status codes, and concurrent demo seeding.
 After every integration test, a check verifies that each balance equals its ledger total and every reservation was charged once.

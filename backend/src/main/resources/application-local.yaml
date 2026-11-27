@@ -6,5 +6,8 @@ spring:
     password: parking
 
 parking:
+  reservation:
+    # Open all day for local testing (same rules, tomorrow's date only). GCP keeps the 20:00 default from application.yaml.
+    open-time: ${RESERVATION_OPEN_TIME:00:00}
   redis:
     password: ${REDIS_PASSWORD:parking}

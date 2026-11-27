@@ -84,6 +84,9 @@ public class ReservationService {
      *
      * <ol>
      * <li>Window check (no I/O): "closed" answers never touch Redis or the database.</li>
+     * <li>Unknown space (no I/O once the space ids are loaded at startup): {@code SPACE_NOT_FOUND} before Redis, a
+     * lock, a permit or the database, whatever the vehicle's state. It takes precedence over the vehicle errors, so
+     * the answer cannot depend on what the cache holds.</li>
      * <li>If committed reservations decide the outcome (space or vehicle already reserved), answer it without a
      * transaction (see {@link #answerFromCommittedFacts}).</li>
      * <li>Otherwise wait in the space's FIFO queue (bounded), check again, then take a reservation permit
@@ -103,14 +106,14 @@ public class ReservationService {
         // Checked before anything else: answering "closed" to everyone clicking at 19:59
         // must not take a connection from the pool.
         LocalDate date = window.requireOpen();
+        // Arbitrary ids must not create Redis lock keys or use a reservation permit.
+        if (!stateCache.isKnownSpace(spaceId)) {
+            throw new BusinessException(ErrorCode.SPACE_NOT_FOUND);
+        }
         Optional<ReservationResponse> decided = answerFromCommittedFacts(
                 stateCache.lookup(date, spaceId, vehicleId), userId, vehicleId, spaceId, date);
         if (decided.isPresent()) {
             return decided.get();
-        }
-        if (!stateCache.isKnownSpace(spaceId)) { // seat not exist should throw exception for simpler
-            // No lock key for arbitrary ids: the transaction answers exactly as before (e.g. SPACE_NOT_FOUND).
-            return bookWithPermit(userId, vehicleId, spaceId, date);
         }
         LockedAttempt attempt;
         try {

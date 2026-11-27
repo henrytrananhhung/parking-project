@@ -270,16 +270,25 @@ class ReservationServiceTest {
     }
 
     @Test
-    void unknownSpaceIsDecidedByTheDatabaseWithoutCreatingALock() {
+    void unknownSpaceIsRejectedBeforeRedisLockPermitOrDatabase() {
         when(stateCache.isKnownSpace(999)).thenReturn(false);
+
+        assertThatThrownBy(() -> serviceAt(OPEN_INSTANT).reserve(USER, VEHICLE, 999))
+                .extracting(ReservationServiceTest::codeOf).isEqualTo(ErrorCode.SPACE_NOT_FOUND);
+        verify(stateCache, never()).lookup(any(), anyLong(), anyLong());
+        verifyNoInteractions(spaceLocks, dbPermits, reservations, vehicles, wallets, ledger, events);
+    }
+
+    @Test
+    void transactionStillReportsAnUnknownSpaceFromTheForeignKey() {
+        // Defense in depth: the service rejects unknown spaces first, but the transaction alone stays correct.
         ownsVehicle();
         when(reservations.insertIfFree(999, VEHICLE, USER, TOMORROW, PRICE)).thenThrow(new DataIntegrityViolationException(
                 "insert or update on table \"reservations\" violates foreign key constraint \"reservations_space_id_fkey\""));
 
-        assertThatThrownBy(() -> serviceAt(OPEN_INSTANT).reserve(USER, VEHICLE, 999))
+        assertThatThrownBy(() -> new ReservationBookingService(reservations, vehicles, wallets, ledger, events, PRICE)
+                .book(USER, VEHICLE, 999, TOMORROW))
                 .extracting(ReservationServiceTest::codeOf).isEqualTo(ErrorCode.SPACE_NOT_FOUND);
-        verifyNoInteractions(spaceLocks);
-        verify(dbPermits).callWithPermit(any());
         assertNothingCharged();
     }
 

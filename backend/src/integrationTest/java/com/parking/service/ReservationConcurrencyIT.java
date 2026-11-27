@@ -28,6 +28,8 @@ class ReservationConcurrencyIT extends IntegrationTestSupport {
 
     @Autowired
     ReservationService reservationService;
+    @Autowired
+    ReservationBookingService booking;
 
     @Test
     void manyUsersRacingForTheSameSpace_exactlyOneWinsAndOnlyTheWinnerPays() throws Exception {
@@ -201,11 +203,14 @@ class ReservationConcurrencyIT extends IntegrationTestSupport {
     }
 
     @Test
-    void unknownSpaceIsRejectedByTheForeignKeyWithoutCharging() {
+    void unknownSpaceIsRejectedWithoutCharging() {
         long userId = newUser("lost", new BigDecimal("10"));
         long vehicleId = newVehicle(userId, "LOST001");
 
         assertThatThrownBy(() -> reservationService.reserve(userId, vehicleId, 81))
+                .extracting(e -> ((BusinessException) e).code()).isEqualTo(ErrorCode.SPACE_NOT_FOUND);
+        // The service rejects it before the transaction; the transaction alone still gets it right (foreign key).
+        assertThatThrownBy(() -> booking.book(userId, vehicleId, 81, businessToday().plusDays(1)))
                 .extracting(e -> ((BusinessException) e).code()).isEqualTo(ErrorCode.SPACE_NOT_FOUND);
         assertThat(balanceCents(userId)).isEqualTo(1000L);
         assertThat(count("SELECT count(*) FROM reservations")).isZero();

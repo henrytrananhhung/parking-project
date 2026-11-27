@@ -1,6 +1,7 @@
 <#
-  Load test of the DEPLOYED Cloud Run service, k6 running on this machine (Windows PowerShell 5.1 or later).
-  Never uses Docker or the local lt.sh stack. Results: infra/loadtest/results/gcp/<NAME>.* (local runs: results/).
+  Load test of the DEPLOYED Cloud Run service, k6 running on this machine or, with -InGcp, on a Cloud Build worker in
+  the service's region (Windows PowerShell 5.1 or later). Never uses Docker or the local lt.sh stack.
+  Results: infra/loadtest/results/gcp/<NAME>.* (local runs: results/).
   The runbook (prerequisites, a full session, costs): infra/loadtest/README.md, section 4.
 
     .\infra\loadtest\lt-gcp.ps1 preflight              read-only: service, M3, scaling, Cloud SQL + Redis via the bastion, lot
@@ -9,7 +10,10 @@
                                                        clear their Redis cache, replace the instances; checks 80/80 free
     .\infra\loadtest\lt-gcp.ps1 run NAME [-Rate 1500] [-Duration 180s] [-PreVus 2000] [-MaxVus 2000] [-WarmupDuration 60s]
                                                        refuses unless 80/80 free; warm-up, measured run, audit, monitoring, report
-    .\infra\loadtest\lt-gcp.ps1 report NAME            iterations, throughput, latency, outcomes, resources, audit
+    .\infra\loadtest\lt-gcp.ps1 run NAME -InGcp [-BuildMachine e2-highcpu-8]
+                                                       the same, k6 on Cloud Build (cloudbuild-k6.yaml + k6-gcp.sh): the load
+                                                       does not depend on this machine's connection
+    .\infra\loadtest\lt-gcp.ps1 report NAME           iterations, throughput, latency, outcomes, resources, audit
     .\infra\loadtest\lt-gcp.ps1 monitor NAME           Cloud Run / Cloud SQL / Memorystore metrics of the run's window
     .\infra\loadtest\lt-gcp.ps1 verify [NAME]          money/booking audit, load-test rows, demo data unchanged (read-only)
     .\infra\loadtest\lt-gcp.ps1 cleanup                end of session: remove ALL load-test data (+ cache and instances),
@@ -19,6 +23,8 @@
   in infra/loadtest/.gcp/ (git-ignored, deleted by cleanup). The JWT signing key never leaves Secret Manager.
   Database and Redis are private: SQL (psql) and the one Redis command go through an IAP SSH tunnel to the existing
   bastion, with the existing db-password and redis-password secrets read into memory only. Nothing is ever printed.
+  -InGcp uploads the k6 scripts and users.json to a prefix of its own in gs://<project>-loadtest (no public access, no
+  soft delete) and deletes everything under it after the run; the tokens never appear in build logs or settings.
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -36,6 +42,12 @@ param(
     [int]$Users = 5000,
     [int]$SeedBatch = 50,
     [switch]$Force,                    # cleanup without the confirmation prompt
+    [switch]$InGcp,                    # run: k6 on a Cloud Build worker in $Region instead of this machine
+    # -InGcp: the Cloud Build machine. Empty: Cloud Build's default, e2-standard-2 (2 vCPUs), the only type this
+    # project may use in asia-southeast1 (larger ones fail "due to quota restrictions"); k6 saturates it at about
+    # 500 requests/s. e2-highcpu-8 / e2-highcpu-32 only where the project's default-pool quota allows them.
+    [ValidateSet('', 'e2-highcpu-8', 'e2-highcpu-32')]
+    [string]$BuildMachine = '',
     [string]$ProjectId = 'parking-project-demo-2026',
     [string]$Region = 'asia-southeast1'
 )
@@ -62,8 +74,12 @@ $RedisPort = 16379
 $QuietSeconds = 60              # the Cloud Run request timeout: no request of a finished k6 run outlives it
 $NormalMinInstances = 1         # restored by cleanup (a test session raises it to 8)
 $MonitoringDelaySeconds = 240   # Cloud Monitoring needs a few minutes before the last minute of a run is readable
+$BuildBucket = "$ProjectId-loadtest"            # -InGcp staging: scripts and tokens in, results out; emptied after each run
+$BuildTag = 'lt-gcp'                            # the tag of every load-test build (cloudbuild-k6.yaml)
+$BuildRunning = @('PENDING', 'QUEUED', 'WORKING')
 $script:Tunnel = $null
 $script:DbPassword = $null
+$script:BuildAccount = $null
 
 # ---------------------------------------------------------------------------------------------------------------
 # Helpers: native commands, gcloud, files
@@ -214,16 +230,223 @@ function Invoke-K6([string]$Script, [string]$OutBase, [hashtable]$Vars, [switch]
 }
 
 function Wait-Quiet {
-    # Reset and cleanup must not race with load-test reservations: no k6 running on this machine, and no request of the
-    # last run still being processed by Cloud Run (60 s, its request timeout, after k6 ended).
+    # Reset and cleanup must not race with load-test reservations: no k6 running on this machine or on Cloud Build
+    # (an -InGcp build outlives this script after Ctrl+C or a closed window), and no request of the last run still being
+    # processed by Cloud Run (60 s, its request timeout, after k6 or the build ended).
     if (Get-Process -Name k6 -ErrorAction SilentlyContinue) { throw 'k6 is still running: let it finish (or stop it) first.' }
+    $running = @(Get-LoadTestBuilds -Ongoing)
+    if ($running.Count -gt 0) {
+        $ids = ($running | ForEach-Object { $_.id }) -join ' '
+        throw "Load-test Cloud Build still running ($ids): let it finish, or stop it: gcloud builds cancel $ids --region=$Region"
+    }
+    $last = $null
     if (Test-Path $LastK6File) {
         $last = [DateTimeOffset]::Parse((Get-Content -LiteralPath $LastK6File -Raw).Trim(), [Globalization.CultureInfo]::InvariantCulture).UtcDateTime
+    }
+    foreach ($b in @(Get-LoadTestBuilds)) {
+        if ($b.status -in $BuildRunning) { throw "Load-test Cloud Build $($b.id) is $($b.status): let it finish, or stop it: gcloud builds cancel $($b.id) --region=$Region" }
+        if ($b.finishTime) {
+            $finished = ConvertTo-UtcTime $b.finishTime
+            if (-not $last -or $finished -gt $last) { $last = $finished }
+        }
+    }
+    if ($last) {
         $wait = [int][Math]::Ceiling(($last.AddSeconds($QuietSeconds) - (Get-Date).ToUniversalTime()).TotalSeconds)
         if ($wait -gt 0) {
             Write-Host "  waiting $wait s: requests of the last k6 run may still be finishing on Cloud Run"
             Start-Sleep -Seconds $wait
         }
+    }
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# Cloud Build (-InGcp): k6 on a worker in $Region instead of this machine
+# ---------------------------------------------------------------------------------------------------------------
+
+function ConvertTo-UtcTime($Value) {
+    # A time from gcloud JSON: a string in Windows PowerShell 5.1, already a DateTime in PowerShell 7.
+    if ($Value -is [datetime]) { return $Value.ToUniversalTime() }
+    return [DateTimeOffset]::Parse("$Value", [Globalization.CultureInfo]::InvariantCulture).UtcDateTime
+}
+
+function Get-LoadTestBuilds([switch]$Ongoing) {
+    # The load-test builds (tag lt-gcp) in $Region: every running one (-Ongoing), else the 10 most recent. Throws when
+    # Cloud Build cannot be asked: reset and cleanup must not assume that no load is running.
+    $ErrorActionPreference = 'Continue'
+    $listArgs = @('builds', 'list', "--region=$Region", "--project=$ProjectId", "--filter=tags:$BuildTag", '--format=json', '--quiet')
+    $listArgs += $(if ($Ongoing) { '--ongoing' } else { '--limit=10' })
+    $output = & gcloud @listArgs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $errors = (@($output | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }) -join ' ').Trim()
+        throw "Cannot list the load-test Cloud Builds ($errors): reset and cleanup must know that none is running."
+    }
+    $json = (@($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }) -join "`n").Trim()
+    if ($json) { foreach ($b in ($json | ConvertFrom-Json)) { $b } }
+}
+
+function Get-BuildAccessProblems {
+    # What -InGcp needs once: the bucket gs://$BuildBucket, and the Cloud Build service account allowed to read the
+    # staged source (storage.objects.get) and to upload the results (storage.objects.create) in it. Read-only: checks the
+    # account's own grants in the project and bucket IAM policies (not group, folder or organization grants, not deny
+    # policies; the first run proves the rest). Returns the problems, each with the command that fixes it.
+    $default = Get-GcloudJson builds get-default-service-account --region $Region
+    if (-not ($default -and $default.serviceAccountEmail)) {
+        return "Cannot read the Cloud Build default service account (gcloud builds get-default-service-account --region=$Region)."
+    }
+    $sa = ("$($default.serviceAccountEmail)" -split '/')[-1]
+    $script:BuildAccount = $sa
+    if (-not (Get-GcloudJson storage buckets describe "gs://$BuildBucket")) {
+        return ("Bucket gs://$BuildBucket not found. Create it once ($Region, no public access, no soft delete: deleted tokens are gone):`n" +
+            "    gcloud storage buckets create gs://$BuildBucket --project=$ProjectId --location=$Region --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=0")
+    }
+    if ($sa -like '*@cloudbuild.gserviceaccount.com') { return }   # legacy Cloud Build account: storage access in its project by default
+    $projectPolicy = Get-GcloudJson projects get-iam-policy $ProjectId
+    $bucketPolicy = Get-GcloudJson storage buckets get-iam-policy "gs://$BuildBucket"
+    if (-not $projectPolicy -or -not $bucketPolicy) {
+        return "Cannot read the IAM policies of project $ProjectId and gs://${BuildBucket}: the access of $sa is unverified."
+    }
+    $member = "serviceAccount:$sa"
+    $roles = @(@($projectPolicy.bindings) + @($bucketPolicy.bindings) | Where-Object { $_ -and @($_.members) -contains $member } |
+        ForEach-Object { $_.role } | Sort-Object -Unique)
+    $granted = @{}
+    $ErrorActionPreference = 'Continue'
+    foreach ($role in $roles) {
+        # @(...) around the whole if: a one-element result would otherwise become a string, splatted character by character.
+        $describe = @(if ($role -match '^projects/[^/]+/roles/(.+)$') { $Matches[1], "--project=$ProjectId" } else { $role })
+        $json = & gcloud iam roles describe @describe --format=json 2>$null
+        if ($LASTEXITCODE -ne 0) { return "Cannot read role $role (granted to $sa): its permissions are unverified." }
+        foreach ($p in (($json -join "`n") | ConvertFrom-Json).includedPermissions) { $granted[$p] = $true }
+    }
+    foreach ($need in @(@('storage.objects.get', 'roles/storage.objectViewer', 'read the staged source'),
+            @('storage.objects.create', 'roles/storage.objectCreator', 'upload the results'))) {
+        if (-not $granted[$need[0]]) {
+            "Cloud Build account $sa lacks $($need[0]) on gs://$BuildBucket (to $($need[2])). Grant it on the bucket only:`n" +
+            "    gcloud storage buckets add-iam-policy-binding gs://$BuildBucket --member=$member --role=$($need[1])"
+        }
+    }
+}
+
+function Remove-BuildUpload([string]$Prefix) {
+    # Deletes everything under $Prefix (staged scripts, users.json, results), then lists it again. Reports success only
+    # when that listing worked and found nothing; returns $true in that case.
+    $ErrorActionPreference = 'Continue'
+    $null = & gcloud storage rm --recursive $Prefix "--project=$ProjectId" --quiet 2>&1
+    $output = & gcloud storage ls "$Prefix/**" "--project=$ProjectId" 2>&1
+    $code = $LASTEXITCODE
+    $objects = @($output | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] } | ForEach-Object { "$_".Trim() } | Where-Object { $_ -like 'gs://*' })
+    $errors = (@($output | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] }) -join ' ').Trim()
+    if ($code -eq 0 -and $objects.Count -eq 0) { Write-Host "  uploaded files: none left under $Prefix"; return $true }
+    if ($code -ne 0 -and $errors -match 'matched no objects') { Write-Host "  uploaded files: none left under $Prefix"; return $true }
+    if ($code -ne 0 -and $errors -match '404|not found|does not exist') { Write-Host "  uploaded files: none (bucket gs://$BuildBucket does not exist)"; return $true }
+    if ($objects.Count -gt 0) {
+        Write-Host "  uploaded files NOT deleted: $($objects.Count) objects left under $Prefix. Delete them: gcloud storage rm --recursive $Prefix" -ForegroundColor Yellow
+    } else {
+        Write-Host "  uploaded files UNVERIFIED: listing $Prefix failed ($errors). Check: gcloud storage ls $Prefix/**" -ForegroundColor Yellow
+    }
+    return $false
+}
+
+function Stop-LoadTestBuild([string]$BuildId) {
+    # Cancels a load-test build and waits up to 2 minutes until Cloud Build reports it stopped, so the load has really
+    # ended. Reset and cleanup refuse while a load-test build still runs (Wait-Quiet).
+    Write-Host "  cancelling Cloud Build $BuildId (the load must stop)"
+    $ErrorActionPreference = 'Continue'
+    $null = & gcloud builds cancel $BuildId "--region=$Region" "--project=$ProjectId" --quiet 2>&1
+    $deadline = (Get-Date).AddMinutes(2)
+    do {
+        $b = Get-GcloudJson builds describe $BuildId --region $Region
+        if ($b -and $b.status -notin $BuildRunning) { Write-Host "  Cloud Build $BuildId stopped: $($b.status)"; return }
+        Start-Sleep -Seconds 3
+    } while ((Get-Date) -lt $deadline)
+    Write-Host "  could NOT confirm that Cloud Build $BuildId stopped; reset and cleanup refuse until it has. Check: gcloud builds describe $BuildId --region=$Region" -ForegroundColor Yellow
+}
+
+function Invoke-K6Build([string]$OutBase, [string]$Url, [int]$WarmRate, [int]$TimeoutSeconds) {
+    # The warm-up and the measured run on a Cloud Build worker in $Region (cloudbuild-k6.yaml runs k6-gcp.sh). Uploads
+    # only the k6 scripts and users.json, from a staging directory of this run's own, to a prefix of this run's own;
+    # fetches the results from there. Whatever happens (failure, Ctrl+C): a build still running is cancelled and
+    # confirmed stopped, then the staging directory and everything under the prefix are deleted.
+    # Returns the k6 exit code (the benchmark verdict), or -1 when k6 reported none (the build itself failed).
+    $runId = "$Name-$((Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'))"
+    $prefix = "gs://$BuildBucket/loadtest/$runId"
+    $stage = Join-Path $PrivateDir "cloudbuild-$runId"      # inside .gcp/ (git-ignored), where the tokens already live
+    $source = Join-Path $stage 'source'
+    $download = Join-Path $stage 'download'
+    $machine = if ($BuildMachine) { $BuildMachine } else { 'default (e2-standard-2)' }
+    if (Test-Path $stage) { throw "$stage already exists: run again in a second." }
+    $buildId = $null
+    $build = $null
+    try {
+        New-Item -ItemType Directory -Force (Join-Path $source 'lib'), $download | Out-Null
+        Copy-Item -LiteralPath (Join-Path $Here 'load-stress-test-gcp.js'), (Join-Path $Here 'k6-gcp.sh') -Destination $source
+        Copy-Item -LiteralPath (Join-Path $Here 'lib\stress-workload.js') -Destination (Join-Path $source 'lib')
+        Copy-Item -LiteralPath $UsersFile -Destination (Join-Path $source 'users.json')
+        # Upload exactly the staged files (without a .gcloudignore, gcloud derives one from .gitignore files).
+        Set-Content -LiteralPath (Join-Path $source '.gcloudignore') -Value '.gcloudignore' -Encoding ascii
+        $subs = @("_NAME=$Name", "_BASE_URL=$Url", "_RATE=$Rate", "_DURATION=$Duration", "_PRE_VUS=$PreVus", "_MAX_VUS=$MaxVus",
+            "_OPEN_SECONDS=$OpenSeconds", "_WARMUP_RATE=$WarmRate", "_WARMUP_DURATION=$WarmupDuration", "_RESULTS=$prefix/results/") -join ','
+        $submit = @('builds', 'submit', $source, "--config=$(Join-Path $Here 'cloudbuild-k6.yaml')", "--region=$Region",
+            "--project=$ProjectId", "--gcs-source-staging-dir=$prefix/source", "--substitutions=$subs",
+            "--timeout=${TimeoutSeconds}s", '--async', '--format=json')
+        if ($BuildMachine) { $submit += "--machine-type=$BuildMachine" }
+        Write-Host "== Cloud Build ($Region, machine $machine): uploading the k6 scripts and the load-test tokens to $prefix"
+        $ErrorActionPreference = 'Continue'
+        $submitted = & gcloud @submit        # stderr (upload progress, errors) goes straight to the console
+        if ($LASTEXITCODE -ne 0) {
+            $hint = if ($BuildMachine) {
+                " If it says 'quota restrictions': this project may not use $BuildMachine in $Region. Run without -BuildMachine" +
+                ' (2 vCPUs, about 500 requests/s at most), or run k6 from this machine on a wired connection (without -InGcp).'
+            } else { '' }
+            throw "gcloud builds submit failed (see above): nothing ran.$hint"
+        }
+        $created = (@($submitted) -join "`n") | ConvertFrom-Json
+        $buildId = if ($created.id) { $created.id } else { $created.metadata.build.id }   # a build, or its operation
+        if (-not $buildId) { throw "gcloud builds submit returned no build id: check that no load-test build runs: gcloud builds list --region=$Region --ongoing" }
+        Write-Host "== Cloud Build $buildId started; k6 output follows (Ctrl+C cancels the build)"
+        $previous = [Console]::OutputEncoding
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        try { & gcloud builds log $buildId "--region=$Region" "--project=$ProjectId" --stream | ForEach-Object { Write-Host $_ } }
+        finally { [Console]::OutputEncoding = $previous }
+        $deadline = (Get-Date).AddSeconds($TimeoutSeconds + 300)
+        while ($true) {   # the log stream can end early or be unavailable: wait for the build itself
+            $build = Get-GcloudJson builds describe $buildId --region $Region
+            if ($build -and $build.status -notin $BuildRunning) { break }
+            if ((Get-Date) -gt $deadline) { throw "Cloud Build $buildId has not finished after its timeout." }
+            Start-Sleep -Seconds 10
+        }
+        if ($build.status -eq 'SUCCESS') {
+            Write-Host "== Cloud Build $buildId`: SUCCESS (the load generator ran and uploaded its results; the benchmark verdict is k6's)"
+        } else {
+            Write-Host "== Cloud Build $buildId`: $($build.status): the load generator did not complete (no benchmark verdict). Log: $($build.logUrl)" -ForegroundColor Yellow
+        }
+        $null = & gcloud storage cp --recursive "$prefix/results" $download "--project=$ProjectId" 2>&1
+        # Files picked by name, wherever the artifact upload put them; nothing else leaves the download directory.
+        $pattern = "^$([regex]::Escape($Name))(-warmup)?\.(json|txt)$|^$([regex]::Escape($Name))\.generator\.csv$"
+        $fetched = @(Get-ChildItem -LiteralPath $download -Recurse -File | Where-Object { $_.Name -match $pattern })
+        foreach ($f in $fetched) { Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $ResultsDir $f.Name) }
+        if ($fetched.Count -eq 0) { Write-Host "  no results came back from $prefix/results" -ForegroundColor Yellow }
+        $code = -1
+        $envLines = @("cloud_build=$buildId status=$($build.status) region=$Region machine=$machine log=$($build.logUrl)")
+        $windowFile = Get-ChildItem -LiteralPath $download -Recurse -File -Filter "$Name.window.txt" | Select-Object -First 1
+        if ($windowFile) {
+            $w = @{}
+            foreach ($line in Get-Content -LiteralPath $windowFile.FullName) {
+                $i = $line.IndexOf('=')
+                if ($i -gt 0) { $w[$line.Substring(0, $i)] = $line.Substring($i + 1) }
+            }
+            if ("$($w['k6_exit_code'])" -match '^\d+$') { $code = [int]$w['k6_exit_code'] }
+            $envLines = @("run_started=$($w['run_started'])", "run_ended=$($w['run_ended'])", "k6_exit_code=$code",
+                "k6=$($w['k6_version']) on Cloud Build $Region, machine $machine") + $envLines
+        }
+        $envLines | Out-File -FilePath "$OutBase.env.txt" -Encoding utf8 -Append
+        return $code
+    } finally {
+        if ($buildId -and -not ($build -and $build.status -notin $BuildRunning)) { Stop-LoadTestBuild $buildId }
+        Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path $stage) { Write-Host "  could NOT delete the local staging copy $stage (it holds the tokens): delete it by hand" -ForegroundColor Yellow }
+        $null = Remove-BuildUpload $prefix
+        New-Item -ItemType Directory -Force $PrivateDir | Out-Null
+        (Get-Date).ToUniversalTime().ToString('o') | Set-Content -LiteralPath $LastK6File -Encoding ascii
     }
 }
 
@@ -424,6 +647,11 @@ function Invoke-Preflight {
     Write-Host "== Cloud SQL $SqlInstance`: $(Get-SqlSummary)"
     $redisSummary = Get-RedisSummary
     Write-Host "== Memorystore $RedisInstance`: $redisSummary"
+    Write-Host "== Cloud Build for run -InGcp ($Region, bucket gs://$BuildBucket)"
+    $problems = @(Get-BuildAccessProblems)
+    if ($script:BuildAccount) { Write-Host "    build service account: $script:BuildAccount" }
+    if ($problems.Count -eq 0) { Write-Host '    ready: the account can read the staged source and upload the results (project and bucket IAM)' }
+    $problems | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
 
     Write-Host "== Through the bastion (read-only)"
     $hasPsql = $true
@@ -516,7 +744,18 @@ function Invoke-Verify([string]$OutFile = '') {
 
 function Invoke-Run {
     if (-not $Name) { throw 'run needs a NAME, e.g.: lt-gcp.ps1 run gcp-1500' }
-    Assert-K6
+    if ($InGcp) {
+        if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw 'With -InGcp, NAME may only contain letters, digits, ".", "_" and "-" (it names the files on Cloud Build).' }
+        $problems = @(Get-BuildAccessProblems)
+        if ($problems.Count -gt 0) { throw "run -InGcp is not set up yet:`n$($problems -join "`n")" }
+        $running = @(Get-LoadTestBuilds -Ongoing)
+        if ($running.Count -gt 0) {
+            $ids = ($running | ForEach-Object { $_.id }) -join ' '
+            throw "A load-test Cloud Build is still running ($ids): let it finish, or stop it: gcloud builds cancel $ids --region=$Region"
+        }
+    } else {
+        Assert-K6
+    }
     $url = Resolve-BaseUrl
     $seeded = Read-UsersFile
     if (-not $seeded) { throw 'No load-test users: run lt-gcp.ps1 seed first.' }
@@ -524,7 +763,7 @@ function Invoke-Run {
     $out = Join-Path $ResultsDir $Name
     if (Test-Path "$out.json") { throw "results/gcp/$Name.json exists: choose another NAME." }
     $warmSeconds = ConvertTo-Seconds $WarmupDuration
-    $null = ConvertTo-Seconds $Duration
+    $runSeconds = ConvertTo-Seconds $Duration
     $warmRate = $WarmupRate
     if ($warmRate -le 0) { $warmRate = [int][Math]::Ceiling($Rate / 2) }
     Assert-EmptyLot
@@ -532,7 +771,7 @@ function Invoke-Run {
     $svc = Get-ServiceInfo
     @(
         'target=gcp', 'script=load-stress-test-gcp.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
-        "git=$(Get-GitRevision)", "k6=$(Get-NativeText k6 version)", "base_url=$url",
+        "git=$(Get-GitRevision)", "k6=$(if ($InGcp) { 'on Cloud Build (version below, after the run)' } else { Get-NativeText k6 version })", "base_url=$url",
         "cloud_run=revision=$($svc.Revision) cpu=$($svc.Cpu) memory=$($svc.Memory) concurrency=$($svc.Concurrency) min=$($svc.Min) max=$($svc.Max) cpu_throttling=$($svc.CpuThrottle) pool=$($svc.Env['DB_POOL_SIZE']) permits=$($svc.Env['PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS'])",
         "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
         "users=$($seeded.Count) batch=$($seeded.Tag) tokens_expire=$($seeded.ExpiresAt)",
@@ -540,23 +779,32 @@ function Invoke-Run {
         "warmup=$WarmupDuration at $warmRate/s"
     ) | Out-File -FilePath "$out.env.txt" -Encoding utf8
 
-    $vars = @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); PRE_VUS = $PreVus; MAX_VUS = $MaxVus; OPEN_SECONDS = $OpenSeconds }
-    if ($warmSeconds -gt 0) {
-        Write-Host "== Warm-up: reads only, $warmRate/s for $WarmupDuration"
-        $warm = $vars.Clone(); $warm.MODE = 'warmup'; $warm.RATE = $warmRate; $warm.DURATION = $WarmupDuration
-        $null = Invoke-K6 'load-stress-test-gcp.js' "$out-warmup" $warm
-        Start-Sleep -Seconds 5
+    if ($InGcp) {
+        # Warm-up, pause and measured run all happen in one build (k6-gcp.sh); it appends the run window to env.txt.
+        $code = Invoke-K6Build $out $url $warmRate ($warmSeconds + $runSeconds + 900)
+    } else {
+        $vars = @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); PRE_VUS = $PreVus; MAX_VUS = $MaxVus; OPEN_SECONDS = $OpenSeconds }
+        if ($warmSeconds -gt 0) {
+            Write-Host "== Warm-up: reads only, $warmRate/s for $WarmupDuration"
+            $warm = $vars.Clone(); $warm.MODE = 'warmup'; $warm.RATE = $warmRate; $warm.DURATION = $WarmupDuration
+            $null = Invoke-K6 'load-stress-test-gcp.js' "$out-warmup" $warm
+            Start-Sleep -Seconds 5
+        }
+        Write-Host "== Measured run: $Rate/s for $Duration"
+        $load = $vars.Clone(); $load.MODE = 'load'; $load.RATE = $Rate; $load.DURATION = $Duration
+        $started = (Get-Date).ToUniversalTime()
+        $code = Invoke-K6 'load-stress-test-gcp.js' $out $load
+        $ended = (Get-Date).ToUniversalTime()
+        @("run_started=$($started.ToString('o'))", "run_ended=$($ended.ToString('o'))", "k6_exit_code=$code") |
+            Out-File -FilePath "$out.env.txt" -Encoding utf8 -Append
     }
-    Write-Host "== Measured run: $Rate/s for $Duration"
-    $load = $vars.Clone(); $load.MODE = 'load'; $load.RATE = $Rate; $load.DURATION = $Duration
-    $started = (Get-Date).ToUniversalTime()
-    $code = Invoke-K6 'load-stress-test-gcp.js' $out $load
-    $ended = (Get-Date).ToUniversalTime()
-    @("run_started=$($started.ToString('o'))", "run_ended=$($ended.ToString('o'))", "k6_exit_code=$code") |
-        Out-File -FilePath "$out.env.txt" -Encoding utf8 -Append
-    if (-not (Test-Path "$out.json")) { throw "k6 wrote no summary (exit code $code): see results/gcp/$Name.txt" }
+    if (-not (Test-Path "$out.json")) {
+        throw "k6 wrote no summary (exit code $code): see results/gcp/$Name.txt$(if ($InGcp) { ' and the Cloud Build status above' })"
+    }
 
     Invoke-Verify "$out.audit.txt"
+    $endedText = Get-EnvValue "$out.env.txt" 'run_ended'
+    $ended = if ($endedText) { [DateTimeOffset]::Parse($endedText, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime } else { (Get-Date).ToUniversalTime() }
     $wait = [int]($ended.AddSeconds($MonitoringDelaySeconds) - (Get-Date).ToUniversalTime()).TotalSeconds
     if ($wait -gt 0) {
         Write-Host "== Waiting $wait s for Cloud Monitoring to ingest the run (Ctrl+C is safe: run 'monitor $Name' and 'report $Name' later)"
@@ -663,6 +911,8 @@ function Invoke-Report {
     $started = Get-Metric 'started_iterations'; $dropped = Get-Metric 'dropped_iterations'
     $completed = Get-Metric 'iterations{scenario:load}'
     $measure = Get-Metric 'completed_requests{window:measure}'; $drain = Get-Metric 'completed_requests{window:drain}'
+    $cloudBuild = Get-EnvValue "$out.env.txt" 'cloud_build'
+    $k6Code = "$(Get-EnvValue "$out.env.txt" 'k6_exit_code')"
     $lines = @(
         "== $Name (GCP Cloud Run): load-stress-test-gcp.js, RATE=$rate/s, DURATION=${duration}s",
         "target: $(Get-EnvValue "$out.env.txt" 'base_url')",
@@ -670,6 +920,7 @@ function Invoke-Report {
         "cloud sql: $(Get-EnvValue "$out.env.txt" 'cloud_sql')",
         "redis: $(Get-EnvValue "$out.env.txt" 'redis')",
         "users: $(Get-EnvValue "$out.env.txt" 'users'); git $(Get-EnvValue "$out.env.txt" 'git'); $(Get-EnvValue "$out.env.txt" 'k6')",
+        "cloud build: $(if ($cloudBuild) { "$cloudBuild (status: did the load generator run; the benchmark verdict is k6's, below)" } else { 'not used (k6 on this machine)' })",
         ("iterations: scheduled={0} (RATE x DURATION = {1}) started={2} completed={3} dropped={4} interrupted={5}" -f ($started + $dropped), ($rate * $duration), $started, $completed, $dropped, ($started - $completed)),
         ("throughput: {0:N1} requests/s completed within the {1} s window ({2} requests); {3:N1} iterations/s started" -f ($measure / $duration), $duration, $measure, ($started / $duration)),
         ("drain: {0} requests completed after the window; k6 http_reqs over the whole run incl. drain: {1:N1}/s" -f $drain, (Get-Metric 'http_reqs' 'rate')),
@@ -698,8 +949,13 @@ function Invoke-Report {
         }
     }
     if ($crossed.Count -eq 0) { $lines += '  none' } else { $lines += $crossed }
+    $lines += 'benchmark: ' + $(switch ($k6Code) {
+            '0' { 'PASSED (k6 exit code 0: every threshold met)' }
+            '99' { 'FAILED (k6 exit code 99: thresholds crossed, listed above)' }
+            '' { 'UNKNOWN (no k6 exit code recorded)' }
+            default { "ERROR (k6 exit code ${k6Code}: the run did not complete normally)" } })
     $txt = if (Test-Path "$out.txt") { Get-Content -LiteralPath "$out.txt" } else { @() }
-    $lines += @($txt | Where-Object { $_ -match 'seed batch .* spaces free|after the run: |^k6 exit code' } | ForEach-Object { ($_ -replace '^.*?(seed batch|after the run:)', '$1') -replace '"? source=console.*$', '' })
+    $lines += @($txt | Where-Object { $_ -match 'seed batch .* spaces free|after the run: |^k6 exit code|^load generator' } | ForEach-Object { ($_ -replace '^.*?(seed batch|after the run:)', '$1') -replace '"? source=console.*$', '' })
     if (Test-Path "$out.monitoring.txt") { $lines += Get-Content -LiteralPath "$out.monitoring.txt" }
     else { $lines += "resources: not collected yet: lt-gcp.ps1 monitor $Name" }
     if (Test-Path "$out.audit.txt") { $lines += Get-Content -LiteralPath "$out.audit.txt" | Where-Object { $_ -match 'database audit|demo data check' } }
@@ -727,15 +983,42 @@ function Invoke-Cleanup {
         & gcloud run services update $Service --region $Region --project $ProjectId --min $NormalMinInstances --quiet
         if ($LASTEXITCODE -ne 0) { throw 'gcloud run services update --min failed: run lt-gcp.ps1 cleanup again.' }
         $ErrorActionPreference = 'Stop'
+        $seeded = Read-UsersFile   # one token, kept in memory to check what it still opens once its user is gone
         $result = Invoke-Psql 'gcp-cleanup.sql'
         Write-Host (Format-Rows $result)
         Reset-ReservationCache $result[0].reservation_dates
         if (Test-Path $UsersFile) { Remove-Item -LiteralPath $UsersFile -Force }
+        # -InGcp leftovers (interrupted runs): local staging copies of the tokens, and anything still uploaded.
+        Get-ChildItem -LiteralPath $PrivateDir -Directory -Filter 'cloudbuild-*' | Remove-Item -Recurse -Force
+        $null = Remove-BuildUpload "gs://$BuildBucket/loadtest"
         $after = Invoke-Psql 'gcp-check.sql'
         Write-Host (Format-Rows $after)
         Write-Host (Compare-Fingerprint $after)
+        if ($seeded) { Test-TokenAfterCleanup $seeded }
     } finally {
         Close-Tunnel
+    }
+}
+
+function Test-TokenAfterCleanup($Seeded) {
+    # The load-test tokens are stateless JWTs (HS256, signed by the service, valid 12 h) and the service keeps no
+    # revocation list: deleting their users does not invalidate them. Shows what one of them still opens.
+    $status = @{}
+    foreach ($path in '/api/wallet', '/api/spaces') {
+        try {
+            $response = Invoke-WebRequest -Uri "$($Seeded.BaseUrl)$path" -Headers @{ Authorization = "Bearer $($Seeded.FirstToken)" } -UseBasicParsing -TimeoutSec 30
+            $status[$path] = [int]$response.StatusCode
+        } catch {
+            $status[$path] = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+        }
+    }
+    Write-Host "== Load-test token after cleanup: GET /api/wallet -> $($status['/api/wallet']), GET /api/spaces -> $($status['/api/spaces'])"
+    if ($status['/api/spaces'] -eq 200) {
+        Write-Host "   NOT revoked: until it expires ($($Seeded.ExpiresAt)) a load-test token still reads the lot board; anything that needs its user fails (the rows are gone)." -ForegroundColor Yellow
+    } elseif ($status['/api/spaces'] -eq 401) {
+        Write-Host '   rejected (401): the load-test tokens no longer work.'
+    } else {
+        Write-Host '   unexpected answer: check by hand.' -ForegroundColor Yellow
     }
 }
 

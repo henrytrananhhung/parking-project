@@ -7,9 +7,10 @@ Two targets, kept apart:
   [Stack configuration](#stack-configuration)) and k6 `grafana/k6:1.3.0` (4 CPUs). It never touches the docker-compose
   database, Cloud Run or any shared environment. These scripts reserve spaces, move money and sign their own JWTs, so
   never point them anywhere else. Results: `results/NAME.*`.
-- **GCP** ([section 4](#4-gcp-cloud-run-lt-gcpps1)): the deployed Cloud Run service, k6 on your machine, driven by
-  [lt-gcp.ps1](lt-gcp.ps1) from PowerShell. No Docker, no `lt.sh`. Same workload and pass criteria, its own users,
-  tokens issued by the service, demo data left alone. Results: `results/gcp/NAME.*`.
+- **GCP** ([section 4](#4-gcp-cloud-run-lt-gcpps1)): the deployed Cloud Run service, driven by
+  [lt-gcp.ps1](lt-gcp.ps1) from PowerShell; k6 runs on your machine or, with `-InGcp`, on a Cloud Build worker in the
+  service's region. No Docker, no `lt.sh`. Same workload and pass criteria, its own users, tokens issued by the
+  service, demo data left alone. Results: `results/gcp/NAME.*`.
 
 | File | Purpose |
 |---|---|
@@ -26,6 +27,8 @@ Two targets, kept apart:
 | [gcp-reset.sql](gcp-reset.sql) | GCP, before every benchmark: removes the load-test users' reservations and refunds them (users stay) |
 | [gcp-cleanup.sql](gcp-cleanup.sql) | GCP, end of session: deletes every load-test user (`gcplt-…`) and their rows, nothing else |
 | [lt-gcp.ps1](lt-gcp.ps1) | GCP runbook commands: preflight, seed, reset, run (warm-up + load + audit + monitoring + report), cleanup |
+| [cloudbuild-k6.yaml](cloudbuild-k6.yaml) | GCP, `run -InGcp`: the Cloud Build config that runs k6 (`grafana/k6:2.4.0`) on a worker in `asia-southeast1` |
+| [k6-gcp.sh](k6-gcp.sh) | GCP, `run -InGcp`: warm-up + measured run on the worker, the k6 exit code, and the load generator's CPU and memory |
 
 ## Prerequisites
 
@@ -189,10 +192,12 @@ load generator, not the application, is limiting the run.
 
 ## 4. GCP: Cloud Run (`lt-gcp.ps1`)
 
-k6 runs **on your machine** against the deployed service, driven from **PowerShell**. Same workload, outcome classes
-and pass criteria as section 1 (both use [lib/stress-workload.js](lib/stress-workload.js)), and, as locally, every
-measured run starts with all 80 spaces free, so local and GCP results compare directly. Nothing here uses Docker or
-`lt.sh`, and nothing needs a new GCP resource, setting or permission.
+k6 runs **on your machine** against the deployed service, driven from **PowerShell**; with **`run -InGcp`** it runs
+on a **Cloud Build** worker in `asia-southeast1` instead, so a slow connection (a phone hotspot) no longer limits or
+distorts the load. Same workload, outcome classes and pass criteria as section 1 (both use
+[lib/stress-workload.js](lib/stress-workload.js)), and, as locally, every measured run starts with all 80 spaces free,
+so local and GCP results compare directly. Nothing here uses Docker or `lt.sh`. Only `-InGcp` needs something new
+in GCP, once: a staging bucket and one bucket-level grant ([prerequisite 5](#prerequisites-once)).
 
 | | Local (`lt.sh`) | GCP (`lt-gcp.ps1`) |
 |---|---|---|
@@ -200,7 +205,7 @@ measured run starts with all 80 spaces free, so local and GCP results compare di
 | Authentication | JWTs signed by k6 with the stack's test secret | tokens **issued by the service** at registration, kept in `infra/loadtest/.gcp/` (git-ignored, deleted by `cleanup`). The JWT signing key never leaves Secret Manager |
 | Before each run | `reset`: truncate everything, flush Redis, restart the apps | `reset`: remove (and refund) only the load-test reservations, clear their Redis cache, replace the instances. Demo data stays |
 | SQL and Redis | `psql` / `redis-cli` in the containers | `psql` on your machine and one Redis command, through an IAP SSH tunnel to the existing **bastion**, with the existing `db-password` / `redis-password` secrets (memory only) |
-| Resources | `docker stats`, `pg_stat_activity` samples, actuator metrics | **Cloud Monitoring** (Cloud Run, Cloud SQL, Memorystore), read-only REST queries |
+| Resources | `docker stats`, `pg_stat_activity` samples, actuator metrics | **Cloud Monitoring** (Cloud Run, Cloud SQL, Memorystore), read-only REST queries; with `-InGcp` also the load generator's CPU and memory |
 | Results | `results/NAME.*` | `results/gcp/NAME.*` |
 
 ### Safety rules (enforced by the script)
@@ -213,6 +218,18 @@ measured run starts with all 80 spaces free, so local and GCP results compare di
   60 s (the Cloud Run request timeout) after the last k6 run ended, so no load-test request is still being processed.
   For anybody else reserving at that moment: only load-test rows are deleted, and in Redis only the reservation cache of
   the affected dates is removed (not `FLUSHDB`), so their space locks and permits stay intact.
+- **No load-test build left running.** `reset` and `cleanup` also refuse while any load-test Cloud Build (tag
+  `lt-gcp`) is queued or running, and wait 60 s after the last one finished. `run -InGcp` refuses while one runs.
+  Ctrl+C during `run -InGcp` cancels the build and waits until Cloud Build reports it stopped.
+- **`-InGcp` tokens.** Each run copies only `load-stress-test-gcp.js`, `lib/`, `k6-gcp.sh` and `users.json` into a
+  staging directory of its own (`.gcp/cloudbuild-<run>/`, git-ignored) and uploads them to a prefix of its own,
+  `gs://<project>-loadtest/loadtest/<run>/`. The bucket has no public access and no soft delete. After the run, even
+  after a failure or Ctrl+C, both are deleted. The deletion is reported only when a new listing finds nothing; a
+  failed listing is reported as UNVERIFIED. `cleanup` deletes leftovers of interrupted runs the same way. Tokens are
+  never in build logs or substitutions.
+- **Tokens are not revoked by `cleanup`.** They are stateless JWTs (HS256, 12 h) and the service keeps no revocation
+  list. After `cleanup` a load-test token still reads `GET /api/spaces` until it expires; everything that needs its
+  user fails (404, or a foreign-key error on writes). `cleanup` tests one token and prints exactly this.
 - **Every benchmark starts with 80/80 free.** `run` refuses otherwise, and so does the k6 setup. A reset cannot free
   spaces reserved by demo or teammate users: benchmark when tomorrow's lot is empty (it starts empty when the target
   date moves on at midnight, Asia/Ho_Chi_Minh) and ask teammates not to reserve during the session.
@@ -240,6 +257,21 @@ revision replacement starts 1 instance, not 8).
    ```
 4. **Bastion SSH once, interactively** (creates/registers your SSH key and accepts the host key; the script's tunnel
    then runs hidden): `gcloud compute ssh parking-bastion --zone=asia-southeast1-c --tunnel-through-iap --command="echo ok"`
+5. **For `run -InGcp` only**: the staging bucket, and the Cloud Build service account allowed to read the staged
+   source (`storage.objects.get`) and upload the results (`storage.objects.create`) there. `preflight` checks both,
+   read-only (the account's grants in the project and bucket IAM policies), and prints the exact command for anything
+   missing; `run -InGcp` refuses until it is in place. Typically, for this project (builds run as the Compute Engine
+   default service account, which has `roles/run.builder`: objects.get, but not objects.create):
+
+   ```powershell
+   gcloud storage buckets create gs://parking-project-demo-2026-loadtest --project=parking-project-demo-2026 `
+     --location=asia-southeast1 --uniform-bucket-level-access --public-access-prevention --soft-delete-duration=0
+   gcloud storage buckets add-iam-policy-binding gs://parking-project-demo-2026-loadtest `
+     --member=serviceAccount:<PROJECT_NUMBER>-compute@developer.gserviceaccount.com --role=roles/storage.objectCreator
+   ```
+
+   The grant is on this bucket only, which holds nothing but load-test staging. The first `-InGcp` run proves the
+   rest (group, folder or organization grants and deny policies are not visible to the check).
 
 ### Runbook
 
@@ -260,6 +292,12 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 .\infra\loadtest\lt-gcp.ps1 reset
 .\infra\loadtest\lt-gcp.ps1 run gcp-1500-180s                  # 1,500 TPS for 180 s, after a 60 s warm-up
 
+# k6 on Cloud Build instead (when this machine's connection is slow): up to about 500 requests/s in this project,
+# whose Cloud Build may only use its 2-vCPU default machine in asia-southeast1. For 1,500 requests/s, use this
+# machine on a wired connection (gcp-1500-180s-wired: k6 p95 134-146 ms, close to Cloud Run's own).
+.\infra\loadtest\lt-gcp.ps1 reset
+.\infra\loadtest\lt-gcp.ps1 run gcp-400-60s-cb -Rate 400 -Duration 60s -InGcp
+
 # 4. End of the session: minimum instances back to 1, every load-test row removed.
 .\infra\loadtest\lt-gcp.ps1 cleanup
 # (no cleanup this session? scale back by hand: gcloud run services update parking-reservation --region=asia-southeast1 --min=1)
@@ -267,10 +305,11 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 
 | Command | What it does |
 |---|---|
-| `preflight` | Read-only. Prints the Cloud Run revision and settings (M3 deployed, pool, permits, min/max), Cloud SQL tier and flags, Redis, then through the bastion `gcp-check.sql` and a Redis `PING`; the users and token lifetime; whether the lot is ready (80/80 free, window open) |
+| `preflight` | Read-only. Prints the Cloud Run revision and settings (M3 deployed, pool, permits, min/max), Cloud SQL tier and flags, Redis, whether `run -InGcp` is set up (bucket, build service account's access), then through the bastion `gcp-check.sql` and a Redis `PING`; the users and token lifetime; whether the lot is ready (80/80 free, window open) |
 | `seed [-Users 5000] [-SeedBatch 50]` | Refuses while load-test users exist. Saves the demo fingerprint, registers the users through the API (BCrypt + KMS per user: more instances seed faster), writes the tokens to `.gcp/users.json` |
 | `reset` | Waits for quiet (above). [gcp-reset.sql](gcp-reset.sql): deletes the load-test reservations and their charges and refunds them, so balances still match the ledger; users, vehicles, deposits and tokens stay. Then the Redis cache of those dates and a new revision (skipped if nothing was removed). Ends with `gcp-check.sql`, the demo data check and the lot check |
 | `run NAME [-Rate 1500] [-Duration 180s] [-PreVus 2000] [-MaxVus 2000] [-OpenSeconds 10] [-WarmupDuration 60s] [-WarmupRate n]` | Refuses unless 80/80 free. Warm-up (reads only, half the rate by default; `0s` skips it), the measured run, the audit (`verify.sql` + `gcp-check.sql`), a 4-minute wait for Cloud Monitoring (Ctrl+C is safe: `monitor NAME` and `report NAME` later), the resources and the report. A failed threshold does not stop the audit or the report |
+| `run NAME -InGcp [-BuildMachine e2-highcpu-8\|e2-highcpu-32]` (plus the options above) | The same, with warm-up, pause and measured run in one Cloud Build build (live k6 output in this terminal). Refuses if the setup is missing or a load-test build runs. Prints the build status (did the load generator run?) apart from the benchmark verdict (k6's exit code). Machine: Cloud Build's default, e2-standard-2 (2 vCPUs, 8 GB); k6 ran it at 98% at 500 requests/s (`gcp-500-10s-cb`). This project may not use larger types in asia-southeast1: `-BuildMachine e2-highcpu-8` fails with "due to quota restrictions, Cloud Build cannot run builds of this machine type in this region" (default-pool quota, not adjustable; only Google Cloud Support can change it) |
 | `cleanup [-Force]` | Waits for quiet, asks you to type `CLEANUP`, sets the minimum instances back to 1. [gcp-cleanup.sql](gcp-cleanup.sql) deletes every load-test user and their rows; then the same cache/revision step as `reset`; deletes the tokens; demo data check |
 | `verify [NAME]`, `monitor NAME`, `report NAME` | Read-only: the audit (whole database, demo data included; every violation must be 0), the Cloud Monitoring summary, the report |
 
@@ -282,8 +321,17 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 - **`run` refuses, spaces still reserved after `reset`:** demo or teammate reservations for tomorrow (shown by
   `gcp-check.sql`, "all reservations for tomorrow"). The load test never removes them; benchmark after midnight.
 - **Tokens expire (12 h):** `cleanup`, then `seed` again.
-- **`dropped_iterations` or k6 near 100% CPU:** your machine or connection is the limit, not the service. k6's latency
-  includes the network to asia-southeast1; the service's own latency is in the monitoring section of the report.
+- **`dropped_iterations`, network errors, or k6 near 100% CPU on your machine:** your machine or connection is the
+  limit, not the service. k6's latency includes the network to asia-southeast1; the service's own latency is in the
+  monitoring section of the report. Run with `-InGcp`.
+- **`-InGcp`, "Cloud Build ...: FAILURE" (or TIMEOUT):** the load generator did not complete; this is not a
+  benchmark verdict. Open the printed log URL. A failed artifact upload means the build service account cannot write
+  to the bucket: run `preflight`.
+- **`-InGcp`, "load generator: AT ITS LIMIT":** the worker's CPU or memory peaked at 90% or more, so k6's latency
+  is inflated: lower the rate, or run from a wired machine without `-InGcp` (a bigger `-BuildMachine` only where the
+  project's quota allows it). The figures are k6's own process (CPU time, peak
+  resident memory), so they stay meaningful inside the container; the machine figures are the build's own VM.
+- **"uploaded files NOT deleted" or "UNVERIFIED":** run the printed `gcloud storage` command, or `cleanup`.
 
 ### Results (`results/gcp/`)
 
@@ -293,7 +341,8 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 | `NAME.json` / `NAME.txt` | k6 summary export / k6 output (warm-up: `NAME-warmup.*`) |
 | `NAME.audit.txt` | `verify.sql` + `gcp-check.sql` right after the run, with the demo data check |
 | `NAME.monitoring.txt` | Cloud Monitoring, 1-minute points over the window: Cloud Run requests/s per status class, latency p95/p99, instances, CPU and memory p99, concurrency; Cloud SQL CPU, memory, connections, transactions/s, disk writes/s; Memorystore CPU, commands/s, clients, memory, rejected connections. Plus Console links |
-| `NAME.report.txt` | the sections of the local report (iterations, throughput, drain, latency per endpoint and phase, outcomes, thresholds crossed), then the resources and the audit |
+| `NAME.report.txt` | the sections of the local report (iterations, throughput, drain, latency per endpoint and phase, outcomes, thresholds crossed), the `cloud build:` status and the `benchmark:` verdict (PASSED, FAILED or ERROR, from k6's exit code), the `load generator:` lines with `-InGcp`, then the resources and the audit |
+| `NAME.generator.csv` | `-InGcp` only: load-generator samples every 5 s over the arrival window (k6 CPU time and memory, machine CPU and memory) |
 | `seed-<tag>.txt` | seeding output (no summary export: it would contain the tokens) |
 
 ### Results so far (2026-11-27)
@@ -324,5 +373,6 @@ its original reservation back (idempotent replay, [decision 14](../../docs/decis
 
 At asia-southeast1 list prices, 8 to 10 busy 2-vCPU Cloud Run instances cost about $2.10 to $2.70 per hour (idle warm
 instances much less); a 3-minute run at 1,500 TPS is about 270,000 requests. Seeding 5,000 users makes 5,000 Cloud KMS
-encryptions (cents). Cloud SQL and Memorystore cost the same whether or not a test runs
+encryptions (cents). `-InGcp` adds Cloud Build minutes for the worker (about 6 minutes for a 180 s run with its warm-up)
+and an empty bucket between runs. Cloud SQL and Memorystore cost the same whether or not a test runs
 ([docs/m3-gcp-setup.md](../../docs/m3-gcp-setup.md#costs)). `cleanup` scales back to `--min=1`; run it right after the session.

@@ -1,22 +1,30 @@
 package com.parking;
 
+import static java.util.stream.Collectors.counting;
+import static java.util.stream.Collectors.groupingBy;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
+
+import io.micrometer.core.instrument.MeterRegistry;
 
 /**
  * Real HTTP through the security filter chain: the status codes, error codes and headers that clients use to
@@ -35,6 +43,8 @@ class ApiHttpIT extends IntegrationTestSupport {
 
     @Value("${local.server.port}")
     int port;
+    @Autowired
+    MeterRegistry meters;
 
     private RestClient http;
 
@@ -117,6 +127,46 @@ class ApiHttpIT extends IntegrationTestSupport {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(response.getBody()).containsEntry("code", "SPACE_ALREADY_RESERVED");
         assertThat(balanceOf(bob.token())).isEqualTo(1000);
+    }
+
+    /**
+     * The 8 PM race for one space through the whole stack: authenticated requests, security filters, Redis lock,
+     * PostgreSQL. Which user wins is not asserted: simultaneous requests have no defined order (the FIFO order is
+     * tested in ConcurrencyControlIT and ReservationCoordinationIT). Larger scale and latency belong to k6.
+     */
+    @Test
+    void hundredUsersRacingForOneSpaceOverHttp_one201TheRest409AndOnlyTheWinnerPays() throws Exception {
+        int users = 100;
+        int space = 7;
+        List<Driver> drivers = new ArrayList<>();
+        List<Callable<ResponseEntity<Map<String, Object>>>> requests = new ArrayList<>();
+        for (int i = 0; i < users; i++) {
+            Driver driver = driverWithTenDollars("racer" + i, "RACER%03d".formatted(i));
+            drivers.add(driver);
+            requests.add(() -> reserve(driver, space));
+        }
+        long lockGrantsBefore = spaceLockGrants();
+
+        List<ResponseEntity<Map<String, Object>>> responses = runConcurrently(requests).stream()
+                .map(Outcome::value)
+                .toList();
+
+        // Many requests waited in the space's queue: the race happened on the server, not one request at a time.
+        assertThat(spaceLockGrants() - lockGrantsBefore).as("requests granted the space lock").isGreaterThan(1);
+        // One winner, everyone else 409: no 503 (lock or permit timeout, pool exhaustion), no 500.
+        assertThat(responses.stream().collect(groupingBy(r -> r.getStatusCode().value(), counting())))
+                .containsExactlyInAnyOrderEntriesOf(Map.of(201, 1L, 409, users - 1L));
+        assertThat(responses).filteredOn(r -> r.getStatusCode().value() == 409)
+                .extracting(r -> r.getBody().get("code")).containsOnly("SPACE_ALREADY_RESERVED");
+        int winner = IntStream.range(0, users)
+                .filter(i -> responses.get(i).getStatusCode().value() == 201)
+                .findFirst().getAsInt();
+        assertThat(responses.get(winner).getBody()).containsEntry("spaceId", space);
+        assertThat(jdbc.sql("SELECT vehicle_id FROM reservations").query(Long.class).list())
+                .as("one reservation in total: the winner's")
+                .containsExactly(((Number) drivers.get(winner).vehicleId()).longValue());
+        assertThat(drivers.stream().map(d -> balanceOf(d.token())).toList()).as("balances in cents")
+                .isEqualTo(IntStream.range(0, users).mapToObj(i -> i == winner ? 0L : 1000L).toList());
     }
 
     @Test
@@ -204,6 +254,10 @@ class ApiHttpIT extends IntegrationTestSupport {
 
     private long balanceOf(String token) {
         return ((Number) get("/api/wallet", token).getBody().get("balanceCents")).longValue();
+    }
+
+    private long spaceLockGrants() {
+        return meters.timer("parking.space_lock.wait", "outcome", "acquired").count();
     }
 
     private ResponseEntity<Map<String, Object>> post(String path, String token, Object body, String idempotencyKey) {
