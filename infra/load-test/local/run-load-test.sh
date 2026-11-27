@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Disposable local load-test environment for m3.js and load-stress-test.js (Git Bash / Linux); see README.md. Separate
-# from docker compose: its own Docker network "parking-lt" with PostgreSQL, Redis, N application instances (default
-# 3 x 2 CPUs / 1 GiB, like small Cloud Run instances) and k6. Never points at the compose database or any shared
-# environment.
+# Disposable local load-test environment for concurrency-scenarios.js and sustained-load.js (Git Bash / Linux); see
+# ../README.md. Separate from docker compose: its own Docker network "parking-lt" with PostgreSQL, Redis, N application
+# instances (default 3 x 2 CPUs / 1 GiB, like small Cloud Run instances) and k6. Never points at the compose database or
+# any shared environment, and never touches GCP.
 #
 # Stack configuration (environment variables, applied by up and reset; every instance gets the same values):
 #   INSTANCES=3     application instances          APP_CPUS=2      CPU quota per instance
@@ -11,25 +11,27 @@
 #                   PostgreSQL's max_connections for other clients (samplers, psql, audit), or reset refuses to start
 # run, load, metrics and semaphore use the instances actually running.
 #
-#   infra/loadtest/lt.sh up                   build nothing; start the stack with backend/build/libs/*-SNAPSHOT.jar
-#   infra/loadtest/lt.sh reset                runbook reset: stop apps, empty + seed the DB, FLUSHDB, start apps
-#   infra/loadtest/lt.sh run NAME [VAR=...]   run m3.js (SCENARIO=..., MIX=..., RATE=..., DURATION=...)
-#   infra/loadtest/lt.sh load NAME [VAR=...]  run load-stress-test.js (RATE=..., DURATION=..., PRE_VUS=..., MAX_VUS=...)
-#                                             run and load: PostgreSQL concurrency sampling, docker stats, Redis command
-#                                             count, then the database audit; results in infra/loadtest/results/NAME.*
-#   infra/loadtest/lt.sh bench NAME [VAR=...] reset, warm-up (m3.js reads), pause, load NAME, diagnostics, report
-#   infra/loadtest/lt.sh report NAME          iterations, throughput, latency, outcomes, resources of a load run
-#   infra/loadtest/lt.sh samples              PostgreSQL concurrency per run
-#   infra/loadtest/lt.sh metrics              application metrics summed over the instances
-#   infra/loadtest/lt.sh semaphore            the reservation semaphore(s) in Redis: exactly one, all permits free
-#   infra/loadtest/lt.sh config               the running instances' configuration (docker inspect)
-#   infra/loadtest/lt.sh verify               money/booking audit (verify.sql) + negative balances
-#   infra/loadtest/lt.sh down                 remove everything
+# Usage, from the repository root (infra/load-test/local/run-load-test.sh COMMAND ...):
+#   up                   build nothing; start the stack with backend/build/libs/*-SNAPSHOT.jar
+#   reset                runbook reset: stop apps, empty + seed the DB (seed-test-users.sql), FLUSHDB, start apps
+#   run NAME [VAR=...]   run concurrency-scenarios.js (SCENARIO=..., MIX=..., RATE=..., DURATION=...)
+#   load NAME [VAR=...]  run sustained-load.js (RATE=..., DURATION=..., PRE_VUS=..., MAX_VUS=...)
+#                        run and load: PostgreSQL concurrency sampling, docker stats, Redis command count, then the
+#                        database audit; results in infra/load-test/local/results/NAME.*
+#   bench NAME [VAR=...] reset, warm-up (concurrency-scenarios.js reads), pause, load NAME, diagnostics, report
+#   report NAME          iterations, throughput, latency, outcomes, resources of a load run
+#   samples              PostgreSQL concurrency per run
+#   metrics              application metrics summed over the instances
+#   semaphore            the reservation semaphore(s) in Redis: exactly one, all permits free
+#   config               the running instances' configuration (docker inspect)
+#   verify               money/booking audit (../shared/booking-audit.sql) + negative balances
+#   down                 remove everything
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
-HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../.." && pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)"            # infra/load-test/local
+LOAD_TEST="$(cd "$HERE/.." && pwd)"              # infra/load-test: mounted into k6 (local/ imports ../shared/)
+ROOT="$(cd "$HERE/../../.." && pwd)"             # the repository
 WIN() { (cd "$1" && pwd -W 2>/dev/null || pwd); }
 NET=parking-lt
 INSTANCES=${INSTANCES:-3}
@@ -157,7 +159,7 @@ run_k6() {
   local out="$HERE/results/$name" seconds=${SAMPLE_SECONDS:-45} kv rc db_before redis_before base_urls # stats_pid, vm_pid: global (EXIT trap)
   mkdir -p "$HERE/results"
   base_urls=$(running_apps | sed 's|.*|http://lt-app-&:8080|' | paste -sd, -)
-  [ -n "$base_urls" ] || { echo "no instance running: lt.sh up / reset first" >&2; return 1; }
+  [ -n "$base_urls" ] || { echo "no instance running: run-load-test.sh up / reset first" >&2; return 1; }
   local envs=(-e BASE_URLS="$base_urls" -e JWT_SECRET="$JWT_SECRET" -e FUNDED="$FUNDED")
   for kv in "$@"; do
     envs+=(-e "$kv")
@@ -210,8 +212,8 @@ run_k6() {
   redis_before=$(redis_commands)
   docker rm -f "$K6" >/dev/null 2>&1 || true
   set +e
-  docker run --rm --name "$K6" --network "$NET" --cpus "$K6_CPUS" -v "$(WIN "$HERE"):/scripts" "${envs[@]}" \
-    "$K6_IMAGE" run --quiet --summary-export="/scripts/results/$name.json" "/scripts/$script" 2>&1 | tee "$out.txt"
+  docker run --rm --name "$K6" --network "$NET" --cpus "$K6_CPUS" -v "$(WIN "$LOAD_TEST"):/load-test" "${envs[@]}" \
+    "$K6_IMAGE" run --quiet --summary-export="/load-test/local/results/$name.json" "/load-test/local/$script" 2>&1 | tee "$out.txt"
   rc=${PIPESTATUS[0]}
   set -e
   kill "$stats_pid" "$vm_pid" 2>/dev/null || true
@@ -225,7 +227,7 @@ run_k6() {
   } 2>&1 | tee -a "$out.txt" || true
 }
 
-# report NAME: a load-stress-test.js run, from its summary export, k6 output, env file, docker stats and diagnostics.
+# report NAME: a sustained-load.js run, from its summary export, k6 output, env file, docker stats and diagnostics.
 report() {
   local name="$1" out="$HERE/results/$1"
   [ -f "$out.json" ] || { echo "no results/$name.json" >&2; return 1; }
@@ -246,8 +248,8 @@ report() {
   rate=$(var RATE); rate=${rate:-1500}
   duration=$(var DURATION); duration=$(to_seconds "${duration:-180s}")
   started=$(get started_iterations); dropped=$(get dropped_iterations)
-  completed=$(get 'iterations{scenario:load}')
   measure=$(get 'completed_requests{window:measure}'); drain=$(get 'completed_requests{window:drain}')
+  completed=$(( measure + drain ))  # one classified request per completed iteration (k6's iterations also count a connect phase)
 
   echo "== $name: $(sed -n 's/^script=//p' "$out.env.txt"), RATE=$rate/s, DURATION=${duration}s"
   grep -h '^var ' "$out.env.txt" | tr '\n' ' '; echo
@@ -335,17 +337,17 @@ case "${1:-}" in
     psql -c "DROP TABLE IF EXISTS lt_samples;" \
          -c "TRUNCATE wallet_transactions, reservations, vehicles, wallets, users RESTART IDENTITY CASCADE;" \
          -c "SELECT pg_stat_reset();"
-    psql -v funded="$FUNDED" -v broke="$BROKE" -v balance=10000 < "$HERE/seed.sql"
+    psql -v funded="$FUNDED" -v broke="$BROKE" -v balance=10000 < "$HERE/seed-test-users.sql"
     # Flushed while no instance runs: no semaphore of an earlier PERMITS (or anything else) survives into the test.
     redis_cli FLUSHDB >/dev/null
     start_apps
     echo "reset: $FUNDED funded + $BROKE broke users, Redis flushed, instances restarted: $(stack_config)"
     ;;
   run)
-    shift; run_k6 m3.js "$@"
+    shift; run_k6 concurrency-scenarios.js "$@"
     ;;
   load)
-    shift; run_k6 load-stress-test.js "$@"
+    shift; run_k6 sustained-load.js "$@"
     ;;
   bench)
     # Comparable runs: fresh data, the same warm-up, then the measured load. Diagnostics and the report are produced
@@ -404,7 +406,7 @@ case "${1:-}" in
     stack_config
     ;;
   verify)
-    result=$(psql -At < "$HERE/verify.sql")
+    result=$(psql -At < "$LOAD_TEST/shared/booking-audit.sql")
     sed 's/^/  /; s/|/: /' <<<"$result"
     violations=$(awk -F'|' '{ s += $2 } END { print s + 0 }' <<<"$result")
     negative=$(psql -Atc "SELECT count(*) FROM wallets WHERE balance_cents < 0")

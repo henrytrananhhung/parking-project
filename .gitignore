@@ -53,8 +53,13 @@ application-secret*.properties
 
 # ---------- GCP / infra local state ----------
 .gcloud/
-# Bearer tokens of the GCP load-test users (infra/loadtest/lt-gcp.ps1); deleted by its cleanup.
-infra/loadtest/.gcp/
+# GCP load-test session: bearer tokens of the test users, demo-data fingerprint, last-run time, Cloud Build staging
+# (infra/load-test/gcp/run-load-test.ps1; cleanup deletes the tokens).
+infra/load-test/gcp/.session/
+# Load-test results (local and GCP runs): generated, can be large.
+infra/load-test/*/results/
+# Smoke-test accounts of each run (real usernames, for infra/operations/smoke-test-cleanup.sql).
+infra/operations/smoke-test-accounts.log
 .terraform/
 *.tfstate
 *.tfstate.*

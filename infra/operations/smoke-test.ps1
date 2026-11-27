@@ -2,11 +2,11 @@
   End-to-end smoke test of the real business flow against a running deployment (local or Cloud Run).
 
   Usage (repo root):
-    .\infra\smoke.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
-    .\infra\smoke.ps1 -BaseUrl http://localhost:8080
+    .\infra\operations\smoke-test.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
+    .\infra\operations\smoke-test.ps1 -BaseUrl http://localhost:8080
 
-  - Creates ONE test account per run, named smoke-yyyyMMdd-HHmmss-xxxx, appended to infra/smoke-accounts.log
-    (git-ignored) so it can be removed explicitly with infra/smoke-cleanup.sql.
+  - Creates ONE test account per run, named smoke-yyyyMMdd-HHmmss-xxxx, appended to infra/operations/smoke-test-accounts.log
+    (git-ignored) so it can be removed explicitly with infra/operations/smoke-test-cleanup.sql.
   - Uses at most ONE parking space per run. Each business error is checked independently:
       deposit $15 -> V1 reserves free space S1 (balance $5)
       V1 -> S1 again (client retry) : same reservation, not charged twice
@@ -80,8 +80,8 @@ Test-Check 'health UP (app + db)' ($health.Status -eq 200 -and $health.Body.stat
 # --- Account (explicitly identified test account) ---
 $username = 'smoke-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + (Get-RandomText 'abcdefghijklmnopqrstuvwxyz0123456789' 4)
 $password = Get-RandomText 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789' 20
-Add-Content -Path (Join-Path $PSScriptRoot 'smoke-accounts.log') -Value $username -Encoding ascii
-Write-Host "  test account: $username (recorded in infra/smoke-accounts.log)"
+Add-Content -Path (Join-Path $PSScriptRoot 'smoke-test-accounts.log') -Value $username -Encoding ascii
+Write-Host "  test account: $username (recorded in infra/operations/smoke-test-accounts.log)"
 
 $reg = Invoke-Api POST '/api/auth/register' @{ username = $username; password = $password }
 Test-Check 'register -> 201' ($reg.Status -eq 201 -and $reg.Body.token) "status=$($reg.Status)"

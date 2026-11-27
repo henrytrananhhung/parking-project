@@ -1,9 +1,9 @@
--- Before every GCP benchmark (lt-gcp.ps1 reset): removes the reservations of the load-test users, deletes the charge of
+-- Before every GCP benchmark (run-load-test.ps1 reset): removes the reservations of the load-test users, deletes the charge of
 -- each one and refunds it, so the next opening race starts with the lot empty again and every balance still equals its
--- ledger (verify.sql). The load-test users, vehicles, deposits and tokens stay: no re-seeding between benchmarks.
+-- ledger (booking-audit.sql). The load-test users, vehicles, deposits and tokens stay: no re-seeding between benchmarks.
 --
--- Safety: only rows of users matching the strict seed-gcp.js pattern gcplt-yyyyMMdd-HHmmss-nnnnn are selected; demo,
--- teammate and smoke-test rows can never match. A single atomic statement. lt-gcp.ps1 runs it only when no load test
+-- Safety: only rows of users matching the strict seed-test-users.js pattern gcplt-yyyyMMdd-HHmmss-nnnnn are selected; demo,
+-- teammate and smoke-test rows can never match. A single atomic statement. run-load-test.ps1 runs it only when no load test
 -- request can still be in flight (no k6 running, 60 s - the Cloud Run request timeout - after the last one ended).
 
 WITH lt AS (

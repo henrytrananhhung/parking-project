@@ -10,7 +10,7 @@ Browser ──HTTPS──> Cloud Run service "parking-reservation" (one containe
 
 M3 (local only so far): Redis 7.2 via Redisson coordinates reservations across instances (docker compose locally).
 On GCP it will be Memorystore parking-redis, reached over the same Direct VPC egress + Private Services Access path
-as Cloud SQL; provisioning is prepared (infra/setup-m3.ps1, docs/m3-gcp-setup.md) but not run yet, so the deployed
+as Cloud SQL; provisioning is prepared (infra/gcp/setup-redis-and-cloud-sql.ps1, docs/m3-gcp-setup.md) but not run yet, so the deployed
 revision does not include M3.
 
 Supporting services
@@ -25,11 +25,11 @@ Runtime identity: parking-run-sa (cloudsql.client, secretAccessor on 2 secrets, 
 
 | Setting | Value (Phase 1, live) | M3 target (prepared, [docs/m3-gcp-setup.md](m3-gcp-setup.md)) | Where |
 |---|---|---|---|
-| Cloud Run | 1 vCPU, 1 GiB, concurrency 80, min 1 (demo) / 0, max 2, CPU boost, 60 s timeout | 2 vCPU, 2 GiB, concurrency 200, min 1 (8 during a load test, service level) / max 10 (service and revision level; regional quota: 20 vCPUs, 10 instances with Direct VPC egress), CPU boost, 60 s timeout | `infra/deploy.ps1` |
-| Cloud SQL | PostgreSQL 17 Enterprise, `db-g1-small`, zonal, 10 GB SSD | `db-custom-2-7680` (2 vCPU, 7.5 GB), `max_connections` 300, same disk | `infra/setup.sh`, `infra/setup-m3.ps1` |
-| Connection pool | Hikari, `DB_POOL_SIZE` = 5 | 10 per instance: 10 normally, ≤ 100 at 10 instances, ≤ 200 while two revisions overlap; + 10 admin = 210 ≤ 300, checked by `deploy.ps1` | `application.yaml`, `infra/deploy.ps1` |
-| Reservation permits | – | 10 (`PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS`; yaml default 4), as in the best local load test | `infra/deploy.ps1` |
-| Redis | – | Memorystore `parking-redis`: Redis 7.2, Basic 1 GB, Private Services Access, AUTH (secret `redis-password`), `noeviction`, no persistence, no TLS | `infra/setup-m3.ps1` |
+| Cloud Run | 1 vCPU, 1 GiB, concurrency 80, min 1 (demo) / 0, max 2, CPU boost, 60 s timeout | 2 vCPU, 2 GiB, concurrency 200, min 1 (8 during a load test, service level) / max 10 (service and revision level; regional quota: 20 vCPUs, 10 instances with Direct VPC egress), CPU boost, 60 s timeout | `infra/gcp/deploy-cloud-run.ps1` |
+| Cloud SQL | PostgreSQL 17 Enterprise, `db-g1-small`, zonal, 10 GB SSD | `db-custom-2-7680` (2 vCPU, 7.5 GB), `max_connections` 300, same disk | `infra/gcp/setup-foundation.sh`, `infra/gcp/setup-redis-and-cloud-sql.ps1` |
+| Connection pool | Hikari, `DB_POOL_SIZE` = 5 | 10 per instance: 10 normally, ≤ 100 at 10 instances, ≤ 200 while two revisions overlap; + 10 admin = 210 ≤ 300, checked by `deploy-cloud-run.ps1` | `application.yaml`, `infra/gcp/deploy-cloud-run.ps1` |
+| Reservation permits | – | 10 (`PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS`; yaml default 4), as in the best local load test | `infra/gcp/deploy-cloud-run.ps1` |
+| Redis | – | Memorystore `parking-redis`: Redis 7.2, Basic 1 GB, Private Services Access, AUTH (secret `redis-password`), `noeviction`, no persistence, no TLS | `infra/gcp/setup-redis-and-cloud-sql.ps1` |
 | JVM | Dockerfile `JAVA_TOOL_OPTIONS` (75% heap, exit on OOM); SerialGC chosen at 1 vCPU / 1 GiB | unchanged options; G1 chosen at 2 vCPU / 2 GiB | `Dockerfile` |
 | Image | node 24 (Angular build) → temurin 21 JDK (Gradle `bootJar`) → temurin 21 JRE, non-root | unchanged | `Dockerfile` |
 
@@ -255,9 +255,9 @@ in `application.yaml`. Request handling runs on virtual threads (`spring.threads
 |---|---|---|
 | Unit (`./gradlew test`, 78) | JUnit 5, Mockito, `Clock.fixed`, standalone MockMvc | Auth, cipher, JWT, vehicles, deposits (idempotency), window, reservation outcomes (incl. replay), answers from committed facts (each rule), mappers, 503 mapping (DB, capacity, Redis), architecture rules (entity inheritance/naming, no direct JDBC, no entity in the API). No Docker/GCP |
 | Integration (`./gradlew integrationTest`, 74) | Testcontainers PostgreSQL 17 + Redis 7.2, movable test clock, real HTTP port, Hibernate statistics | 150-user race, concurrency (space, vehicle, balance), idempotent retries, rollback after the debit, pool exhaustion, real 20:00 window and per-day rule, HTTP status codes and JSON shape, demo seeding, native repository statements, wallet version increments, SQL statement counts (incl. 0 for cached answers), V4 migration on existing data. M3: FIFO across instances, FIFO handoff when the holder cannot pay, waiters rejected without a transaction, global permit budget, bounded waits and queue cleanup, expired leases, crashed waiter, a burst of 300 waiters on one space, answers identical with an empty / warm / sold-out cache, lost cache write repaired, Redis unreachable (reservations fail closed, deposits and dashboard keep working, app still starts). Money/booking audit after every test |
-| Smoke (`infra/smoke.ps1`, 25 checks with the window open) | Live HTTP | Full business flow against Cloud Run, including deposit and reservation retries |
+| Smoke (`infra/operations/smoke-test.ps1`, 25 checks with the window open) | Live HTTP | Full business flow against Cloud Run, including deposit and reservation retries |
 
-`infra/deploy.ps1` runs unit **and** integration tests before every deploy.
+`infra/gcp/deploy-cloud-run.ps1` runs unit **and** integration tests before every deploy.
 
 ## Extension points
 

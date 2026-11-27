@@ -5,14 +5,14 @@
   from the root Dockerfile. JVM options stay the Dockerfile's: Java picks the garbage collector from the instance
   size (G1 at 2 vCPU / 2 GiB).
 
-  M3 needs the infrastructure from infra/setup-m3.ps1 first (Memorystore parking-redis, secret redis-password,
+  M3 needs the infrastructure from infra/gcp/setup-redis-and-cloud-sql.ps1 first (Memorystore parking-redis, secret redis-password,
   Cloud SQL with max_connections=300): see docs/m3-gcp-setup.md. Before running the tests, this script checks that
   Redis exists and that the Cloud SQL connection budget fits.
 
   Usage (from the repo root):
-    .\infra\deploy.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo          # teammate demo (window open all day)
-    .\infra\deploy.ps1 -ProjectId parking-project-demo-2026                             # normal 20:00 rule
-    .\infra\deploy.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -DryRun  # checks + command only
+    .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo          # teammate demo (window open all day)
+    .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026                             # normal 20:00 rule
+    .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -DryRun  # checks + command only
 
   Instance counts: the maximum is set at both levels (service and revision, same value); the minimum only at service
   level, so it changes without a new revision or build, e.g. for a load test:
@@ -44,7 +44,7 @@ param(
     [switch]$DryRun                  # run the checks and print the deploy command; no tests, no deploy
 )
 $ErrorActionPreference = 'Stop'
-$repoRoot = Split-Path -Parent $PSScriptRoot
+$repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)   # infra/gcp -> the repository
 $Profiles = ($Profiles -join ',')
 $service = 'parking-reservation'
 $sqlInstance = 'parking-db'
@@ -90,7 +90,7 @@ if ($DbPoolSize -lt $ReservationPermits) {
 if (-not $RedisAddress) {
     $redis = Get-GcloudJson redis instances describe $RedisInstance --region $Region
     if (-not $redis) {
-        Stop-Deploy "Memorystore instance '$RedisInstance' not found in $Region (or its API is disabled): run infra\setup-m3.ps1 (docs\m3-gcp-setup.md), or pass -RedisAddress."
+        Stop-Deploy "Memorystore instance '$RedisInstance' not found in $Region (or its API is disabled): run infra\gcp\setup-redis-and-cloud-sql.ps1 (docs\m3-gcp-setup.md), or pass -RedisAddress."
         $RedisAddress = "redis://<$RedisInstance-host>:6379"
     } elseif ($redis.state -ne 'READY') {
         Stop-Deploy "Memorystore instance '$RedisInstance' is $($redis.state), not READY."
@@ -101,7 +101,7 @@ if (-not $RedisAddress) {
     throw "-RedisAddress must look like redis://10.0.0.3:6379 (got '$RedisAddress'); TLS (rediss://) is not configured."
 }
 if (-not (Get-GcloudJson secrets describe $RedisPasswordSecret)) {
-    Stop-Deploy "Secret '$RedisPasswordSecret' not found: run infra\setup-m3.ps1 -Step redis-secret."
+    Stop-Deploy "Secret '$RedisPasswordSecret' not found: run infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-secret."
 }
 
 # Cloud SQL connection budget: every instance may open its whole pool, and during a deploy the old and the new
@@ -116,11 +116,11 @@ elseif ($sql.settings.tier -eq 'db-f1-micro') { $maxConnections = 25 }
 $steady = $MaxInstances * $DbPoolSize
 $needed = 2 * $steady + $adminConnections
 if ($null -eq $maxConnections) {
-    Stop-Deploy "$sqlInstance ($($sql.settings.tier)) has no max_connections flag, so the budget cannot be checked: infra\setup-m3.ps1 -Step sql-upgrade."
+    Stop-Deploy "$sqlInstance ($($sql.settings.tier)) has no max_connections flag, so the budget cannot be checked: infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade."
 } else {
     Write-Host "    DB connections: $MaxInstances instances x $DbPoolSize = $steady; x2 during a deploy + $adminConnections admin = $needed of max_connections $maxConnections ($($sql.settings.tier))"
     if ($needed -gt $maxConnections) {
-        Stop-Deploy "Connection budget exceeded ($needed > $maxConnections): upgrade Cloud SQL first (infra\setup-m3.ps1 -Step sql-upgrade), or lower -MaxInstances / -DbPoolSize."
+        Stop-Deploy "Connection budget exceeded ($needed > $maxConnections): upgrade Cloud SQL first (infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade), or lower -MaxInstances / -DbPoolSize."
     }
 }
 
@@ -185,4 +185,4 @@ try {
 $url = gcloud run services describe $service --project $ProjectId --region $Region --format 'value(status.url)'
 Write-Host "==> Deployed: $url"
 Write-Host "    Health:   $url/actuator/health"
-Write-Host '    Scaling and Redis settings: .\infra\setup-m3.ps1 -Step status'
+Write-Host '    Scaling and Redis settings: .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status'

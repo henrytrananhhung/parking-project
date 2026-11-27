@@ -1,6 +1,6 @@
 /*
-  M3 local performance verification (k6). DISPOSABLE environment only (see lt.sh): it reserves spaces and moves money
-  for the load-test users created by seed.sql. Their JWTs are signed here with the environment's JWT secret, so no
+  M3 local performance verification (k6). DISPOSABLE environment only (see run-load-test.sh): it reserves spaces and moves money
+  for the load-test users created by seed-test-users.sql. Their JWTs are signed here with the environment's JWT secret, so no
   BCrypt/KMS work runs during measured requests (logins are not part of these scenarios).
 
   SCENARIO

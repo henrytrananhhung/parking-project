@@ -1,8 +1,8 @@
--- Removes ALL GCP load-test data, and nothing else: end of a test session. Run by lt-gcp.ps1 cleanup (psql through the
+-- Removes ALL GCP load-test data, and nothing else: end of a test session. Run by run-load-test.ps1 cleanup (psql through the
 -- bastion), which then also clears the Redis cache of the returned dates and replaces the Cloud Run instances
--- (README.md, section 4). Between benchmarks, gcp-reset.sql is enough.
+-- (README.md, section 4). Between benchmarks, reset-test-data.sql is enough.
 --
--- Safety: only users whose username matches the strict seed-gcp.js pattern gcplt-yyyyMMdd-HHmmss-nnnnn are removed,
+-- Safety: only users whose username matches the strict seed-test-users.js pattern gcplt-yyyyMMdd-HHmmss-nnnnn are removed,
 -- with their own vehicles, wallets, ledger rows and reservations. Demo (demo1..3), teammate and smoke-test accounts can
 -- never match. A single atomic statement: either everything below is deleted, or nothing is.
 

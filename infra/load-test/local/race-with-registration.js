@@ -7,10 +7,10 @@
 
   Run (repo root, PowerShell; k6 runs in Docker, nothing to install). Start the app with the window open first,
   e.g. RESERVATION_OPEN_TIME=00:00, against a fresh database:
-    docker run --rm -v "${PWD}\infra\loadtest:/scripts" -e BASE_URL=http://host.docker.internal:8080 `
-      -e DISPOSABLE_TARGET=yes grafana/k6:1.3.0 run /scripts/reserve-8pm.js
+    docker run --rm -v "${PWD}\infra\load-test\local:/scripts" -e BASE_URL=http://host.docker.internal:8080 `
+      -e DISPOSABLE_TARGET=yes grafana/k6:1.3.0 run /scripts/race-with-registration.js
   Options: USERS (1000), PREP_SECONDS (60), LOGIN_SPREAD_SECONDS (10), MAX_ATTEMPTS (5).
-  Afterwards run infra/loadtest/verify.sql against that database: every violation count must be 0.
+  Afterwards run infra/load-test/shared/booking-audit.sql against that database: every violation count must be 0.
 
   Each virtual user:
     1. prepares, at a random moment in the first LOGIN_SPREAD_SECONDS (real users log in before 8 PM, not in the

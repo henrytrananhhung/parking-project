@@ -1,7 +1,7 @@
 -- Removes smoke-test data for EXPLICITLY listed test accounts only.
 --
 -- How to use (Cloud SQL Studio -> database "parking", or psql locally):
---   1. Paste the usernames from infra/smoke-accounts.log into the VALUES list below.
+--   1. Paste the usernames from infra/operations/smoke-test-accounts.log into the VALUES list below.
 --   2. Run the statement. It is a single atomic statement and prints how many users were removed.
 --
 -- Safety: a row is deleted only if its username is in the list AND matches the strict smoke-test

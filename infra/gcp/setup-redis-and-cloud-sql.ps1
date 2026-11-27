@@ -3,18 +3,18 @@
 
   Same application behavior, more capacity: this upgrades Cloud SQL parking-db and adds the only new component M3
   needs, Memorystore for Redis. Everything else is reused (project, VPC, subnet, Direct VPC egress, Private Services
-  Access, parking-run-sa, Cloud KMS, Secret Manager, Artifact Registry, bastion). infra/setup.sh is NOT re-run.
+  Access, parking-run-sa, Cloud KMS, Secret Manager, Artifact Registry, bastion). infra/gcp/setup-foundation.sh is NOT re-run.
 
   Run one step at a time, in this order. Each step first checks the current state and skips what is already done,
   so every step is safe to re-run. What each step does, how to verify it, cost and rollback: docs/m3-gcp-setup.md
 
-    .\infra\setup-m3.ps1 -Step status         read-only overview (run it before and after every step)
-    .\infra\setup-m3.ps1 -Step backup         1. on-demand backup of parking-db, then deletion protection
-    .\infra\setup-m3.ps1 -Step sql-upgrade    2. parking-db -> db-custom-2-7680 + max_connections=300 (RESTARTS the database)
-    .\infra\setup-m3.ps1 -Step redis-api      3. enable the Memorystore for Redis API
-    .\infra\setup-m3.ps1 -Step redis          4. create Memorystore parking-redis (takes 5-10 minutes)
-    .\infra\setup-m3.ps1 -Step redis-secret   5. store its AUTH string in Secret Manager as redis-password
-    .\infra\setup-m3.ps1 -Step iam            6. let parking-run-sa read redis-password
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status         read-only overview (run it before and after every step)
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step backup         1. on-demand backup of parking-db, then deletion protection
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade    2. parking-db -> db-custom-2-7680 + max_connections=300 (RESTARTS the database)
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-api      3. enable the Memorystore for Redis API
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis          4. create Memorystore parking-redis (takes 5-10 minutes)
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-secret   5. store its AUTH string in Secret Manager as redis-password
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step iam            6. let parking-run-sa read redis-password
 
   -DryRun: run the read-only checks and print the commands that would change something, without running them.
   Secret values are never printed.
@@ -29,7 +29,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-# Existing resources (infra/setup.sh, Phase 1).
+# Existing resources (infra/gcp/setup-foundation.sh, Phase 1).
 $Zone = 'asia-southeast1-c'                  # zone of parking-db and the bastion
 $Vpc = 'parking-vpc'
 $PsaRange = 'google-managed-services-parking'   # Private Services Access range, already used by Cloud SQL
@@ -43,7 +43,7 @@ $BackupDescription = 'pre-m3'
 $BackupMaxAgeHours = 24                      # the upgrade needs a successful backup at most this old
 $TargetTier = 'db-custom-2-7680'             # 2 dedicated vCPUs, 7.5 GB
 $TargetMaxConnections = 300
-# The connection budget the upgrade is sized for (infra/deploy.ps1 defaults):
+# The connection budget the upgrade is sized for (infra/gcp/deploy-cloud-run.ps1 defaults):
 # max instances x pool, twice while an old and a new revision overlap during a deploy, plus admin connections
 # (superuser reserved slots 3, Cloud SQL's own cloudsqladmin sessions 2, Cloud SQL Studio / psql ~5).
 $PlannedMaxInstances = 10      # Cloud Run quotas here: 20 vCPUs, 10 instances with Direct VPC egress
@@ -52,7 +52,7 @@ $AdminConnections = 10
 
 # ---------------------------------------------------------------------------------------------------------------
 # gcloud helpers. gcloud writes progress to stderr, and Windows PowerShell 5.1 turns redirected stderr into error
-# records, so native calls run with 'Continue' and are judged by their exit code (as in deploy.ps1).
+# records, so native calls run with 'Continue' and are judged by their exit code (as in deploy-cloud-run.ps1).
 # ---------------------------------------------------------------------------------------------------------------
 
 function Get-GcloudJson {

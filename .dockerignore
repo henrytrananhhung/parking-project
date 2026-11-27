@@ -2,8 +2,14 @@
 .git
 .idea
 .vscode
+.claude
 docs
 infra
+# Already covered by "infra" above; listed so that narrowing that rule can never put them in an image:
+# load-test bearer tokens and session state, load-test results, smoke-test account names.
+infra/load-test/gcp/.session
+infra/load-test/*/results
+infra/operations/smoke-test-accounts.log
 *.md
 *.log
 

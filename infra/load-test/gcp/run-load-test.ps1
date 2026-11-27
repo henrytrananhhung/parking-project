@@ -1,26 +1,31 @@
 <#
   Load test of the DEPLOYED Cloud Run service, k6 running on this machine or, with -InGcp, on a Cloud Build worker in
-  the service's region (Windows PowerShell 5.1 or later). Never uses Docker or the local lt.sh stack.
-  Results: infra/loadtest/results/gcp/<NAME>.* (local runs: results/).
-  The runbook (prerequisites, a full session, costs): infra/loadtest/README.md, section 4.
+  the service's region (Windows PowerShell 5.1 or later). Never uses Docker or the local run-load-test.sh stack.
+  Results: infra/load-test/gcp/results/<NAME>.* (local runs: infra/load-test/local/results/).
+  The runbook (prerequisites, a full session, costs): infra/load-test/README.md, section 4.
 
-    .\infra\loadtest\lt-gcp.ps1 preflight              read-only: service, M3, scaling, Cloud SQL + Redis via the bastion, lot
-    .\infra\loadtest\lt-gcp.ps1 seed [-Users 5000]     once per session: register the load-test users through the public API
-    .\infra\loadtest\lt-gcp.ps1 reset                  before EVERY benchmark: remove the load-test reservations (refunded),
-                                                       clear their Redis cache, replace the instances; checks 80/80 free
-    .\infra\loadtest\lt-gcp.ps1 run NAME [-Rate 1500] [-Duration 180s] [-PreVus 2000] [-MaxVus 2000] [-WarmupDuration 60s]
-                                                       refuses unless 80/80 free; warm-up, measured run, audit, monitoring, report
-    .\infra\loadtest\lt-gcp.ps1 run NAME -InGcp [-BuildMachine e2-highcpu-8]
-                                                       the same, k6 on Cloud Build (cloudbuild-k6.yaml + k6-gcp.sh): the load
-                                                       does not depend on this machine's connection
-    .\infra\loadtest\lt-gcp.ps1 report NAME           iterations, throughput, latency, outcomes, resources, audit
-    .\infra\loadtest\lt-gcp.ps1 monitor NAME           Cloud Run / Cloud SQL / Memorystore metrics of the run's window
-    .\infra\loadtest\lt-gcp.ps1 verify [NAME]          money/booking audit, load-test rows, demo data unchanged (read-only)
-    .\infra\loadtest\lt-gcp.ps1 cleanup                end of session: remove ALL load-test data (+ cache and instances),
-                                                       minimum instances back to 1
+  Usage, from the repository root (.\infra\load-test\gcp\run-load-test.ps1 ACTION ...):
+    preflight                  read-only: service, M3, scaling, Cloud SQL + Redis via the bastion, lot
+    seed [-Users 5000]         once per session: register the load-test users through the public API
+    reset                      before EVERY benchmark: remove the load-test reservations (refunded), clear their Redis
+                               cache, replace the instances; checks 80/80 free
+    run NAME [-Rate 1500] [-Duration 180s] [-PreVus 2000] [-MaxVus 2000] [-ConnectSeconds 20]
+                               refuses unless 80/80 free (no reset of its own); one k6 run: connect phase, then the
+                               measured window; audit, monitoring, report
+    run NAME -InGcp [-BuildMachine e2-highcpu-8]
+                               the same, k6 on Cloud Build (cloud-build/cloudbuild.yaml + run-k6.sh): the load does not
+                               depend on this machine's connection. Builds and deploys nothing
+    race NAME [-RaceUsers 1000]
+                               refuses unless 80/80 free; the 8 PM race (race-test.js): the racers reserve at the same
+                               moment; board, plate suffixes and audit checked
+    report NAME                iterations, throughput, latency, outcomes, resources, audit (a race: its own report)
+    monitor NAME               autoscaling summary, then Cloud Run / Cloud SQL / Memorystore metrics per minute around the run
+    verify [NAME]              money/booking audit, load-test rows, demo data unchanged (read-only)
+    cleanup                    end of session: remove ALL load-test data (+ cache and instances), minimum instances
+                               back to 1
 
   Authentication: the load-test users are registered through the public API; the tokens the service issues are kept
-  in infra/loadtest/.gcp/ (git-ignored, deleted by cleanup). The JWT signing key never leaves Secret Manager.
+  in infra/load-test/gcp/.session/ (git-ignored, deleted by cleanup). The JWT signing key never leaves Secret Manager.
   Database and Redis are private: SQL (psql) and the one Redis command go through an IAP SSH tunnel to the existing
   bastion, with the existing db-password and redis-password secrets read into memory only. Nothing is ever printed.
   -InGcp uploads the k6 scripts and users.json to a prefix of its own in gs://<project>-loadtest (no public access, no
@@ -28,7 +33,7 @@
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('preflight', 'seed', 'reset', 'run', 'report', 'monitor', 'verify', 'cleanup')]
+    [ValidateSet('preflight', 'seed', 'reset', 'run', 'race', 'report', 'monitor', 'verify', 'cleanup')]
     [string]$Action,
     [Parameter(Position = 1)][string]$Name = '',
     [string]$BaseUrl = '',             # default: the URL of the Cloud Run service
@@ -37,9 +42,9 @@ param(
     [int]$PreVus = 2000,
     [int]$MaxVus = 2000,
     [int]$OpenSeconds = 10,
-    [string]$WarmupDuration = '60s',   # '0s' skips the warm-up
-    [int]$WarmupRate = 0,              # default: half the rate (as lt.sh bench)
+    [int]$ConnectSeconds = 20,         # run: every pre-allocated VU opens its connection in this many seconds before the window
     [int]$Users = 5000,
+    [int]$RaceUsers = 1000,            # race: racers (the first N seeded users), all reserving at the same moment
     [int]$SeedBatch = 50,
     [switch]$Force,                    # cleanup without the confirmation prompt
     [switch]$InGcp,                    # run: k6 on a Cloud Build worker in $Region instead of this machine
@@ -55,9 +60,10 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Here = $PSScriptRoot
-$Root = Split-Path -Parent (Split-Path -Parent $Here)
-$ResultsDir = Join-Path $Here 'results\gcp'
-$PrivateDir = Join-Path $Here '.gcp'                        # git-ignored: bearer tokens of the load-test users
+$Shared = Join-Path (Split-Path -Parent $Here) 'shared'      # infra/load-test/shared: workload and audit used by local and gcp
+$Root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $Here))   # the repository (infra/load-test/gcp -> ../../..)
+$ResultsDir = Join-Path $Here 'results'                     # git-ignored
+$PrivateDir = Join-Path $Here '.session'                    # git-ignored: bearer tokens of the load-test users
 $UsersFile = Join-Path $PrivateDir 'users.json'
 $FingerprintFile = Join-Path $PrivateDir 'fingerprint.json'  # the non-test data before seeding
 $PendingCacheFile = Join-Path $PrivateDir 'pending-cache-reset.txt'
@@ -75,11 +81,12 @@ $QuietSeconds = 60              # the Cloud Run request timeout: no request of a
 $NormalMinInstances = 1         # restored by cleanup (a test session raises it to 8)
 $MonitoringDelaySeconds = 240   # Cloud Monitoring needs a few minutes before the last minute of a run is readable
 $BuildBucket = "$ProjectId-loadtest"            # -InGcp staging: scripts and tokens in, results out; emptied after each run
-$BuildTag = 'lt-gcp'                            # the tag of every load-test build (cloudbuild-k6.yaml)
+$BuildTag = 'lt-gcp'                            # the tag of every load-test build (cloudbuild.yaml)
 $BuildRunning = @('PENDING', 'QUEUED', 'WORKING')
 $script:Tunnel = $null
 $script:DbPassword = $null
 $script:BuildAccount = $null
+. (Join-Path $Here 'observe.ps1')   # load-generator sampler, k6 time series, run stages
 
 # ---------------------------------------------------------------------------------------------------------------
 # Helpers: native commands, gcloud, files
@@ -206,21 +213,35 @@ function Format-Rows($Rows) { return ($Rows | Format-Table -AutoSize | Out-Strin
 # k6, the lot, and the "no request in flight" guard
 # ---------------------------------------------------------------------------------------------------------------
 
-function Invoke-K6([string]$Script, [string]$OutBase, [hashtable]$Vars, [switch]$NoSummaryExport) {
+function Invoke-K6([string]$Script, [string]$OutBase, [hashtable]$Vars, [switch]$NoSummaryExport, [switch]$Observe) {
     # Runs k6 with live output, keeps the output (UTF-8) and the summary export; returns the exit code.
     # k6's summary export also contains what setup() returned: the seeding run must not write one (its setup data are
     # the tokens). The load test's setup data hold no secret ({ date, free, reservedBefore }).
+    # -Observe: k6's REST API on $K6ApiAddress, sampled with the load generator every 5 s (OutBase.generator.csv,
+    # OutBase.k6api.ndjson), and the k6 web dashboard exported to OutBase.dashboard.html (percentiles over time).
     $k6Args = @('run', '--quiet')
     if (-not $NoSummaryExport) { $k6Args += "--summary-export=$(ConvertTo-K6Path "$OutBase.json")" }
+    if ($Observe) { $k6Args += @('--address', $K6ApiAddress) }
     foreach ($kv in $Vars.GetEnumerator()) { $k6Args += @('-e', "$($kv.Key)=$($kv.Value)") }
     $k6Args += (ConvertTo-K6Path (Join-Path $Here $Script))
+    $dashboard = @{ K6_WEB_DASHBOARD = 'true'; K6_WEB_DASHBOARD_EXPORT = (ConvertTo-K6Path "$OutBase.dashboard.html"); K6_WEB_DASHBOARD_PERIOD = '5s'; K6_WEB_DASHBOARD_OPEN = 'false' }
+    $sampler = $null
     $previous = [Console]::OutputEncoding
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
     try {
+        if ($Observe) {
+            foreach ($kv in $dashboard.GetEnumerator()) { Set-Item -Path "env:$($kv.Key)" -Value $kv.Value }
+            $sampler = Start-GeneratorSampler $OutBase
+        }
         $ErrorActionPreference = 'Continue'
-        & k6 @k6Args 2>&1 | ForEach-Object { $line = "$_"; Write-Host $line; $line } | Out-File -FilePath "$OutBase.txt" -Encoding utf8
+        & k6 @k6Args 2>&1 | ForEach-Object {
+            $line = "$_"; Write-Host $line
+            if ($Observe) { Write-WindowStartMark $OutBase $line }
+            $line } | Out-File -FilePath "$OutBase.txt" -Encoding utf8
         $code = $LASTEXITCODE
     } finally {
+        Stop-GeneratorSampler $sampler
+        foreach ($k in $dashboard.Keys) { Remove-Item -Path "env:$k" -ErrorAction SilentlyContinue }
         [Console]::OutputEncoding = $previous
         New-Item -ItemType Directory -Force $PrivateDir | Out-Null
         (Get-Date).ToUniversalTime().ToString('o') | Set-Content -LiteralPath $LastK6File -Encoding ascii
@@ -361,15 +382,15 @@ function Stop-LoadTestBuild([string]$BuildId) {
     Write-Host "  could NOT confirm that Cloud Build $BuildId stopped; reset and cleanup refuse until it has. Check: gcloud builds describe $BuildId --region=$Region" -ForegroundColor Yellow
 }
 
-function Invoke-K6Build([string]$OutBase, [string]$Url, [int]$WarmRate, [int]$TimeoutSeconds) {
-    # The warm-up and the measured run on a Cloud Build worker in $Region (cloudbuild-k6.yaml runs k6-gcp.sh). Uploads
+function Invoke-K6Build([string]$OutBase, [string]$Url, [int]$TimeoutSeconds) {
+    # The k6 run (connect phase + measured window) on a Cloud Build worker in $Region (cloudbuild.yaml runs run-k6.sh). Uploads
     # only the k6 scripts and users.json, from a staging directory of this run's own, to a prefix of this run's own;
     # fetches the results from there. Whatever happens (failure, Ctrl+C): a build still running is cancelled and
     # confirmed stopped, then the staging directory and everything under the prefix are deleted.
     # Returns the k6 exit code (the benchmark verdict), or -1 when k6 reported none (the build itself failed).
     $runId = "$Name-$((Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'))"
     $prefix = "gs://$BuildBucket/loadtest/$runId"
-    $stage = Join-Path $PrivateDir "cloudbuild-$runId"      # inside .gcp/ (git-ignored), where the tokens already live
+    $stage = Join-Path $PrivateDir "cloudbuild-$runId"      # inside .session/ (git-ignored), where the tokens already live
     $source = Join-Path $stage 'source'
     $download = Join-Path $stage 'download'
     $machine = if ($BuildMachine) { $BuildMachine } else { 'default (e2-standard-2)' }
@@ -377,15 +398,18 @@ function Invoke-K6Build([string]$OutBase, [string]$Url, [int]$WarmRate, [int]$Ti
     $buildId = $null
     $build = $null
     try {
-        New-Item -ItemType Directory -Force (Join-Path $source 'lib'), $download | Out-Null
-        Copy-Item -LiteralPath (Join-Path $Here 'load-stress-test-gcp.js'), (Join-Path $Here 'k6-gcp.sh') -Destination $source
-        Copy-Item -LiteralPath (Join-Path $Here 'lib\stress-workload.js') -Destination (Join-Path $source 'lib')
+        # The staged source mirrors infra/load-test, so the script's import ../shared/... resolves on the worker too:
+        #   gcp/sustained-load.js, shared/sustained-load-workload.js, run-k6.sh (the build step), users.json (tokens).
+        New-Item -ItemType Directory -Force (Join-Path $source 'gcp'), (Join-Path $source 'shared'), $download | Out-Null
+        Copy-Item -LiteralPath (Join-Path $Here 'sustained-load.js') -Destination (Join-Path $source 'gcp')
+        Copy-Item -LiteralPath (Join-Path $Shared 'sustained-load-workload.js') -Destination (Join-Path $source 'shared')
+        Copy-Item -LiteralPath (Join-Path $Here 'cloud-build\run-k6.sh') -Destination $source
         Copy-Item -LiteralPath $UsersFile -Destination (Join-Path $source 'users.json')
         # Upload exactly the staged files (without a .gcloudignore, gcloud derives one from .gitignore files).
         Set-Content -LiteralPath (Join-Path $source '.gcloudignore') -Value '.gcloudignore' -Encoding ascii
         $subs = @("_NAME=$Name", "_BASE_URL=$Url", "_RATE=$Rate", "_DURATION=$Duration", "_PRE_VUS=$PreVus", "_MAX_VUS=$MaxVus",
-            "_OPEN_SECONDS=$OpenSeconds", "_WARMUP_RATE=$WarmRate", "_WARMUP_DURATION=$WarmupDuration", "_RESULTS=$prefix/results/") -join ','
-        $submit = @('builds', 'submit', $source, "--config=$(Join-Path $Here 'cloudbuild-k6.yaml')", "--region=$Region",
+            "_OPEN_SECONDS=$OpenSeconds", "_CONNECT_SECONDS=$ConnectSeconds", "_RESULTS=$prefix/results/") -join ','
+        $submit = @('builds', 'submit', $source, "--config=$(Join-Path $Here 'cloud-build\cloudbuild.yaml')", "--region=$Region",
             "--project=$ProjectId", "--gcs-source-staging-dir=$prefix/source", "--substitutions=$subs",
             "--timeout=${TimeoutSeconds}s", '--async', '--format=json')
         if ($BuildMachine) { $submit += "--machine-type=$BuildMachine" }
@@ -421,7 +445,7 @@ function Invoke-K6Build([string]$OutBase, [string]$Url, [int]$WarmRate, [int]$Ti
         }
         $null = & gcloud storage cp --recursive "$prefix/results" $download "--project=$ProjectId" 2>&1
         # Files picked by name, wherever the artifact upload put them; nothing else leaves the download directory.
-        $pattern = "^$([regex]::Escape($Name))(-warmup)?\.(json|txt)$|^$([regex]::Escape($Name))\.generator\.csv$"
+        $pattern = "^$([regex]::Escape($Name))\.(json|txt|generator\.csv|k6api\.ndjson|dashboard\.html)$"
         $fetched = @(Get-ChildItem -LiteralPath $download -Recurse -File | Where-Object { $_.Name -match $pattern })
         foreach ($f in $fetched) { Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $ResultsDir $f.Name) }
         if ($fetched.Count -eq 0) { Write-Host "  no results came back from $prefix/results" -ForegroundColor Yellow }
@@ -462,11 +486,11 @@ function Get-Lot {
 function Assert-EmptyLot {
     # Every opening race starts with all 80 spaces free, as the local test does.
     $lot = Get-Lot
-    if (-not $lot) { throw 'No load-test users: run lt-gcp.ps1 seed first.' }
+    if (-not $lot) { throw 'No load-test users: use run-load-test.ps1 seed first.' }
     $state = "$($lot.Date): $($lot.Total - $lot.Reserved)/$($lot.Total) spaces free, reservation window open: $($lot.Open)"
     if (-not $lot.Open) { throw "$state. The window opens at $($lot.OpensAt) $($lot.Timezone): deploy with -Profiles gcp,demo, or run after the opening time." }
     if ($lot.Total -ne 80 -or $lot.Reserved -gt 0) {
-        throw ("$state. Run lt-gcp.ps1 reset. If spaces are still reserved after a reset, demo or teammate users hold them, " +
+        throw ("$state. Use run-load-test.ps1 reset. If spaces are still reserved after a reset, demo or teammate users hold them, " +
             "and the load test never removes their reservations: benchmark once the target date has moved on (midnight " +
             "$($lot.Timezone)) and tomorrow's lot is empty, and ask teammates not to reserve during the session.")
     }
@@ -586,13 +610,13 @@ function Update-Revision {
     # forget it. A new revision with the same image and settings replaces them; traffic moves once the new instances
     # are ready (no downtime) and old instances finish their requests. Only an env var changes: CPU, memory and the
     # maximum of 10 instances stay as deployed, within the regional quotas (20 vCPUs, 10 instances with Direct VPC
-    # egress). Safe at any minimum instances: old + new instances are at most 2 x 10, the overlap deploy.ps1 already
+    # egress). Safe at any minimum instances: old + new instances are at most 2 x 10, the overlap deploy-cloud-run.ps1 already
     # fits into Cloud SQL (2 x 10 x 10 + 10 = 210 <= 300).
     $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss')
     Write-Host "  new revision of $Service (same image and settings, LOADTEST_RESET=$stamp) to replace the instances"
     $ErrorActionPreference = 'Continue'
     & gcloud run services update $Service --region $Region --project $ProjectId --update-env-vars "LOADTEST_RESET=$stamp" --quiet
-    if ($LASTEXITCODE -ne 0) { throw 'gcloud run services update failed: run the same lt-gcp.ps1 command again.' }
+    if ($LASTEXITCODE -ne 0) { throw 'gcloud run services update failed: run the same run-load-test.ps1 command again.' }
 }
 
 function Reset-ReservationCache([string]$DatesCsv) {
@@ -661,7 +685,7 @@ function Invoke-Preflight {
     } else {
         try {
             Open-Tunnel -WithRedis:($redisSummary -ne 'not found')
-            Write-Host (Format-Rows (Invoke-Psql 'gcp-check.sql'))
+            Write-Host (Format-Rows (Invoke-Psql 'check-test-data.sql'))
             if ($redisSummary -ne 'not found') { Invoke-Redis @(, @('PING')) }
         } catch {
             Write-Host "    $($_.Exception.Message)" -ForegroundColor Yellow
@@ -672,7 +696,7 @@ function Invoke-Preflight {
 
     Write-Host "== Load-test users ($UsersFile)"
     $seeded = Read-UsersFile
-    if (-not $seeded) { Write-Host '    none: run lt-gcp.ps1 seed'; return }
+    if (-not $seeded) { Write-Host '    none: use run-load-test.ps1 seed'; return }
     $left = ([DateTimeOffset]::Parse($seeded.ExpiresAt, [Globalization.CultureInfo]::InvariantCulture) - [DateTimeOffset]::UtcNow).TotalHours
     Write-Host ("    batch {0}: {1} users on {2}; tokens valid for {3:N1} more hours" -f $seeded.Tag, $seeded.Count, $seeded.BaseUrl, $left)
     try { Assert-EmptyLot } catch { Write-Host "== Lot NOT ready: $($_.Exception.Message)" -ForegroundColor Yellow }
@@ -681,22 +705,22 @@ function Invoke-Preflight {
 function Invoke-Seed {
     Assert-K6
     $url = Resolve-BaseUrl
-    if (Test-Path $UsersFile) { throw "$UsersFile exists: the session already has users (lt-gcp.ps1 cleanup ends a session)." }
+    if (Test-Path $UsersFile) { throw "$UsersFile exists: the session already has users (run-load-test.ps1 cleanup ends a session)." }
     Open-Tunnel
-    try { $check = Invoke-Psql 'gcp-check.sql' } finally { Close-Tunnel }
+    try { $check = Invoke-Psql 'check-test-data.sql' } finally { Close-Tunnel }
     $ltUsers = ($check | Where-Object { $_.item -eq 'load-test users' }).value
-    if ([int]$ltUsers -gt 0) { throw "$ltUsers load-test users are still in the database: run lt-gcp.ps1 cleanup first." }
+    if ([int]$ltUsers -gt 0) { throw "$ltUsers load-test users are still in the database: use run-load-test.ps1 cleanup first." }
     New-Item -ItemType Directory -Force $PrivateDir, $ResultsDir | Out-Null
     (Get-Fingerprint $check) | ConvertTo-Json | Set-Content -LiteralPath $FingerprintFile -Encoding utf8
     $tag = (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss')
     Write-Host "== Seeding $Users users (batch $tag, $SeedBatch in parallel) on $url"
     Write-Host '   registration runs BCrypt + Cloud KMS per user: more instances seed faster (--min 8)'
-    $code = Invoke-K6 'seed-gcp.js' (Join-Path $ResultsDir "seed-$tag") @{
+    $code = Invoke-K6 'seed-test-users.js' (Join-Path $ResultsDir "seed-$tag") @{
         BASE_URL = $url; USERS = $Users; SEED_BATCH = $SeedBatch; SEED_TAG = $tag; USERS_FILE = (ConvertTo-K6Path $UsersFile) } -NoSummaryExport
     # Not "$users": PowerShell names ignore case, so it would overwrite the -Users parameter it is compared with.
     $seeded = Read-UsersFile
     if ($code -ne 0 -or -not $seeded -or $seeded.Count -ne $Users) {
-        throw "Seeding failed (k6 exit code $code). Partly created users are removed by: lt-gcp.ps1 cleanup"
+        throw "Seeding failed (k6 exit code $code). Partly created users are removed by: run-load-test.ps1 cleanup"
     }
     Write-Host "== Seeded $($seeded.Count) users; tokens valid until $($seeded.ExpiresAt)."
     try { Assert-EmptyLot } catch { Write-Host "== Lot NOT ready: $($_.Exception.Message)" -ForegroundColor Yellow }
@@ -704,15 +728,15 @@ function Invoke-Seed {
 
 function Invoke-Reset {
     Write-Host '== Reset: remove the load-test reservations (and refund them), clear their Redis cache, replace the instances.'
-    Write-Host '   Users, vehicles, deposits and tokens stay. Demo, teammate and smoke-test rows are never selected (gcp-reset.sql).'
+    Write-Host '   Users, vehicles, deposits and tokens stay. Demo, teammate and smoke-test rows are never selected (reset-test-data.sql).'
     Wait-Quiet
     New-Item -ItemType Directory -Force $PrivateDir | Out-Null
     Open-Tunnel -WithRedis
     try {
-        $result = Invoke-Psql 'gcp-reset.sql'
+        $result = Invoke-Psql 'reset-test-data.sql'
         Write-Host (Format-Rows $result)
         Reset-ReservationCache $result[0].reservation_dates
-        $check = Invoke-Psql 'gcp-check.sql'
+        $check = Invoke-Psql 'check-test-data.sql'
         Write-Host (Format-Rows $check)
         Write-Host (Compare-Fingerprint $check)
     } finally {
@@ -722,11 +746,11 @@ function Invoke-Reset {
 }
 
 function Invoke-Verify([string]$OutFile = '') {
-    Write-Host '== Money and booking audit (verify.sql, read-only)'
+    Write-Host '== Money and booking audit (booking-audit.sql, read-only)'
     Open-Tunnel
     try {
-        $audit = Invoke-Psql 'verify.sql'
-        $check = Invoke-Psql 'gcp-check.sql'
+        $audit = Invoke-Psql '..\shared\booking-audit.sql'   # Invoke-Psql resolves it from this folder
+        $check = Invoke-Psql 'check-test-data.sql'
     } finally {
         Close-Tunnel
     }
@@ -743,7 +767,7 @@ function Invoke-Verify([string]$OutFile = '') {
 }
 
 function Invoke-Run {
-    if (-not $Name) { throw 'run needs a NAME, e.g.: lt-gcp.ps1 run gcp-1500' }
+    if (-not $Name) { throw 'run needs a NAME, e.g.: run-load-test.ps1 run gcp-1500' }
     if ($InGcp) {
         if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw 'With -InGcp, NAME may only contain letters, digits, ".", "_" and "-" (it names the files on Cloud Build).' }
         $problems = @(Get-BuildAccessProblems)
@@ -756,50 +780,47 @@ function Invoke-Run {
     } else {
         Assert-K6
     }
-    $url = Resolve-BaseUrl
+    $svc = Get-ServiceInfo   # once: the URL and the settings recorded in env.txt
+    $url = if ($BaseUrl) { $BaseUrl.TrimEnd('/') } else { $svc.Url }
     $seeded = Read-UsersFile
-    if (-not $seeded) { throw 'No load-test users: run lt-gcp.ps1 seed first.' }
+    if (-not $seeded) { throw 'No load-test users: use run-load-test.ps1 seed first.' }
     New-Item -ItemType Directory -Force $ResultsDir | Out-Null
     $out = Join-Path $ResultsDir $Name
-    if (Test-Path "$out.json") { throw "results/gcp/$Name.json exists: choose another NAME." }
-    $warmSeconds = ConvertTo-Seconds $WarmupDuration
+    if (Test-Path "$out.json") { throw "gcp/results/$Name.json exists: choose another NAME." }
     $runSeconds = ConvertTo-Seconds $Duration
-    $warmRate = $WarmupRate
-    if ($warmRate -le 0) { $warmRate = [int][Math]::Ceiling($Rate / 2) }
-    Assert-EmptyLot
+    if ($ConnectSeconds -lt 1) { throw '-ConnectSeconds must be at least 1: the VUs open their connections in it (all at once, they failed with EOF errors).' }
+    # VU limits: concurrent requests = rate x latency (Little's law), so they depend on the service's latency; the time
+    # series and the report show the peak of active VUs and the drops, to size them from measurements.
+    if ($PreVus -lt 1 -or $MaxVus -lt $PreVus) { throw "-MaxVus ($MaxVus) must be at least -PreVus ($PreVus), and -PreVus at least 1." }
+    if ($MaxVus -gt $PreVus) {
+        Write-Host "  note: -MaxVus $MaxVus > -PreVus ${PreVus}: the connect phase opens $PreVus connections; VUs created later open theirs on their first request (k6 also initializes them during the run)"
+    }
+    Assert-EmptyLot   # the lot must be 80/80 free; run never resets (run-load-test.ps1 reset does)
 
-    $svc = Get-ServiceInfo
     @(
-        'target=gcp', 'script=load-stress-test-gcp.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
+        'target=gcp', 'script=sustained-load.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
         "git=$(Get-GitRevision)", "k6=$(if ($InGcp) { 'on Cloud Build (version below, after the run)' } else { Get-NativeText k6 version })", "base_url=$url",
         "cloud_run=revision=$($svc.Revision) cpu=$($svc.Cpu) memory=$($svc.Memory) concurrency=$($svc.Concurrency) min=$($svc.Min) max=$($svc.Max) cpu_throttling=$($svc.CpuThrottle) pool=$($svc.Env['DB_POOL_SIZE']) permits=$($svc.Env['PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS'])",
         "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
         "users=$($seeded.Count) batch=$($seeded.Tag) tokens_expire=$($seeded.ExpiresAt)",
-        "var RATE=$Rate", "var DURATION=$Duration", "var PRE_VUS=$PreVus", "var MAX_VUS=$MaxVus", "var OPEN_SECONDS=$OpenSeconds",
-        "warmup=$WarmupDuration at $warmRate/s"
+        "var RATE=$Rate", "var DURATION=$Duration", "var PRE_VUS=$PreVus", "var MAX_VUS=$MaxVus", "var OPEN_SECONDS=$OpenSeconds", "var CONNECT_SECONDS=$ConnectSeconds"
     ) | Out-File -FilePath "$out.env.txt" -Encoding utf8
 
+    Write-Host "== k6: ${ConnectSeconds}s connect phase (not measured), then the measured window: $Rate/s for $Duration"
     if ($InGcp) {
-        # Warm-up, pause and measured run all happen in one build (k6-gcp.sh); it appends the run window to env.txt.
-        $code = Invoke-K6Build $out $url $warmRate ($warmSeconds + $runSeconds + 900)
+        # The same k6 run on a Cloud Build worker (run-k6.sh); it appends the run window to env.txt.
+        $code = Invoke-K6Build $out $url ($ConnectSeconds + $runSeconds + 900)
     } else {
-        $vars = @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); PRE_VUS = $PreVus; MAX_VUS = $MaxVus; OPEN_SECONDS = $OpenSeconds }
-        if ($warmSeconds -gt 0) {
-            Write-Host "== Warm-up: reads only, $warmRate/s for $WarmupDuration"
-            $warm = $vars.Clone(); $warm.MODE = 'warmup'; $warm.RATE = $warmRate; $warm.DURATION = $WarmupDuration
-            $null = Invoke-K6 'load-stress-test-gcp.js' "$out-warmup" $warm
-            Start-Sleep -Seconds 5
-        }
-        Write-Host "== Measured run: $Rate/s for $Duration"
-        $load = $vars.Clone(); $load.MODE = 'load'; $load.RATE = $Rate; $load.DURATION = $Duration
+        $vars = @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); PRE_VUS = $PreVus; MAX_VUS = $MaxVus; OPEN_SECONDS = $OpenSeconds
+            CONNECT_SECONDS = $ConnectSeconds; RATE = $Rate; DURATION = $Duration }
         $started = (Get-Date).ToUniversalTime()
-        $code = Invoke-K6 'load-stress-test-gcp.js' $out $load
+        $code = Invoke-K6 'sustained-load.js' $out $vars -Observe
         $ended = (Get-Date).ToUniversalTime()
         @("run_started=$($started.ToString('o'))", "run_ended=$($ended.ToString('o'))", "k6_exit_code=$code") |
             Out-File -FilePath "$out.env.txt" -Encoding utf8 -Append
     }
     if (-not (Test-Path "$out.json")) {
-        throw "k6 wrote no summary (exit code $code): see results/gcp/$Name.txt$(if ($InGcp) { ' and the Cloud Build status above' })"
+        throw "k6 wrote no summary (exit code $code): see gcp/results/$Name.txt$(if ($InGcp) { ' and the Cloud Build status above' })"
     }
 
     Invoke-Verify "$out.audit.txt"
@@ -812,7 +833,7 @@ function Invoke-Run {
     }
     Invoke-Monitor
     Invoke-Report
-    Write-Host "== Next benchmark: lt-gcp.ps1 reset, then lt-gcp.ps1 run <new NAME>. End of session: lt-gcp.ps1 cleanup"
+    Write-Host "== Next benchmark: run-load-test.ps1 reset, then run-load-test.ps1 run <new NAME>. End of session: run-load-test.ps1 cleanup"
 }
 
 function Get-EnvValue([string]$File, [string]$Key) {
@@ -822,12 +843,12 @@ function Get-EnvValue([string]$File, [string]$Key) {
 }
 
 function Get-RunWindow([string]$Out) {
-    if (-not (Test-Path "$Out.env.txt")) { throw "results/gcp/$Name.env.txt not found." }
+    if (-not (Test-Path "$Out.env.txt")) { throw "gcp/results/$Name.env.txt not found." }
     $start = Get-EnvValue "$Out.env.txt" 'run_started'
     $end = Get-EnvValue "$Out.env.txt" 'run_ended'
     $txt = if (Test-Path "$Out.txt") { Get-Content -LiteralPath "$Out.txt" -Raw } else { '' }
     if ($txt -match 'window-start=(\d+)') { $start = [DateTimeOffset]::FromUnixTimeMilliseconds([long]$Matches[1]).UtcDateTime.ToString('o') }
-    if (-not $start -or -not $end) { throw "results/gcp/$Name has no run window (run_started / run_ended)." }
+    if (-not $start -or -not $end) { throw "gcp/results/$Name has no run window (run_started / run_ended)." }
     $culture = [Globalization.CultureInfo]::InvariantCulture
     return @([DateTimeOffset]::Parse($start, $culture).UtcDateTime, [DateTimeOffset]::Parse($end, $culture).UtcDateTime)
 }
@@ -842,55 +863,218 @@ function Get-TimeSeries([string]$Filter, [string]$Aligner, [string]$Reducer, [st
     return @($r.timeSeries)
 }
 
-function Invoke-Monitor {
-    if (-not $Name) { throw 'monitor needs the NAME of a run.' }
-    $out = Join-Path $ResultsDir $Name
-    $window = Get-RunWindow $out
-    $from = $window[0].AddSeconds(-60); $to = $window[1].AddSeconds(60)
-    $token = Get-NativeText gcloud auth print-access-token
+function Get-StagesOfRun([string]$Out) {
+    # The run's stages (warm-up connect, warm-up, connect, open, steady, drain) from its env.txt and k6 output.
+    $duration = ConvertTo-Seconds (Get-EnvValue "$Out.env.txt" 'var DURATION')
+    $open = Get-EnvValue "$Out.env.txt" 'var OPEN_SECONDS'
+    if (-not $open) { $open = 10 }
+    $warmSeconds = 0
+    if ("$(Get-EnvValue "$Out.env.txt" 'warmup')" -match '^(\S+) at ') { $warmSeconds = ConvertTo-Seconds $Matches[1] }
+    $window = Get-RunWindow $Out
+    $endedMs = ([DateTimeOffset]$window[1]).ToUnixTimeMilliseconds()
+    return @(Get-RunStages $Out $duration ([int]$open) $warmSeconds $endedMs)
+}
+
+function Get-MonitoringPoints([datetime]$From, [datetime]$To, [string]$Token, [ref]$Errors) {
+    # Every 1-minute point of the queried metrics. Cloud Run distributions (latency, concurrency, CPU, memory) are
+    # merged across all series of a revision (response codes, instances) and then read at a percentile
+    # (ALIGN_DELTA + REDUCE_PERCENTILE_nn): the revision's own p95, comparable with k6's. Instances and requests are
+    # split by revision, so the replaced revision (reset) is not counted with the tested one.
     $run = "resource.type=`"cloud_run_revision`" AND resource.labels.service_name=`"$Service`""
     $sql = "resource.type=`"cloudsql_database`" AND resource.labels.database_id=`"${ProjectId}:$SqlInstance`""
     $redis = "resource.type=`"redis_instance`" AND resource.labels.instance_id=`"projects/$ProjectId/locations/$Region/instances/$RedisInstance`""
-    # label, resource filter, metric, aligner, cross-series reducer, group by, scale, unit, statistic (peak | total)
-    $metrics = @(
-        @('Cloud Run requests/s', $run, 'run.googleapis.com/request_count', 'ALIGN_RATE', 'REDUCE_SUM', @('metric.labels.response_code_class'), 1, '/s', 'peak'),
-        @('Cloud Run latency p95', $run, 'run.googleapis.com/request_latencies', 'ALIGN_PERCENTILE_95', 'REDUCE_MAX', @(), 1, 'ms', 'peak'),
-        @('Cloud Run latency p99', $run, 'run.googleapis.com/request_latencies', 'ALIGN_PERCENTILE_99', 'REDUCE_MAX', @(), 1, 'ms', 'peak'),
-        @('Cloud Run instances', $run, 'run.googleapis.com/container/instance_count', 'ALIGN_MAX', 'REDUCE_SUM', @('metric.labels.state'), 1, '', 'peak'),
-        @('Cloud Run CPU p99', $run, 'run.googleapis.com/container/cpu/utilizations', 'ALIGN_PERCENTILE_99', 'REDUCE_MAX', @(), 100, '%', 'peak'),
-        @('Cloud Run memory p99', $run, 'run.googleapis.com/container/memory/utilizations', 'ALIGN_PERCENTILE_99', 'REDUCE_MAX', @(), 100, '%', 'peak'),
-        @('Cloud Run concurrent req. p99', $run, 'run.googleapis.com/container/max_request_concurrencies', 'ALIGN_PERCENTILE_99', 'REDUCE_MAX', @(), 1, '/inst.', 'peak'),
-        @('Cloud SQL CPU', $sql, 'cloudsql.googleapis.com/database/cpu/utilization', 'ALIGN_MAX', '', @(), 100, '%', 'peak'),
-        @('Cloud SQL memory', $sql, 'cloudsql.googleapis.com/database/memory/utilization', 'ALIGN_MAX', '', @(), 100, '%', 'peak'),
-        @('Cloud SQL connections', $sql, 'cloudsql.googleapis.com/database/postgresql/num_backends', 'ALIGN_MAX', 'REDUCE_SUM', @(), 1, '', 'peak'),
-        @('Cloud SQL transactions/s', $sql, 'cloudsql.googleapis.com/database/postgresql/transaction_count', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1, '/s', 'peak'),
-        @('Cloud SQL disk write ops/s', $sql, 'cloudsql.googleapis.com/database/disk/write_ops_count', 'ALIGN_RATE', '', @(), 1, '/s', 'peak'),
-        @('Redis CPU (cores)', $redis, 'redis.googleapis.com/stats/cpu_utilization', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1, '', 'peak'),
-        @('Redis main thread (cores)', $redis, 'redis.googleapis.com/stats/cpu_utilization_main_thread', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1, '', 'peak'),
-        @('Redis commands/s', $redis, 'redis.googleapis.com/commands/calls', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1, '/s', 'peak'),
-        @('Redis connected clients', $redis, 'redis.googleapis.com/clients/connected', 'ALIGN_MAX', 'REDUCE_SUM', @(), 1, '', 'peak'),
-        @('Redis memory used', $redis, 'redis.googleapis.com/stats/memory/usage_ratio', 'ALIGN_MAX', 'REDUCE_MAX', @(), 100, '%', 'peak'),
-        @('Redis rejected connections', $redis, 'redis.googleapis.com/stats/reject_connections_count', 'ALIGN_DELTA', 'REDUCE_SUM', @(), 1, '', 'total'))
-    $lines = @("resources (Cloud Monitoring, 1-minute points, $($from.ToString('HH:mm'))-$($to.ToString('HH:mm')) UTC):",
-        ('  {0,-34} {1,10} {2,10}  {3}' -f 'metric', 'peak', 'average', 'series'))
-    foreach ($m in $metrics) {
+    $rev = 'resource.labels.revision_name'
+    # key, resource filter, metric, aligner, cross-series reducer, group by, scale
+    $queries = @(
+        @('run_rps', $run, 'run.googleapis.com/request_count', 'ALIGN_RATE', 'REDUCE_SUM', @($rev, 'metric.labels.response_code_class'), 1),
+        @('run_p50', $run, 'run.googleapis.com/request_latencies', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_50', @($rev), 1),
+        @('run_p95', $run, 'run.googleapis.com/request_latencies', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_95', @($rev), 1),
+        @('run_p99', $run, 'run.googleapis.com/request_latencies', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_99', @($rev), 1),
+        @('run_instances', $run, 'run.googleapis.com/container/instance_count', 'ALIGN_MAX', 'REDUCE_SUM', @($rev, 'metric.labels.state'), 1),
+        @('run_conc_p50', $run, 'run.googleapis.com/container/max_request_concurrencies', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_50', @($rev), 1),
+        @('run_conc_p99', $run, 'run.googleapis.com/container/max_request_concurrencies', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_99', @($rev), 1),
+        @('run_cpu_p50', $run, 'run.googleapis.com/container/cpu/utilizations', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_50', @($rev), 100),
+        @('run_cpu_p99', $run, 'run.googleapis.com/container/cpu/utilizations', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_99', @($rev), 100),
+        @('run_mem_p99', $run, 'run.googleapis.com/container/memory/utilizations', 'ALIGN_DELTA', 'REDUCE_PERCENTILE_99', @($rev), 100),
+        @('sql_cpu', $sql, 'cloudsql.googleapis.com/database/cpu/utilization', 'ALIGN_MAX', '', @(), 100),
+        @('sql_connections', $sql, 'cloudsql.googleapis.com/database/postgresql/num_backends', 'ALIGN_MAX', 'REDUCE_SUM', @(), 1),
+        @('sql_tps', $sql, 'cloudsql.googleapis.com/database/postgresql/transaction_count', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1),
+        @('sql_write_ops', $sql, 'cloudsql.googleapis.com/database/disk/write_ops_count', 'ALIGN_RATE', '', @(), 1),
+        @('redis_cmds', $redis, 'redis.googleapis.com/commands/calls', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1),
+        @('redis_clients', $redis, 'redis.googleapis.com/clients/connected', 'ALIGN_MAX', 'REDUCE_SUM', @(), 1),
+        @('redis_cpu', $redis, 'redis.googleapis.com/stats/cpu_utilization', 'ALIGN_RATE', 'REDUCE_SUM', @(), 1),
+        @('redis_rejected', $redis, 'redis.googleapis.com/stats/reject_connections_count', 'ALIGN_DELTA', 'REDUCE_SUM', @(), 1))
+    $points = New-Object System.Collections.Generic.List[object]
+    foreach ($q in $queries) {
         try {
-            $series = Get-TimeSeries "$($m[1]) AND metric.type=`"$($m[2])`"" $m[3] $m[4] $m[5] $from $to $token
-            if ($series.Count -eq 0) { $lines += ('  {0,-34} {1,10}' -f $m[0], 'no data'); continue }
-            foreach ($s in $series) {
-                $values = @($s.points | ForEach-Object { if ($null -ne $_.value.doubleValue) { [double]$_.value.doubleValue } else { [double]$_.value.int64Value } }) | ForEach-Object { $_ * $m[6] }
-                $stats = $values | Measure-Object -Maximum -Average -Sum
-                $group = (@($s.metric.labels.PSObject.Properties | ForEach-Object { $_.Value }) -join ',')
-                $peak = if ($m[8] -eq 'total') { $stats.Sum } else { $stats.Maximum }
-                $lines += ('  {0,-34} {1,10:N1} {2,10:N1}  {3}{4}' -f $m[0], $peak, $stats.Average, $m[7], $(if ($group) { " [$group]" } else { '' }))
+            foreach ($s in (Get-TimeSeries "$($q[1]) AND metric.type=`"$($q[2])`"" $q[3] $q[4] $q[5] $From $To $Token)) {
+                $labels = ''
+                if ($s.metric.labels) { $labels = (@($s.metric.labels.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ';') }
+                foreach ($p in @($s.points)) {
+                    $v = $null
+                    if ($null -ne $p.value.doubleValue) { $v = [double]$p.value.doubleValue }
+                    elseif ($null -ne $p.value.int64Value) { $v = [double]$p.value.int64Value }
+                    if ($null -eq $v) { continue }
+                    $endMs = ([DateTimeOffset](ConvertTo-UtcTime $p.interval.endTime)).ToUnixTimeMilliseconds()
+                    $points.Add([pscustomobject]@{ Metric = $q[0]; Revision = "$($s.resource.labels.revision_name)"; Labels = $labels; EndMs = $endMs; Value = $v * $q[6] })
+                }
             }
         } catch {
-            $lines += ('  {0,-34} {1}' -f $m[0], "error: $($_.Exception.Message)")
+            $Errors.Value += "$($q[0]): $($_.Exception.Message)"
         }
     }
+    return $points
+}
+
+function Format-MonitoringSummary($Points, $Stages, [string]$Tested, [datetime]$From, [datetime]$To, [string[]]$Errors, [string]$CloudRun = '') {
+    # The autoscaling summary first, then a per-minute table of the tested revision (and the other revisions' instances),
+    # labelled with the run stages each minute covers, then the window-only summary. $CloudRun: env.txt's cloud_run line.
+    $num = { param($metric, $endMs, $revision, $labelLike)
+        $sel = @($Points | Where-Object { $_.Metric -eq $metric -and $_.EndMs -eq $endMs -and ($null -eq $revision -or $_.Revision -eq $revision) -and (-not $labelLike -or $_.Labels -like $labelLike) })
+        if ($sel.Count -eq 0) { return $null }
+        return ($sel | Measure-Object -Property Value -Sum).Sum }
+    $fmt = { param($v, $f = 'N0') if ($null -eq $v) { '-' } else { $v.ToString($f) } }
+    if (-not $Tested) {   # unknown: the revision that served the most requests
+        $Tested = ($Points | Where-Object { $_.Metric -eq 'run_rps' } | Group-Object Revision | Sort-Object { ($_.Group | Measure-Object Value -Sum).Sum } -Descending | Select-Object -First 1).Name
+    }
+    $winFrom = ($Stages | Where-Object { $_.Name -eq 'open' } | Select-Object -First 1).FromMs
+    $winTo = ($Stages | Where-Object { $_.Name -in 'open', 'steady' } | Measure-Object ToMs -Maximum).Maximum
+    $warm = @($Stages | Where-Object { $_.Name -like 'warm-up*' })
+    $rows = @()
+    foreach ($endMs in @($Points | Select-Object -ExpandProperty EndMs -Unique | Sort-Object)) {
+        $startMs = $endMs - 60000
+        $r = [pscustomobject]@{
+            EndMs = $endMs
+            Rps = & $num 'run_rps' $endMs $Tested $null
+            P50 = & $num 'run_p50' $endMs $Tested $null; P95 = & $num 'run_p95' $endMs $Tested $null; P99 = & $num 'run_p99' $endMs $Tested $null
+            Active = & $num 'run_instances' $endMs $Tested '*state=active*'; Idle = & $num 'run_instances' $endMs $Tested '*state=idle*'
+            Other = ($Points | Where-Object { $_.Metric -eq 'run_instances' -and $_.EndMs -eq $endMs -and $_.Revision -ne $Tested } | Measure-Object Value -Sum).Sum
+            Conc50 = & $num 'run_conc_p50' $endMs $Tested $null; Conc99 = & $num 'run_conc_p99' $endMs $Tested $null
+            Cpu50 = & $num 'run_cpu_p50' $endMs $Tested $null; Cpu99 = & $num 'run_cpu_p99' $endMs $Tested $null
+            Mem99 = & $num 'run_mem_p99' $endMs $Tested $null
+            SqlCpu = & $num 'sql_cpu' $endMs $null $null; SqlConn = & $num 'sql_connections' $endMs $null $null; SqlTps = & $num 'sql_tps' $endMs $null $null
+            Redis = & $num 'redis_cmds' $endMs $null $null
+            WindowSecs = [Math]::Max(0, [Math]::Min($endMs, $winTo) - [Math]::Max($startMs, $winFrom)) / 1000
+            WarmSecs = ($warm | ForEach-Object { [Math]::Max(0, [Math]::Min($endMs, $_.ToMs) - [Math]::Max($startMs, $_.FromMs)) } | Measure-Object -Sum).Sum / 1000
+            Mix = Get-StageMix $startMs $endMs $Stages
+            Minute = '{0:HH:mm}-{1:HH:mm}' -f [DateTimeOffset]::FromUnixTimeMilliseconds($startMs).UtcDateTime, [DateTimeOffset]::FromUnixTimeMilliseconds($endMs).UtcDateTime
+        }
+        $r | Add-Member -NotePropertyName Instances -NotePropertyValue $(if ($null -eq $r.Active -and $null -eq $r.Idle) { $null } else { [double]$r.Active + [double]$r.Idle })
+        $rows += $r
+    }
+
+    # --- Autoscaling: observed (Cloud Monitoring) first, inferred reasons apart ---
+    $min = '?'; $max = '?'; $limit = $null
+    if ($CloudRun -match '\bmin=(\S+)') { $min = $Matches[1] }
+    if ($CloudRun -match '\bmax=(\S+)') { $max = $Matches[1] }
+    if ($CloudRun -match '\bconcurrency=(\d+)') { $limit = [double]$Matches[1] }
+    $firstStage = ($Stages | Measure-Object FromMs -Minimum).Minimum
+    $lastStage = ($Stages | Measure-Object ToMs -Maximum).Maximum
+    $known = @($rows | Where-Object { $null -ne $_.Instances })
+    $before = $known | Where-Object { $_.EndMs -le $firstStage } | Select-Object -Last 1
+    $during = @($known | Where-Object { $_.WindowSecs -gt 0 })
+    $after = $known | Where-Object { $_.EndMs - 60000 -ge $lastStage } | Select-Object -Last 1
+    $peak = $known | Sort-Object -Property @{ Expression = 'Instances'; Descending = $true }, @{ Expression = 'EndMs'; Descending = $false } | Select-Object -First 1
+    $lines = @("autoscaling (tested revision $Tested; Cloud Monitoring 1-minute points; instances = active + idle, the most seen in the minute):",
+        "  configured: min $min, max $max instances$(if ($limit) { "; at most $limit concurrent requests per instance" })")
+    if ($known.Count -eq 0) {
+        $lines += '  observed: no instance data'
+    } else {
+        $span = if ($during.Count) { $d = $during | Measure-Object Instances -Minimum -Maximum; if ($d.Minimum -eq $d.Maximum) { "$($d.Minimum)" } else { "$($d.Minimum)-$($d.Maximum)" } } else { '-' }
+        $lines += ('  observed: before the run {0}; during the window {1}; after the run {2}' -f
+            $(if ($before) { "$($before.Instances) ($($before.Minute))" } else { '-' }), $span, $(if ($after) { "$($after.Instances) ($($after.Minute))" } else { '-' }))
+        $lines += ('  peak: {0} instances ({1} active / {2} idle) in {3} [{4}]' -f $peak.Instances, (& $fmt $peak.Active), (& $fmt $peak.Idle), $peak.Minute, $peak.Mix)
+        $changes = @()
+        for ($i = 1; $i -lt $known.Count; $i++) {
+            $delta = $known[$i].Instances - $known[$i - 1].Instances
+            if ($delta -ne 0) { $changes += [pscustomobject]@{ Row = $known[$i]; From = $known[$i - 1].Instances; Delta = $delta } }
+        }
+        $lines += '  observed scale events (instance count changed from the previous minute):'
+        if ($changes.Count -eq 0) { $lines += '    none' }
+        foreach ($c in $changes) {
+            $lines += ('    {0}  {1} -> {2} ({3}{4})  [{5}]' -f $c.Row.Minute, $c.From, $c.Row.Instances, $(if ($c.Delta -gt 0) { 'up +' } else { 'down ' }), $c.Delta, $c.Row.Mix)
+        }
+        $ups = @($changes | Where-Object { $_.Delta -gt 0 })
+        if ($ups.Count -gt 0) {
+            $lines += '  inferred, not proven: Cloud Run decides on its own signals, which these metrics do not show. Concurrency p99 and CPU p99 are'
+            $lines += '  diagnostic indicators of each scale-up minute, not the trigger (Cloud Run aims at about 60% of the concurrency limit and of CPU):'
+            foreach ($c in $ups) {
+                $hint = if ($limit -and $c.Row.Conc99 -ge 0.6 * $limit) { 'many requests in progress per instance' }
+                    elseif ($c.Row.Cpu99 -ge 60) { 'high CPU' } else { 'no high indicator in the 1-minute data' }
+                $lines += ('    {0}: concurrency p99 {1}{2}, CPU p99 {3}%, {4} req/s -> {5}' -f $c.Row.Minute, (& $fmt $c.Row.Conc99),
+                    $(if ($limit -and $null -ne $c.Row.Conc99) { ' ({0:N0}% of {1})' -f (100 * $c.Row.Conc99 / $limit), $limit } else { '' }), (& $fmt $c.Row.Cpu99), (& $fmt $c.Row.Rps), $hint)
+            }
+        }
+    }
+
+    $lines += @("resources (Cloud Monitoring, per minute, $($From.ToString('HH:mm'))-$($To.ToString('HH:mm')) UTC; tested revision $Tested):",
+        '  Cloud Run columns are the tested revision: requests/s; latency p50/p95/p99 (ms) and CPU and concurrency percentiles of its',
+        '  merged distribution (all response codes, all instances); instances active/idle; "other rev." = instances of other revisions.',
+        ('  {0,-11} {1,7} {2,6} {3,6} {4,6} {5,8} {6,6} {7,9} {8,9} {9,5} {10,6} {11,6} {12,7} {13,8}  {14}' -f 'minute UTC', 'req/s', 'p50', 'p95', 'p99', 'inst a/i', 'other', 'conc 50/99', 'cpu% 50/99', 'mem%', 'sqlcpu', 'sqlcon', 'sql tx/s', 'redis/s', 'stages'))
+    foreach ($r in $rows) {
+        $lines += ('  {0,-11} {1,7} {2,6} {3,6} {4,6} {5,8} {6,6} {7,9} {8,9} {9,5} {10,6} {11,6} {12,7} {13,8}  {14}' -f $r.Minute, (& $fmt $r.Rps 'N1'),
+            (& $fmt $r.P50), (& $fmt $r.P95), (& $fmt $r.P99), ('{0}/{1}' -f (& $fmt $r.Active), (& $fmt $r.Idle)), (& $fmt $r.Other),
+            ('{0}/{1}' -f (& $fmt $r.Conc50), (& $fmt $r.Conc99)), ('{0}/{1}' -f (& $fmt $r.Cpu50), (& $fmt $r.Cpu99)), (& $fmt $r.Mem99),
+            (& $fmt $r.SqlCpu), (& $fmt $r.SqlConn), (& $fmt $r.SqlTps 'N1'), (& $fmt $r.Redis), $r.Mix)
+    }
+    $summarize = {
+        param($label, $sel)
+        if ($sel.Count -eq 0) { return "  ${label}: no minute" }
+        $stat = { param($p) $v = @($sel | ForEach-Object { $_.$p } | Where-Object { $null -ne $_ }); if ($v.Count -eq 0) { '-' } else { $m = $v | Measure-Object -Average -Maximum; '{0:N0}/{1:N0}' -f $m.Average, $m.Maximum } }
+        return ('  {0} ({1} min): req/s {2}, p95 {3} ms, p99 {4} ms, active instances {5}, concurrency p99 {6}, CPU p99 {7}% (avg/peak)' -f $label, $sel.Count,
+            (& $stat 'Rps'), (& $stat 'P95'), (& $stat 'P99'), (& $stat 'Active'), (& $stat 'Conc99'), (& $stat 'Cpu99'))
+    }
+    $full = @($rows | Where-Object { $_.WindowSecs -ge 60 })
+    $windowLabel = 'window minutes (60 s inside the measured window)'
+    if ($full.Count -eq 0) { $full = @($rows | Where-Object { $_.WindowSecs -ge 30 }); $windowLabel = 'window minutes (at least 30 s inside the measured window)' }
+    $lines += & $summarize $windowLabel $full
+    if ($warm.Count -gt 0) {   # results of the older two-run flow
+        $lines += & $summarize 'warm-up minutes (older flow; at least 30 s of warm-up, no window)' @($rows | Where-Object { $_.WarmSecs -ge 30 -and $_.WindowSecs -eq 0 })
+    }
+    $atOpen = $rows | Where-Object { $_.EndMs -gt $winFrom } | Select-Object -First 1
+    $beforeOpen = $rows | Where-Object { $_.EndMs -le $winFrom } | Select-Object -Last 1
+    if ($beforeOpen -or $atOpen) {
+        $lines += ('  instances of the tested revision: {0} active / {1} idle in the minute before the window opened, {2} active in the minute it opened' -f
+            (& $fmt $beforeOpen.Active), (& $fmt $beforeOpen.Idle), (& $fmt $atOpen.Active))
+    }
+    $rejected = ($Points | Where-Object { $_.Metric -eq 'redis_rejected' } | Measure-Object Value -Sum).Sum
+    $lines += "  Redis rejected connections: $(& $fmt $rejected)"
+    foreach ($e in $Errors) { $lines += "  query error: $e" }
     $lines += "  console: https://console.cloud.google.com/run/detail/$Region/$Service/metrics?project=$ProjectId"
     $lines += "           https://console.cloud.google.com/sql/instances/$SqlInstance/system-insights?project=$ProjectId"
     $lines += "           https://console.cloud.google.com/memorystore/redis/locations/$Region/instances/$RedisInstance/details/monitoring?project=$ProjectId"
+    return $lines
+}
+
+function Invoke-Monitor {
+    # Read-only: Cloud Monitoring points from 2 minutes before to 2 minutes after the run, per minute and per revision,
+    # labelled with the run's stages. Writes NAME.monitoring.csv (every point) and NAME.monitoring.txt (the autoscaling
+    # summary first, then the per-minute table). A summary in the older format is kept once as NAME.monitoring-v1.txt.
+    if (-not $Name) { throw 'monitor needs the NAME of a run.' }
+    $out = Join-Path $ResultsDir $Name
+    $stages = @(Get-StagesOfRun $out)
+    if (-not ($stages | Where-Object { $_.Name -eq 'open' })) { throw "gcp/results/$Name.txt has no window-start: not a sustained-load run." }
+    $tested = ''
+    if ("$(Get-EnvValue "$out.env.txt" 'cloud_run')" -match 'revision=(\S+)') { $tested = $Matches[1] }
+    $fromMs = ($stages | Measure-Object FromMs -Minimum).Minimum - 120000
+    $toMs = ($stages | Measure-Object ToMs -Maximum).Maximum + 120000
+    $from = [DateTimeOffset]::FromUnixTimeMilliseconds([long]([Math]::Floor($fromMs / 60000) * 60000)).UtcDateTime
+    $to = [DateTimeOffset]::FromUnixTimeMilliseconds([long]([Math]::Ceiling($toMs / 60000) * 60000)).UtcDateTime
+    $token = Get-NativeText gcloud auth print-access-token
+    $errors = @()
+    $points = Get-MonitoringPoints $from $to $token ([ref]$errors)
+    $points | ForEach-Object {
+        [pscustomobject]@{
+            metric = $_.Metric; revision = $_.Revision; labels = $_.Labels
+            minute_end_utc = [DateTimeOffset]::FromUnixTimeMilliseconds($_.EndMs).UtcDateTime.ToString('yyyy-MM-ddTHH:mm:ssZ')
+            value = $_.Value; stages = Get-StageMix ($_.EndMs - 60000) $_.EndMs $stages
+        }
+    } | Export-Csv -LiteralPath "$out.monitoring.csv" -NoTypeInformation -Encoding UTF8
+    $lines = Format-MonitoringSummary $points $stages $tested $from $to $errors "$(Get-EnvValue "$out.env.txt" 'cloud_run')"
+    if ((Test-Path "$out.monitoring.txt") -and -not (Test-Path "$out.monitoring-v1.txt") -and
+        -not ((Get-Content -LiteralPath "$out.monitoring.txt" -TotalCount 1) -match 'per minute')) {
+        Copy-Item -LiteralPath "$out.monitoring.txt" -Destination "$out.monitoring-v1.txt"
+    }
     $lines | ForEach-Object { Write-Host $_ }
     $lines | Out-File -FilePath "$out.monitoring.txt" -Encoding utf8
 }
@@ -898,7 +1082,7 @@ function Invoke-Monitor {
 function Invoke-Report {
     if (-not $Name) { throw 'report needs the NAME of a run.' }
     $out = Join-Path $ResultsDir $Name
-    if (-not (Test-Path "$out.json")) { throw "results/gcp/$Name.json not found." }
+    if (-not (Test-Path "$out.json")) { throw "gcp/results/$Name.json not found." }
     $j = Get-Content -LiteralPath "$out.json" -Raw | ConvertFrom-Json
     $m = $j.metrics
     function Get-Metric([string]$Metric, [string]$Field = 'count') {
@@ -906,25 +1090,80 @@ function Invoke-Report {
         if ($null -eq $v -or $null -eq $v.$Field) { return 0 }
         return [double]$v.$Field
     }
+    function Format-Count([string]$Metric) {
+        # 'n/a' for a sub-metric that older runs did not record.
+        $v = $m.$Metric
+        if ($null -eq $v -or $null -eq $v.count) { return 'n/a' }
+        return '{0:N0}' -f [double]$v.count
+    }
     $rate = [int](Get-EnvValue "$out.env.txt" 'var RATE')
     $duration = ConvertTo-Seconds (Get-EnvValue "$out.env.txt" 'var DURATION')
     $started = Get-Metric 'started_iterations'; $dropped = Get-Metric 'dropped_iterations'
-    $completed = Get-Metric 'iterations{scenario:load}'
+    # Each completed iteration is one classified request; k6's own iterations metric also counts the connect phase.
     $measure = Get-Metric 'completed_requests{window:measure}'; $drain = Get-Metric 'completed_requests{window:drain}'
     $cloudBuild = Get-EnvValue "$out.env.txt" 'cloud_build'
     $k6Code = "$(Get-EnvValue "$out.env.txt" 'k6_exit_code')"
+    $stages = @()
+    try { $stages = @(Get-StagesOfRun $out) } catch { }
+    $winFrom = ($stages | Where-Object { $_.Name -eq 'open' } | Select-Object -First 1).FromMs
+    $winTo = ($stages | Where-Object { $_.Name -in 'open', 'steady' } | Measure-Object ToMs -Maximum).Maximum
+    $samples = @(Read-K6ApiSamples "$out.k6api.ndjson")
     $lines = @(
-        "== $Name (GCP Cloud Run): load-stress-test-gcp.js, RATE=$rate/s, DURATION=${duration}s",
+        "== $Name (GCP Cloud Run): sustained-load.js, RATE=$rate/s, DURATION=${duration}s",
         "target: $(Get-EnvValue "$out.env.txt" 'base_url')",
         "cloud run: $(Get-EnvValue "$out.env.txt" 'cloud_run')",
         "cloud sql: $(Get-EnvValue "$out.env.txt" 'cloud_sql')",
         "redis: $(Get-EnvValue "$out.env.txt" 'redis')",
         "users: $(Get-EnvValue "$out.env.txt" 'users'); git $(Get-EnvValue "$out.env.txt" 'git'); $(Get-EnvValue "$out.env.txt" 'k6')",
-        "cloud build: $(if ($cloudBuild) { "$cloudBuild (status: did the load generator run; the benchmark verdict is k6's, below)" } else { 'not used (k6 on this machine)' })",
-        ("iterations: scheduled={0} (RATE x DURATION = {1}) started={2} completed={3} dropped={4} interrupted={5}" -f ($started + $dropped), ($rate * $duration), $started, $completed, $dropped, ($started - $completed)),
-        ("throughput: {0:N1} requests/s completed within the {1} s window ({2} requests); {3:N1} iterations/s started" -f ($measure / $duration), $duration, $measure, ($started / $duration)),
-        ("drain: {0} requests completed after the window; k6 http_reqs over the whole run incl. drain: {1:N1}/s" -f $drain, (Get-Metric 'http_reqs' 'rate')),
-        'latency (ms)                          p95      p99      max      med')
+        "cloud build: $(if ($cloudBuild) { "$cloudBuild (status: did the load generator run; the benchmark verdict is k6's, below)" } else { 'not used (k6 on this machine)' })")
+
+    # --- Connection initialization (not measured) ---
+    $connectReqs = Get-Metric 'http_reqs{name:connect}'
+    $connectDrops = $null   # k6's dropped_iterations when the window opened (5-s samples aligned to window-start)
+    if ($winFrom -and $samples.Count -gt 0) {
+        $atOpen = $samples | Where-Object { [Math]::Abs($_.T - $winFrom) -le 1000 } | Sort-Object { [Math]::Abs($_.T - $winFrom) } | Select-Object -First 1
+        if ($atOpen) { $connectDrops = Get-K6Value $atOpen 'dropped_iterations' }
+    }
+    if ($connectReqs -gt 0) {
+        $lines += ('connection initialization (not measured): {0:N0} requests (GET /api/wallet), {1:N0} failed, p95 {2:N0} ms; dropped {3}' -f $connectReqs,
+            (Get-Metric 'http_req_failed{name:connect}' 'passes'), (Get-Metric 'http_req_duration{name:connect}' 'p(95)'),
+            $(if ($null -eq $connectDrops) { 'n/a (no time series)' } else { '{0:N0}' -f $connectDrops }))
+    }
+    if (Test-Path "$out-warmup.json") {   # results of the older flow: warm-up as a separate k6 run
+        $w = (Get-Content -LiteralPath "$out-warmup.json" -Raw | ConvertFrom-Json).metrics
+        $wFailed = if ($w.http_req_failed) { $w.http_req_failed.passes } else { 0 }
+        $wConnect = if ($w.'http_reqs{name:connect}') { $w.'http_reqs{name:connect}'.count } else { 0 }
+        $wDropped = if ($w.dropped_iterations) { $w.dropped_iterations.count } else { 0 }
+        $lines += ('warm-up (older flow: separate k6 run, not measured): {0:N0} requests ({1:N0} in its connect phase), {2:N0} failed, {3:N0} dropped, peak active VUs {4:N0}, p95 {5:N0} ms' -f
+            $w.http_reqs.count, $wConnect, $wFailed, $wDropped, $w.vus.max, $w.http_req_duration.'p(95)')
+    }
+
+    # --- Measured window ---
+    # target = RATE x DURATION; started = sent in the window; dropped = no free VU when due; the rest is k6's own
+    # scheduling discrepancy (ramping-arrival-rate starts a few fewer iterations right after the rate jump).
+    $target = $rate * $duration
+    $windowDrops = if ($null -ne $connectDrops) { $dropped - $connectDrops } else { $dropped }
+    $lines += "measured window: $rate/s for $duration s"
+    $lines += ('  iterations: target {0:N0}; started {1:N0}; dropped {2:N0}{3}; scheduling discrepancy {4:N0} (neither started nor dropped by k6)' -f $target, $started,
+        $windowDrops, $(if ($null -ne $connectDrops) { " (k6 counted {0:N0} in all, {1:N0} of them in the connect phase)" -f $dropped, $connectDrops } else { '' }),
+        ($target - $started - $windowDrops))
+    $lines += ("  throughput: {0:N1} requests/s completed within the {1} s window ({2} requests); {3:N1} iterations/s started" -f ($measure / $duration), $duration, $measure, ($started / $duration))
+    $lines += ("  drain: {0} window requests completed after the window (counted for the window); k6 http_reqs over the whole run: {1:N1}/s" -f $drain, (Get-Metric 'http_reqs' 'rate'))
+    # Requests by outcome: sent = answered + no response.
+    $unexpectedHttp = Get-Metric 'failure{kind:unexpected_http}'; $noResponse = Get-Metric 'failure{kind:no_response}'
+    $kindKnown = $null -ne $m.'failure{kind:no_response}'
+    $lines += ('  requests: sent {0:N0}; answered {1:N0} = success {2:N0} (2xx) + expected business rejections {3:N0} (409) + capacity {4:N0} (503/429) + unexpected HTTP {5}; no response {6} (timeout or network error)' -f
+        $started, ((Get-Metric 'success') + (Get-Metric 'business') + (Get-Metric 'capacity') + $unexpectedHttp), (Get-Metric 'success'), (Get-Metric 'business'), (Get-Metric 'capacity'),
+        $(if ($kindKnown) { '{0:N0}' -f $unexpectedHttp } else { 'n/a' }), $(if ($kindKnown) { '{0:N0}' -f $noResponse } else { "n/a (failures in all: $(Get-Metric 'failure'))" }))
+    $lines += ('  {0,-10} {1,9} {2,9} {3,9} {4,9} {5,9} {6,9}' -f 'endpoint', 'sent', 'success', 'business', 'capacity', 'failure', 'no resp')
+    foreach ($e in 'reserve', 'spaces', 'deposit') {
+        $lines += ('  {0,-10} {1,9} {2,9} {3,9} {4,9} {5,9} {6,9}' -f $e, (Format-Count "started_iterations{name:$e}"), (Format-Count "success{name:$e}"),
+            (Format-Count "business{name:$e}"), (Format-Count "capacity{name:$e}"), (Format-Count "failure{name:$e}"), (Format-Count "failure{name:$e,kind:no_response}"))
+    }
+    $txtLines = if (Test-Path "$out.txt") { @(Get-Content -LiteralPath "$out.txt") } else { @() }
+    $lines += ('  VUs: pre-allocated {0}, max {1}; peak active {2:N0}; "Insufficient VUs" warnings {3}' -f (Get-EnvValue "$out.env.txt" 'var PRE_VUS'),
+        (Get-EnvValue "$out.env.txt" 'var MAX_VUS'), (Get-Metric 'vus' 'max'), @($txtLines | Where-Object { $_ -match 'Insufficient VUs' }).Count)
+    $lines += 'latency (ms)                          p95      p99      max      med'
     foreach ($endpoint in 'reserve', 'spaces', 'deposit') {
         foreach ($tag in "name:$endpoint", "name:$endpoint,phase:open", "name:$endpoint,phase:steady") {
             $key = "http_req_duration{$tag}"
@@ -937,10 +1176,38 @@ function Invoke-Report {
     }
     $lines += ("business rejections: {0} (SPACE_ALREADY_RESERVED={1}, VEHICLE_ALREADY_RESERVED={2}, INSUFFICIENT_BALANCE={3})" -f (Get-Metric 'business'),
         (Get-Metric 'business{code:SPACE_ALREADY_RESERVED}'), (Get-Metric 'business{code:VEHICLE_ALREADY_RESERVED}'), (Get-Metric 'business{code:INSUFFICIENT_BALANCE}'))
-    $lines += ("technical failures: capacity={0} (503={1} 429={2}; reserve={3} deposit={4}), unexpected={5}; http_req_failed{{scenario:load}}={6}" -f (Get-Metric 'capacity'),
-        (Get-Metric 'capacity{status:503}'), (Get-Metric 'capacity{status:429}'), (Get-Metric 'capacity{name:reserve}'), (Get-Metric 'capacity{name:deposit}'),
-        (Get-Metric 'failure'), (Get-Metric 'http_req_failed{scenario:load}' 'value'))
-    $lines += ("successes: {0} (reserve={1} spaces={2} deposit={3})" -f (Get-Metric 'success'), (Get-Metric 'success{name:reserve}'), (Get-Metric 'success{name:spaces}'), (Get-Metric 'success{name:deposit}'))
+    $failKey = if ($null -ne $m.'http_req_failed{stage:window}') { 'http_req_failed{stage:window}' } else { 'http_req_failed{scenario:load}' }
+    $lines += ("technical failures: capacity={0} (503={1} 429={2}), unexpected={3}; {4}={5}" -f (Get-Metric 'capacity'),
+        (Get-Metric 'capacity{status:503}'), (Get-Metric 'capacity{status:429}'), (Get-Metric 'failure'), $failKey, (Get-Metric $failKey 'value'))
+    # Time series (5-s samples of k6's REST API) and the load generator, per stage. The warm-up part exists only in
+    # results of the older two-run flow.
+    foreach ($part in @(@("$out-warmup", @('spaces', 'wallet', 'me'), 'warm-up'), @($out, @('reserve', 'spaces', 'deposit'), 'run'))) {
+        $partSamples = @(Read-K6ApiSamples "$($part[0]).k6api.ndjson")
+        if ($partSamples.Count -lt 2) {
+            if ($part[2] -eq 'run') { $lines += 'time series: not recorded (runs before the k6 REST API sampling)' }
+            continue
+        }
+        $series = @(ConvertTo-K6TimeSeries $partSamples $stages $winFrom $part[1])
+        $series | Export-Csv -LiteralPath "$($part[0]).timeseries.csv" -NoTypeInformation -Encoding UTF8
+        $own = @($stages | Where-Object { if ($part[2] -eq 'warm-up') { $_.Name -like 'warm-up*' } else { $_.Name -notlike 'warm-up*' } })
+        $lines += @(Get-StageSummary $series $own) -replace '^time series per stage', "time series of the $($part[2]) per stage"
+        if ($part[2] -eq 'run') {
+            # Is the arrival rate constant over the window? Requests sent per second in each full 5-s interval.
+            $win = @($series | Where-Object { $_.stage -in 'open', 'steady' })
+            if ($win.Count -gt 0) {
+                $r = $win | Measure-Object -Property sent_rps -Minimum -Maximum -Average
+                $low = $win | Sort-Object sent_rps | Select-Object -First 1
+                $lines += ('  window arrival rate (sent/s per 5-s interval, target {0}): min {1:N1} (interval ending {2} s after the window opened), max {3:N1}, mean {4:N1}' -f
+                    $rate, $r.Minimum, $low.t_s, $r.Maximum, $r.Average)
+            }
+        }
+    }
+    $gen = @(Read-GeneratorSamples "$out.generator.csv")
+    if ($gen.Count -gt 0 -and $winFrom) { $lines += Get-GeneratorSummary $gen $winFrom $winTo 'window' }
+    $warmStage = $stages | Where-Object { $_.Name -eq 'warm-up' } | Select-Object -First 1
+    $warmGen = @(Read-GeneratorSamples "$out-warmup.generator.csv")
+    if ($warmGen.Count -gt 0 -and $warmStage) { $lines += Get-GeneratorSummary $warmGen $warmStage.FromMs $warmStage.ToMs 'warm-up' }
+    if (Test-Path "$out.dashboard.html") { $lines += "k6 dashboard (latency percentiles over time): gcp/results/$Name.dashboard.html" }
     $lines += 'thresholds crossed:'
     $crossed = @()
     foreach ($p in $m.PSObject.Properties) {
@@ -949,15 +1216,106 @@ function Invoke-Report {
         }
     }
     if ($crossed.Count -eq 0) { $lines += '  none' } else { $lines += $crossed }
-    $lines += 'benchmark: ' + $(switch ($k6Code) {
-            '0' { 'PASSED (k6 exit code 0: every threshold met)' }
-            '99' { 'FAILED (k6 exit code 99: thresholds crossed, listed above)' }
-            '' { 'UNKNOWN (no k6 exit code recorded)' }
-            default { "ERROR (k6 exit code ${k6Code}: the run did not complete normally)" } })
+    if ($connectDrops -gt 0) {
+        $lines += ("  NOTE: k6's dropped_iterations threshold counts the whole scenario: it included {0:N0} drops of the connect phase. Window drops: {1:N0} (limit {2:N0})" -f
+            $connectDrops, $windowDrops, [Math]::Floor($target * 0.001))
+    }
+    $lines += Format-Verdict $k6Code
     $txt = if (Test-Path "$out.txt") { Get-Content -LiteralPath "$out.txt" } else { @() }
     $lines += @($txt | Where-Object { $_ -match 'seed batch .* spaces free|after the run: |^k6 exit code|^load generator' } | ForEach-Object { ($_ -replace '^.*?(seed batch|after the run:)', '$1') -replace '"? source=console.*$', '' })
     if (Test-Path "$out.monitoring.txt") { $lines += Get-Content -LiteralPath "$out.monitoring.txt" }
-    else { $lines += "resources: not collected yet: lt-gcp.ps1 monitor $Name" }
+    else { $lines += "resources: not collected yet: run-load-test.ps1 monitor $Name" }
+    if (Test-Path "$out.audit.txt") { $lines += Get-Content -LiteralPath "$out.audit.txt" | Where-Object { $_ -match 'database audit|demo data check' } }
+    $lines | ForEach-Object { Write-Host $_ }
+    $lines | Out-File -FilePath "$out.report.txt" -Encoding utf8
+}
+
+function Format-Verdict([string]$K6Code) {
+    # The benchmark verdict, from k6's exit code (a Cloud Build status is reported apart).
+    return 'benchmark: ' + $(switch ($K6Code) {
+            '0' { 'PASSED (k6 exit code 0: every threshold met)' }
+            '99' { 'FAILED (k6 exit code 99: thresholds crossed, listed above)' }
+            '' { 'UNKNOWN (no k6 exit code recorded)' }
+            default { "ERROR (k6 exit code ${K6Code}: the run did not complete normally)" } })
+}
+
+function Invoke-Race {
+    # The 8 PM race (race-test.js): -RaceUsers seeded users reserve at the same moment; then the board and every racer's
+    # own reservation are checked through the API, and the database audit runs. k6 runs on this machine (about 3,000
+    # requests in all). No Cloud Monitoring wait: its 1-minute points cannot resolve a race of a few seconds.
+    if (-not $Name) { throw 'race needs a NAME, e.g.: run-load-test.ps1 race race-1000' }
+    if ($InGcp) { throw 'race runs k6 on this machine (about 3,000 requests in all): leave out -InGcp.' }
+    Assert-K6
+    $url = Resolve-BaseUrl
+    $seeded = Read-UsersFile
+    if (-not $seeded) { throw 'No load-test users: use run-load-test.ps1 seed first.' }
+    if ($RaceUsers -lt 1 -or $RaceUsers -gt $seeded.Count) { throw "-RaceUsers must be 1 to $($seeded.Count) (the seeded users)." }
+    New-Item -ItemType Directory -Force $ResultsDir | Out-Null
+    $out = Join-Path $ResultsDir $Name
+    if (Test-Path "$out.json") { throw "gcp/results/$Name.json exists: choose another NAME." }
+    Assert-EmptyLot
+
+    $svc = Get-ServiceInfo
+    @(
+        'target=gcp', 'script=race-test.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
+        "git=$(Get-GitRevision)", "k6=$(Get-NativeText k6 version)", "base_url=$url",
+        "cloud_run=revision=$($svc.Revision) profiles=$($svc.Env['SPRING_PROFILES_ACTIVE']) cpu=$($svc.Cpu) memory=$($svc.Memory) concurrency=$($svc.Concurrency) min=$($svc.Min) max=$($svc.Max) pool=$($svc.Env['DB_POOL_SIZE']) permits=$($svc.Env['PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS'])",
+        "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
+        "users=$($seeded.Count) batch=$($seeded.Tag) tokens_expire=$($seeded.ExpiresAt)",
+        "var RACE_USERS=$RaceUsers"
+    ) | Out-File -FilePath "$out.env.txt" -Encoding utf8
+
+    Write-Host "== Race: $RaceUsers users reserve at the same moment, about 30 s from now (they get ready first)"
+    $started = (Get-Date).ToUniversalTime()
+    $code = Invoke-K6 'race-test.js' $out @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); RACE_USERS = $RaceUsers }
+    $ended = (Get-Date).ToUniversalTime()
+    @("run_started=$($started.ToString('o'))", "run_ended=$($ended.ToString('o'))", "k6_exit_code=$code") |
+        Out-File -FilePath "$out.env.txt" -Encoding utf8 -Append
+    if (-not (Test-Path "$out.json")) { throw "k6 wrote no summary (exit code $code): see gcp/results/$Name.txt" }
+    Invoke-Verify "$out.audit.txt"
+    Invoke-RaceReport
+    Write-Host '== The lot is full now: run-load-test.ps1 reset before the next test. End of session: run-load-test.ps1 cleanup'
+}
+
+function Invoke-RaceReport {
+    $out = Join-Path $ResultsDir $Name
+    if (-not (Test-Path "$out.json")) { throw "gcp/results/$Name.json not found." }
+    $m = (Get-Content -LiteralPath "$out.json" -Raw | ConvertFrom-Json).metrics
+    function Get-Metric([string]$Metric, [string]$Field = 'count') {
+        $v = $m.$Metric
+        if ($null -eq $v -or $null -eq $v.$Field) { return 0 }
+        return [double]$v.$Field
+    }
+    $racers = [int](Get-EnvValue "$out.env.txt" 'var RACE_USERS')
+    $late = Get-Metric 'late_starters'
+    $lines = @(
+        "== $Name (GCP Cloud Run): race-test.js, $racers users reserving at the same moment for 80 spaces",
+        "target: $(Get-EnvValue "$out.env.txt" 'base_url')",
+        "cloud run: $(Get-EnvValue "$out.env.txt" 'cloud_run')",
+        "users: $(Get-EnvValue "$out.env.txt" 'users'); git $(Get-EnvValue "$out.env.txt" 'git'); $(Get-EnvValue "$out.env.txt" 'k6')",
+        ("racers: {0}, ready before the race: {1}; first clicks sent {2:N0} ms after the race moment at the latest (p95 {3:N0} ms)" -f
+            $racers, ($racers - $late), (Get-Metric 'race_click_offset' 'max'), (Get-Metric 'race_click_offset' 'p(95)')),
+        ("outcome: {0} won, {1} lost (lot full), {2} unexpected; {3} retries on a taken space, {4} same-request retries (network error or 503)" -f
+            (Get-Metric 'spaces_won'), (Get-Metric 'race_lost'), (Get-Metric 'unexpected_outcomes'), (Get-Metric 'space_taken_retries'), (Get-Metric 'same_request_retries')),
+        'latency (ms)                          p95      p99      max      med')
+    foreach ($row in @(@('reserve, all attempts', 'http_req_duration{name:race_reserve}'), @('reserve, first click', 'http_req_duration{name:race_reserve,attempt:first}'),
+            @('board read during the race', 'http_req_duration{name:race_board}'), @('race moment -> won', 'race_time_to_result{outcome:won}'),
+            @('race moment -> lost', 'race_time_to_result{outcome:lost}'))) {
+        $lines += ('  {0,-32} {1,8:N0} {2,8:N0} {3,8:N0} {4,8:N0}' -f $row[0], (Get-Metric $row[1] 'p(95)'), (Get-Metric $row[1] 'p(99)'), (Get-Metric $row[1] 'max'), (Get-Metric $row[1] 'med'))
+    }
+    $lines += "failed reserve requests (network errors, 503, other non-409): $('{0:P2}' -f (Get-Metric 'http_req_failed{name:race_reserve}' 'value'))"
+    # The board and the checks, as race-test.js printed them after the race.
+    $txt = if (Test-Path "$out.txt") { Get-Content -LiteralPath "$out.txt" } else { @() }
+    $lines += @($txt | ForEach-Object { if ($_ -match 'msg="race: (.*)" source=console') { $Matches[1] } })
+    $lines += 'thresholds crossed:'
+    $crossed = @()
+    foreach ($p in $m.PSObject.Properties) {
+        if ($p.Value.thresholds) {
+            foreach ($t in $p.Value.thresholds.PSObject.Properties) { if ($t.Value -eq $true) { $crossed += "  $($p.Name)  $($t.Name)" } }
+        }
+    }
+    if ($crossed.Count -eq 0) { $lines += '  none' } else { $lines += $crossed }
+    $lines += Format-Verdict "$(Get-EnvValue "$out.env.txt" 'k6_exit_code')"
     if (Test-Path "$out.audit.txt") { $lines += Get-Content -LiteralPath "$out.audit.txt" | Where-Object { $_ -match 'database audit|demo data check' } }
     $lines | ForEach-Object { Write-Host $_ }
     $lines | Out-File -FilePath "$out.report.txt" -Encoding utf8
@@ -966,12 +1324,12 @@ function Invoke-Report {
 function Invoke-Cleanup {
     Write-Host '== Cleanup (end of session): minimum instances back to 1; removes ALL load-test users (gcplt-*) and their vehicles,'
     Write-Host '   wallets, ledger rows and reservations; clears the Redis cache of their dates and replaces the instances.'
-    Write-Host '   Demo, teammate and smoke-test data are never selected (strict username pattern, gcp-cleanup.sql).'
+    Write-Host '   Demo, teammate and smoke-test data are never selected (strict username pattern, cleanup-test-data.sql).'
     Wait-Quiet
     New-Item -ItemType Directory -Force $PrivateDir | Out-Null
     Open-Tunnel -WithRedis
     try {
-        Write-Host (Format-Rows (Invoke-Psql 'gcp-check.sql'))
+        Write-Host (Format-Rows (Invoke-Psql 'check-test-data.sql'))
         if (-not $Force) {
             $answer = Read-Host '   Type CLEANUP to continue'
             if ($answer -cne 'CLEANUP') { Write-Host '   cancelled'; return }
@@ -981,17 +1339,17 @@ function Invoke-Cleanup {
         Write-Host "  minimum instances back to $NormalMinInstances"
         $ErrorActionPreference = 'Continue'
         & gcloud run services update $Service --region $Region --project $ProjectId --min $NormalMinInstances --quiet
-        if ($LASTEXITCODE -ne 0) { throw 'gcloud run services update --min failed: run lt-gcp.ps1 cleanup again.' }
+        if ($LASTEXITCODE -ne 0) { throw 'gcloud run services update --min failed: use run-load-test.ps1 cleanup again.' }
         $ErrorActionPreference = 'Stop'
         $seeded = Read-UsersFile   # one token, kept in memory to check what it still opens once its user is gone
-        $result = Invoke-Psql 'gcp-cleanup.sql'
+        $result = Invoke-Psql 'cleanup-test-data.sql'
         Write-Host (Format-Rows $result)
         Reset-ReservationCache $result[0].reservation_dates
         if (Test-Path $UsersFile) { Remove-Item -LiteralPath $UsersFile -Force }
         # -InGcp leftovers (interrupted runs): local staging copies of the tokens, and anything still uploaded.
         Get-ChildItem -LiteralPath $PrivateDir -Directory -Filter 'cloudbuild-*' | Remove-Item -Recurse -Force
         $null = Remove-BuildUpload "gs://$BuildBucket/loadtest"
-        $after = Invoke-Psql 'gcp-check.sql'
+        $after = Invoke-Psql 'check-test-data.sql'
         Write-Host (Format-Rows $after)
         Write-Host (Compare-Fingerprint $after)
         if ($seeded) { Test-TokenAfterCleanup $seeded }
@@ -1027,7 +1385,12 @@ switch ($Action) {
     'seed' { Invoke-Seed }
     'reset' { Invoke-Reset }
     'run' { Invoke-Run }
-    'report' { Invoke-Report }
+    'race' { Invoke-Race }
+    'report' {
+        $envFile = Join-Path $ResultsDir "$Name.env.txt"
+        # race-gcp.js: the race script's name before infra/ was reorganized, still in older result files.
+        if ((Test-Path $envFile) -and (Get-EnvValue $envFile 'script') -in @('race-test.js', 'race-gcp.js')) { Invoke-RaceReport } else { Invoke-Report }
+    }
     'monitor' { Invoke-Monitor }
     'verify' { $file = ''; if ($Name) { $file = Join-Path $ResultsDir "$Name.audit.txt" }; Invoke-Verify $file }
     'cleanup' { Invoke-Cleanup }

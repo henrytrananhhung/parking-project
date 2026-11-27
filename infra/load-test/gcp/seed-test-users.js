@@ -1,18 +1,21 @@
 /**
- * Seeds the load-test users of load-stress-test-gcp.js through the PUBLIC API of the deployed service. Run it through
- * lt-gcp.ps1 seed (README.md, "GCP: Cloud Run").
+ * Seeds the load-test users of sustained-load.js through the PUBLIC API of the deployed service. Run it through
+ * run-load-test.ps1 seed (README.md, "GCP: Cloud Run").
  *
- * Per user, exactly what seed.sql gives a local user: register (BCrypt + Cloud KMS, like any user) -> one vehicle ->
+ * Per user, exactly what ../local/seed-test-users.sql gives a local user: register (BCrypt + Cloud KMS, like any user) -> one vehicle ->
  * one $100 deposit (with an Idempotency-Key). The registration answer carries the user's JWT, issued and signed by
  * the service: no signing key ever leaves Secret Manager. The password is random, kept in memory only and never
  * written: the tokens (valid for the service's JWT_TTL, 12 h) are all the test needs.
  *
  * Writes USERS_FILE: { tag, baseUrl, created, expiresAt, users: [{ t: token, v: vehicle id }] }. It holds bearer
- * tokens: it lives in infra/loadtest/.gcp/ (git-ignored) and lt-gcp.ps1 cleanup deletes it.
+ * tokens: it lives in infra/load-test/gcp/.session/ (git-ignored) and run-load-test.ps1 cleanup deletes it.
  * Never run this with k6 --summary-export: the export would contain setup()'s result, i.e. the tokens.
  *
  * Test data is recognisable: usernames gcplt-<SEED_TAG>-<nnnnn> (SEED_TAG = yyyyMMdd-HHmmss) and plates
- * G<nnnnn><HHmmss>. gcp-cleanup.sql deletes exactly those usernames and their rows, never demo or teammate data.
+ * G<HHmmss><sss>, sss = the user number in base 36 (3 characters). The board shows only a plate's last 3 characters, so
+ * every user of a batch gets a different suffix (up to 46,655 users; 3 digits would repeat after 1,000) and race-test.js
+ * can tell the winners apart. cleanup-test-data.sql deletes exactly those usernames and their rows, never demo or
+ * teammate data.
  *
  * Variables: BASE_URL, USERS (5000), SEED_BATCH (50 users in parallel), SEED_TAG, USERS_FILE.
  */
@@ -32,11 +35,12 @@ const TAG = __ENV.SEED_TAG || '';
 if (!/^\d{8}-\d{6}$/.test(TAG)) {
   throw new Error(`SEED_TAG must look like 20261127-153000 (got "${TAG}")`);
 }
-if (USERS < 1 || USERS > 99999) {
-  throw new Error(`USERS must be between 1 and 99999 (got ${USERS})`);
+const MAX_USERS = 36 ** 3 - 1; // 46,655: the plate suffix (3 base-36 characters) stays unique per user
+if (USERS < 1 || USERS > MAX_USERS) {
+  throw new Error(`USERS must be between 1 and ${MAX_USERS} (got ${USERS})`);
 }
-const USERS_FILE = __ENV.USERS_FILE || './.gcp/users.json';
-const DEPOSIT_DOLLARS = 100; // $100 each, as seed.sql gives the local funded users
+const USERS_FILE = __ENV.USERS_FILE || './.session/users.json';
+const DEPOSIT_DOLLARS = 100; // $100 each, as seed-test-users.sql gives the local funded users
 
 export const options = {
   vus: 1,
@@ -105,7 +109,7 @@ export function handleSummary(data) {
 /**
  * Sends one request per index in parallel (http.batch); retries those that failed for capacity or network reasons
  * (up to 3 attempts). `recover(index, position)` turns a 409 on a retry into the response of the original request.
- * Fails the seeding on anything else: a half-seeded batch is removed by lt-gcp.ps1 cleanup.
+ * Fails the seeding on anything else: a half-seeded batch is removed by run-load-test.ps1 cleanup.
  */
 function withRetry(indexes, request, expected, what, recover) {
   const results = new Array(indexes.length);
@@ -151,7 +155,7 @@ function ownVehicle(token, wanted) {
   const res = http.get(`${BASE_URL}/api/vehicles`, json(token));
   const vehicle = res.status === 200 ? res.json().find((v) => v.plate === wanted) : undefined;
   if (!vehicle) {
-    fail(`plate ${wanted} is taken by another account: run lt-gcp.ps1 cleanup first`);
+    fail(`plate ${wanted} is taken by another account: use run-load-test.ps1 cleanup first`);
   }
   return { json: (field) => vehicle[field] };
 }
@@ -168,9 +172,13 @@ function username(i) {
   return `gcplt-${TAG}-${String(i).padStart(5, '0')}`;
 }
 
-/** 12 characters, within the plate rule ^[A-Z0-9]{4,12}$: G + user index + the batch's HHmmss. */
+/**
+ * 10 characters, within the plate rule ^[A-Z0-9]{4,12}$: G + the batch's HHmmss + the user number in base 36, upper case
+ * (the service stores plates in upper case) and padded to 3. The last 3 characters - what the board shows - are unique
+ * per user.
+ */
 function plate(i) {
-  return `G${String(i).padStart(5, '0')}${TAG.slice(9)}`;
+  return `G${TAG.slice(9)}${i.toString(36).toUpperCase().padStart(3, '0')}`;
 }
 
 /** 32 characters from 24 cryptographically random bytes; shared by the batch, never written anywhere. */

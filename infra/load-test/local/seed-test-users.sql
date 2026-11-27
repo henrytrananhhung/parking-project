@@ -1,8 +1,8 @@
--- Load-test accounts for m3.js (disposable database only). Run on an EMPTY schema (after lt.sh reset):
---   psql -v funded=5000 -v broke=300 -v balance=10000 -f seed.sql
+-- Load-test accounts for concurrency-scenarios.js (disposable database only). Run on an EMPTY schema (after run-load-test.sh reset):
+--   psql -v funded=5000 -v broke=300 -v balance=10000 -f seed-test-users.sql
 -- Users 1..funded: $<balance> (ledger-consistent deposit) and one vehicle each (vehicle id = user id).
 -- Users funded+1..funded+broke: $0, one vehicle: their reservations fail with INSUFFICIENT_BALANCE.
--- Not login accounts (no password): m3.js signs their JWTs with the test JWT secret.
+-- Not login accounts (no password): concurrency-scenarios.js signs their JWTs with the test JWT secret.
 
 INSERT INTO users (id, username, password_cipher)
 SELECT g, 'lt' || g, 'load-test-account-no-login' FROM generate_series(1, :funded + :broke) g;

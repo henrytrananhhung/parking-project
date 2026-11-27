@@ -1,8 +1,8 @@
 -- GCP load-test data, and a fingerprint of everything else. READ-ONLY.
--- Run by lt-gcp.ps1 (psql through the bastion) before seeding, after every reset and after cleanup; also fine in
+-- Run by run-load-test.ps1 (psql through the bastion) before seeding, after every reset and after cleanup; also fine in
 -- Cloud SQL Studio. "tomorrow" is the reservation target date (business timezone Asia/Ho_Chi_Minh).
 --
--- Load-test users are the usernames written by seed-gcp.js: gcplt-yyyyMMdd-HHmmss-nnnnn.
+-- Load-test users are the usernames written by seed-test-users.js: gcplt-yyyyMMdd-HHmmss-nnnnn.
 -- The "other ..." lines describe the demo, teammate and smoke-test data: a load test and its cleanup must leave them
 -- exactly as they were (they only change if somebody uses the demo meanwhile).
 

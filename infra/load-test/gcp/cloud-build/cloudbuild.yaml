@@ -1,7 +1,8 @@
 # Load generator of the GCP load test: k6 on a Cloud Build worker in the service's region, so the load leaves from
 # Google's network instead of the laptop's connection. Builds and deploys nothing. Started only by
-#   lt-gcp.ps1 run NAME -InGcp        (infra/loadtest/README.md, section 4)
-# which stages the source (load-stress-test-gcp.js, lib/, k6-gcp.sh and users.json with the load-test tokens) under
+#   run-load-test.ps1 run NAME -InGcp        (infra/load-test/README.md, section 4)
+# which stages the source (gcp/sustained-load.js, shared/sustained-load-workload.js, run-k6.sh and users.json with the
+# load-test tokens: nothing else) under
 # gs://<project>-loadtest/loadtest/<run>/, fetches the results from there and then deletes everything under that prefix.
 steps:
   # grafana/k6 runs as uid 12345 and /workspace belongs to root: a directory k6 can write its results to.
@@ -9,9 +10,9 @@ steps:
     name: busybox:1.37
     args: ['mkdir', '-m', '777', '-p', 'results']
   - id: k6
-    name: grafana/k6:2.4.0   # the k6 version lt-gcp.ps1 runs on the laptop
+    name: grafana/k6:2.4.0   # the k6 version run-load-test.ps1 runs on the laptop
     entrypoint: sh
-    args: ['k6-gcp.sh']
+    args: ['run-k6.sh']
     env:
       - NAME=${_NAME}
       - BASE_URL=${_BASE_URL}
@@ -20,9 +21,8 @@ steps:
       - PRE_VUS=${_PRE_VUS}
       - MAX_VUS=${_MAX_VUS}
       - OPEN_SECONDS=${_OPEN_SECONDS}
-      - WARMUP_RATE=${_WARMUP_RATE}
-      - WARMUP_DURATION=${_WARMUP_DURATION}
-# k6-gcp.sh always exits 0, so the results are uploaded even when the benchmark crosses its thresholds. A build that
+      - CONNECT_SECONDS=${_CONNECT_SECONDS}
+# run-k6.sh always exits 0, so the results are uploaded even when the benchmark crosses its thresholds. A build that
 # fails anyway (image pull, timeout) is a load-generator failure, not a benchmark verdict.
 artifacts:
   objects:

@@ -9,7 +9,7 @@ You run every command yourself, in the order below. Nothing here deploys M3: tha
 | Cloud SQL `parking-db` | `db-g1-small` (shared core, 1.7 GB), `max_connections` 50 | `db-custom-2-7680` (2 dedicated vCPUs, 7.5 GB), `max_connections` 300. Same PostgreSQL 17, private IP, database, users, passwords and 10 GB disk |
 | Memorystore | none | `parking-redis`: Redis 7.2, Basic, 1 GB, private, AUTH, `noeviction`, no persistence, no TLS |
 | Secret Manager | `db-password`, `jwt-signing-key` | + `redis-password` (Redis AUTH string), readable by `parking-run-sa` |
-| Cloud Run `parking-reservation` | 1 vCPU, 1 GiB, concurrency 80, max 2 (+ hidden service cap 3) | 2 vCPU, 2 GiB, concurrency 200, min 1 / max 10 (set by `infra/deploy.ps1` in the M3 deploy; 10 x 2 vCPU is the regional quota) |
+| Cloud Run `parking-reservation` | 1 vCPU, 1 GiB, concurrency 80, max 2 (+ hidden service cap 3) | 2 vCPU, 2 GiB, concurrency 200, min 1 / max 10 (set by `infra/gcp/deploy-cloud-run.ps1` in the M3 deploy; 10 x 2 vCPU is the regional quota) |
 
 Reused as they are: project, region, `parking-vpc`, `parking-run-subnet`, Direct VPC egress, Private Services Access,
 `parking-run-sa`, Cloud KMS, Artifact Registry, the bastion. No new VPC, no Serverless VPC Access connector.
@@ -18,9 +18,9 @@ Reused as they are: project, region, `parking-vpc`, `parking-run-subnet`, Direct
 
 - Windows PowerShell, from the repo root, logged in as a project owner: `gcloud auth list`, `gcloud config get-value project`
   (should be `parking-project-demo-2026`).
-- Every step exists in two forms: one line of [`infra/setup-m3.ps1`](../infra/setup-m3.ps1) (checks first, skips what is done,
+- Every step exists in two forms: one line of [`infra/gcp/setup-redis-and-cloud-sql.ps1`](../infra/gcp/setup-redis-and-cloud-sql.ps1) (checks first, skips what is done,
   never prints secrets) and the plain `gcloud` command it runs. Use either. `-DryRun` prints a step's commands without
-  running them, e.g. `.\infra\setup-m3.ps1 -Step redis -DryRun`.
+  running them, e.g. `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis -DryRun`.
 - **Downtime:** only step 2 (the Cloud SQL upgrade restarts the database, usually a few minutes). Tell teammates first.
 - **Application data:** nothing here reads, changes or deletes application data. Step 1 only adds a backup.
 - **Cost:** see [Costs](#costs). With everything upgraded, the project costs about $225/month instead of about $57.
@@ -28,7 +28,7 @@ Reused as they are: project, region, `parking-vpc`, `parking-run-subnet`, Direct
 ## Step 0: look before changing (read-only)
 
 ```powershell
-.\infra\setup-m3.ps1 -Step status
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status
 ```
 
 Shows the current tier, flags, backups, Redis, the secret and the Cloud Run scaling. Expected today: `db-g1-small`,
@@ -50,7 +50,7 @@ If Studio cannot reach the private-IP instance, stop there: do not enable a publ
 ## Step 1: back up `parking-db` and turn on deletion protection
 
 ```powershell
-.\infra\setup-m3.ps1 -Step backup
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step backup
 # same as:
 gcloud sql backups create --instance=parking-db --description=pre-m3
 gcloud sql instances patch parking-db --deletion-protection
@@ -67,7 +67,7 @@ gcloud sql instances patch parking-db --deletion-protection
 ## Step 2: upgrade `parking-db` (restarts the database)
 
 ```powershell
-.\infra\setup-m3.ps1 -Step sql-upgrade      # asks you to type RESTART
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade      # asks you to type RESTART
 # same as (today the instance has no other flags):
 gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=max_connections=300
 ```
@@ -84,7 +84,7 @@ gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=m
   - Storage: **kept at 10 GB.** 103 MiB is used. SSD speed grows with disk size (about 300 IOPS at 10 GB): watch
     Console > SQL > `parking-db` > System insights > Disk read/write operations during the load test. If it is the limit,
     `gcloud sql instances patch parking-db --storage-size=20` grows it without a restart, but a disk can never shrink again.
-- **Connection budget** (why 300; `infra/deploy.ps1` refuses any deploy that does not fit):
+- **Connection budget** (why 300; `infra/gcp/deploy-cloud-run.ps1` refuses any deploy that does not fit):
 
   | Situation | Application connections | With admin (+10) | Of 300 |
   |---|---|---|---|
@@ -94,8 +94,8 @@ gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=m
 
   The admin share covers the superuser reserved slots (3), Cloud SQL's own `cloudsqladmin` sessions (2 seen) and
   Cloud SQL Studio / psql (~5). The maximum of 10 instances comes from this project's Cloud Run quotas in
-  asia-southeast1 (20 vCPUs, 10 instances with Direct VPC egress); `deploy.ps1` checks both before its tests run.
-- **Verify:** `.\infra\setup-m3.ps1 -Step status` shows `db-custom-2-7680`, `max_connections=300`, `fits`. In Cloud SQL
+  asia-southeast1 (20 vCPUs, 10 instances with Direct VPC egress); `deploy-cloud-run.ps1` checks both before its tests run.
+- **Verify:** `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status` shows `db-custom-2-7680`, `max_connections=300`, `fits`. In Cloud SQL
   Studio, `SHOW max_connections;` returns `300`. The demo still answers: open `<service URL>/actuator/health` (shows `UP`
   once the database is back; the connection pool reconnects by itself).
 - **Downtime:** one restart, usually a few minutes. During it, the demo's database calls fail (503 / errors).
@@ -109,7 +109,7 @@ gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=m
 ## Step 3: enable the Memorystore API
 
 ```powershell
-.\infra\setup-m3.ps1 -Step redis-api
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-api
 # same as:
 gcloud services enable redis.googleapis.com
 ```
@@ -121,7 +121,7 @@ gcloud services enable redis.googleapis.com
 ## Step 4: create Memorystore `parking-redis` (5 to 10 minutes)
 
 ```powershell
-.\infra\setup-m3.ps1 -Step redis
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis
 # same as:
 gcloud redis instances create parking-redis --region=asia-southeast1 --zone=asia-southeast1-c `
   --tier=basic --size=1 --redis-version=redis_7_2 `
@@ -163,7 +163,7 @@ Redisson authenticates every connection with REDIS_PASSWORD (Secret Manager redi
 - Basic tier: maintenance or a failure restarts Redis empty. The app recovers by itself (reservations answer 503 until it
   is back, then the semaphore and cache are rebuilt), but first-come-first-served order is not kept during that moment.
 - One Redis per database: key names have no environment prefix, so never share `parking-redis` with another database.
-- **Verify:** `.\infra\setup-m3.ps1 -Step status` lists every setting as `ok`. Console > Memorystore > Redis instances >
+- **Verify:** `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status` lists every setting as `ok`. Console > Memorystore > Redis instances >
   `parking-redis` (Configuration: version, tier, AUTH, connection mode; Connections: IP and port).
 - **Downtime:** none. The running application does not use Redis until M3 is deployed.
 - **Cost:** $0.065/h: about $1.56/day, $47/month. It cannot be paused; billing stops only when it is deleted.
@@ -173,7 +173,7 @@ Redisson authenticates every connection with REDIS_PASSWORD (Secret Manager redi
 ## Step 5: store the AUTH string in Secret Manager
 
 ```powershell
-.\infra\setup-m3.ps1 -Step redis-secret
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-secret
 ```
 
 - **What:** copies the instance's AUTH string into the secret `redis-password` (creates it, or adds a version if the
@@ -188,7 +188,7 @@ Redisson authenticates every connection with REDIS_PASSWORD (Secret Manager redi
   gcloud secrets create redis-password --replication-policy=automatic --data-file=$tmp
   Remove-Item $tmp; Remove-Variable auth
   ```
-- **Verify:** `.\infra\setup-m3.ps1 -Step status` shows `matches the instance's current AUTH string: True`.
+- **Verify:** `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status` shows `matches the instance's current AUTH string: True`.
   `gcloud secrets versions list redis-password`. Console > Security > Secret Manager > `redis-password`.
 - **Cost:** a few cents per month. **Rollback:** `gcloud secrets delete redis-password` (only while no revision uses it).
 - If the AUTH string ever changes (instance recreated, AUTH rotated), run this step again and redeploy: instances read
@@ -197,7 +197,7 @@ Redisson authenticates every connection with REDIS_PASSWORD (Secret Manager redi
 ## Step 6: let the Cloud Run service account read the secret
 
 ```powershell
-.\infra\setup-m3.ps1 -Step iam
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step iam
 # same as:
 gcloud secrets add-iam-policy-binding redis-password `
   --member=serviceAccount:parking-run-sa@parking-project-demo-2026.iam.gserviceaccount.com `
@@ -228,7 +228,7 @@ profile. Alternative: Console > Compute Engine > VM instances > `parking-bastion
 ## Step 8: final check
 
 ```powershell
-.\infra\setup-m3.ps1 -Step status
+.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status
 ```
 
 Ready for the M3 deploy when it shows: `db-custom-2-7680`, `max_connections 300` and `fits`; a `SUCCESSFUL` `pre-m3`
@@ -238,8 +238,8 @@ Cloud Run still shows the old revision (`max 3`, `REDIS_ADDRESS set: False`): th
 ## Next phase (do not run yet): deploy M3
 
 ```powershell
-.\infra\deploy.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -DryRun   # checks + the exact command
-.\infra\deploy.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo           # tests, build, deploy
+.\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -DryRun   # checks + the exact command
+.\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo           # tests, build, deploy
 ```
 
 - `-Profiles gcp,demo` keeps today's demo behavior (reservation window open all day). The defaults are the settings
@@ -273,8 +273,8 @@ Cloud Run still shows the old revision (`max 3`, `REDIS_ADDRESS set: False`): th
   ```
 - **Load-test window:** raise the warm instances shortly before a test and lower them afterwards. No new revision, no build:
   `gcloud run services update parking-reservation --region=asia-southeast1 --min=8`, then `--min=1`.
-- **Load tests against Cloud Run:** the runbook in [infra/loadtest/README.md](../infra/loadtest/README.md), section 4
-  (`lt-gcp.ps1`). It needs no further GCP change: test users are registered through the public API and use the tokens the
+- **Load tests against Cloud Run:** the runbook in [infra/load-test/README.md](../infra/load-test/README.md), section 4
+  (`run-load-test.ps1`). It needs no further GCP change: test users are registered through the public API and use the tokens the
   service issues (the JWT signing key is never exported), and its SQL and Redis commands go through the existing bastion.
 
 ## Costs
@@ -291,7 +291,7 @@ List prices for asia-southeast1 (Cloud Billing Catalog, November 2026), USD:
 | Cloud Run during a load test | - | ~$0.27/h per busy instance: 8 busy ~$2.14/h, 10 busy ~$2.67/h | per test hour |
 | **Total standing** (resources in this table; not the bastion VM, logs or Artifact Registry) | **~$57/month** | **~$225/month** | |
 
-The project budget alert from `infra/setup.sh` is $150/month (if it was configured). To save money between test
+The project budget alert from `infra/gcp/setup-foundation.sh` is $150/month (if it was configured). To save money between test
 sessions, the Cloud SQL upgrade can be reversed (step 2 rollback, one restart each way); Memorystore can only be deleted.
 
 ## Rollback summary (reverse order)

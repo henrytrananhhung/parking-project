@@ -24,7 +24,7 @@
 - [x] Cloud SQL private IP with enforced SSL/TLS (Java Connector over Direct VPC egress)
 - [x] Cloud KMS password protection (BCrypt hash encrypted with KMS); secrets in Secret Manager
 - [x] Demo testable without waiting until 20:00 (`demo` profile, no API bypass)
-- [x] Redeploy with one command (`infra/deploy.ps1`)
+- [x] Redeploy with one command (`infra/gcp/deploy-cloud-run.ps1`)
 - [x] Architecture documentation and AI usage log
 - [ ] Manual UI walkthrough in a browser (**user**)
 - [ ] Live URL shared and teammate feedback requested (**user**)
@@ -37,7 +37,7 @@
 |---|---|
 | `./gradlew test` (unit, JUnit 5 + Mockito) | **45 tests, 0 failures** in 7 classes: AuthService 6, LocalAesPasswordCipher 5, TokenService 1, ReservationService 8, ReservationWindow 5, VehicleService 10, WalletService 10 |
 | `./gradlew integrationTest` (Testcontainers PostgreSQL 17) | **9 tests, 0 failures**: ReservationConcurrencyIT 5, DemoDataSeederIT 3, ParkingReservationApplicationTests 1 |
-| `infra/smoke.ps1` against the live URL | **22/22 checks passed** |
+| `infra/operations/smoke-test.ps1` against the live URL | **22/22 checks passed** |
 | Live startup logs | Cloud KMS cipher initialised; Flyway validated V1–V2 (unchanged); demo seeding idempotent |
 | Live logs scanned for secrets | 0 JWTs, 0 BCrypt hashes, 0 passwords |
 
@@ -71,7 +71,7 @@ smoke-20261126-064020-6pvu   (space 79)
    WHERE u.username IN ('smoke-20261126-063302-aj8q', 'smoke-20261126-064020-6pvu')
      AND u.username ~ '^smoke-[0-9]{8}-[0-9]{6}-[a-z0-9]{4}$';
    ```
-3. **Delete:** open [infra/smoke-cleanup.sql](../infra/smoke-cleanup.sql) and replace the `VALUES` list with:
+3. **Delete:** open [infra/operations/smoke-test-cleanup.sql](../infra/operations/smoke-test-cleanup.sql) and replace the `VALUES` list with:
    ```sql
        VALUES
            ('smoke-20261126-063302-aj8q'),
@@ -83,7 +83,7 @@ smoke-20261126-064020-6pvu   (space 79)
    **Since M3 is live on GCP (2026-11-27):** the deleted reservations stay in the Redis reservation cache. Clear it right
    after this step: [README, GCP cleanup](../README.md#gcp-cleanup-cloud-sql--memorystore), steps 2 and 3.
 4. **Verify:** re-run the preview (0 rows). On the dashboard, spaces 79 and 80 are green again, unless a teammate has reserved them since.
-5. Delete those lines from your local `infra/smoke-accounts.log`. The other two entries there came from local runs
+5. Delete those lines from your local `infra/operations/smoke-test-accounts.log`. The other two entries there came from local runs
    (Docker database) and do not exist in Cloud SQL.
 
 Demo accounts (`demo1`–`demo3`) and teammate accounts can never match the cleanup pattern.

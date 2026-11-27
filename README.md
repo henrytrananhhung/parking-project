@@ -58,16 +58,16 @@ The frontend has no tests by design.
 
 ## Deployment (Cloud Run)
 
-1. **One-time GCP setup** (Cloud Shell, idempotent): `PROJECT_ID=<id> REGION=asia-southeast1 bash infra/setup.sh`
+1. **One-time GCP setup** (Cloud Shell, idempotent): `PROJECT_ID=<id> REGION=asia-southeast1 bash infra/gcp/setup-foundation.sh`
 2. **M3 infrastructure** (once, before the first M3 deploy; run by hand, step by step): [docs/m3-gcp-setup.md](docs/m3-gcp-setup.md)
-   with `infra/setup-m3.ps1` (backup, Cloud SQL upgrade to 2 vCPU / `max_connections` 300, Memorystore `parking-redis`,
+   with `infra/gcp/setup-redis-and-cloud-sql.ps1` (backup, Cloud SQL upgrade to 2 vCPU / `max_connections` 300, Memorystore `parking-redis`,
    secret `redis-password`).
 3. **Deploy** from the repo root. Unit and integration tests run first (Docker must be running) and abort the deploy on failure.
    The script first checks that Redis exists and that the Cloud SQL connection budget fits; `-DryRun` stops after the checks
    and prints the command:
    ```powershell
-   .\infra\deploy.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo   # teammate demo (window open all day)
-   .\infra\deploy.ps1 -ProjectId parking-project-demo-2026                      # normal 20:00 rule
+   .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo   # teammate demo (window open all day)
+   .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026                      # normal 20:00 rule
    ```
    Defaults: 2 vCPU, 2 GiB, concurrency 200, instances 1..10 (10 × 2 vCPU is this project's regional quota), pool 10,
    reservation permits 10; each is a
@@ -77,7 +77,7 @@ The frontend has no tests by design.
    (and `--min 1` afterwards).
 4. **Smoke test** the live service (creates one `smoke-…` account, uses one space):
    ```powershell
-   .\infra\smoke.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
+   .\infra\operations\smoke-test.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
    ```
 5. **Roll back** if needed:
    `gcloud run services update-traffic parking-reservation --to-revisions=<revision>=100 --region asia-southeast1`
@@ -94,8 +94,8 @@ There is no API to bypass the opening time.
 
 ## Smoke-test cleanup
 
-Each smoke run records its account in `infra/smoke-accounts.log` (git-ignored). To remove live smoke data, paste the usernames into
-[infra/smoke-cleanup.sql](infra/smoke-cleanup.sql) and run it in Cloud SQL Studio. Only listed usernames that also match the strict
+Each smoke run records its account in `infra/operations/smoke-test-accounts.log` (git-ignored). To remove live smoke data, paste the usernames into
+[infra/operations/smoke-test-cleanup.sql](infra/operations/smoke-test-cleanup.sql) and run it in Cloud SQL Studio. Only listed usernames that also match the strict
 `smoke-yyyyMMdd-HHmmss-xxxx` pattern are deleted. Step-by-step: [docs/phase1-status.md](docs/phase1-status.md#cleaning-up-the-two-live-smoke-test-accounts).
 M3 runs on GCP, so a smoke cleanup also needs the Redis step of [GCP cleanup](#gcp-cleanup-cloud-sql--memorystore) below;
 otherwise the deleted reservation keeps showing as taken.
@@ -109,7 +109,7 @@ would keep being reported as reserved or owned.
 ```powershell
 # 1. Stop every local app instance (bootRun / java -jar).
 # 2. Delete the rows, e.g. the smoke accounts:
-Get-Content infra\smoke-cleanup.sql | docker compose exec -T postgres psql -U parking -d parking
+Get-Content infra\operations\smoke-test-cleanup.sql | docker compose exec -T postgres psql -U parking -d parking
 # 3. Clear all Redis coordination state. It is safe only while no instance runs; everything in it is reloaded from
 #    PostgreSQL or re-created on demand.
 docker compose exec redis redis-cli -a parking --no-auth-warning FLUSHDB
@@ -122,11 +122,11 @@ For a full reset, `docker compose down -v` removes the database volume. Redis ke
 
 The same rule applies to the live service: a manual delete in Cloud SQL (smoke accounts, clearing reservations) also
 needs the Redis reservation cache cleared, and the instances replaced if a cleared date was sold out. Load-test data has
-its own commands, which do all three steps: `lt-gcp.ps1 reset` / `cleanup`
-([infra/loadtest/README.md](infra/loadtest/README.md#4-gcp-cloud-run-lt-gcpps1)).
+its own commands, which do all three steps: `run-load-test.ps1 reset` / `cleanup`
+([infra/load-test/README.md](infra/load-test/README.md#4-gcp-cloud-run)).
 
-1. **SQL** in Cloud SQL Studio (database `parking`, user `parking_app`): [infra/smoke-cleanup.sql](infra/smoke-cleanup.sql)
-   for smoke accounts, or [infra/clear-reservations.sql](infra/clear-reservations.sql) to remove every reservation. The
+1. **SQL** in Cloud SQL Studio (database `parking`, user `parking_app`): [infra/operations/smoke-test-cleanup.sql](infra/operations/smoke-test-cleanup.sql)
+   for smoke accounts, or [infra/operations/clear-all-reservations.sql](infra/operations/clear-all-reservations.sql) to remove every reservation. The
    latter refunds each charge (users, vehicles, wallets and deposits stay); its last query must return `0 | 0`.
 2. **Redis, after the SQL** (before it, a dashboard request would reload the rows still in the database). Memorystore has
    only a private IP: open a tunnel through the bastion and keep that window open. Use `gcloud.cmd`, not `gcloud`:
@@ -157,9 +157,12 @@ the running instances still remember with its old owner, and its reservations wo
 ```text
 backend/    Spring Boot (Gradle Kotlin DSL): src/main, src/test (unit), src/integrationTest (Testcontainers)
 frontend/   Angular (plain CSS)
-infra/      setup.sh (GCP foundation), setup-m3.ps1 (M3 infrastructure), deploy.ps1, smoke.ps1, smoke-cleanup.sql,
-            clear-reservations.sql
-infra/loadtest/  k6 load tests: lt.sh (local Docker stack), lt-gcp.ps1 (deployed Cloud Run, from PowerShell)
+infra/      scripts around the app (overview: infra/README.md)
+  gcp/          GCP provisioning and deployment: setup-foundation.sh, setup-redis-and-cloud-sql.ps1, deploy-cloud-run.ps1
+  operations/   smoke-test.ps1, smoke-test-cleanup.sql, clear-all-reservations.sql
+  load-test/    k6: local/ (disposable Docker stack, run-load-test.sh), gcp/ (deployed Cloud Run, run-load-test.ps1;
+                cloud-build/ runs k6 inside GCP), shared/ (workload, booking audit)
 docs/       architecture, decisions, Phase 1 status, AI log
+docker-compose.yml  local PostgreSQL + Redis for bootRun
 Dockerfile  node → Gradle bootJar → Java 21 JRE
 ```
