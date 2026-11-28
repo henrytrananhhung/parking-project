@@ -1,0 +1,55 @@
+﻿== gcp-500-10s (GCP Cloud Run): load-stress-test-gcp.js, RATE=500/s, DURATION=10s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00004-9w7 cpu=2 memory=2Gi concurrency=200 min=8 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261127-015503 tokens_expire=2026-11-27T13:55:05.000Z; git aa819ab + uncommitted changes; k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+iterations: scheduled=5001 (RATE x DURATION = 5000) started=5001 completed=5001 dropped=0 interrupted=0
+throughput: 493.7 requests/s completed within the 10 s window (4937 requests); 500.1 iterations/s started
+drain: 64 requests completed after the window; k6 http_reqs over the whole run incl. drain: 457.7/s
+latency (ms)                          p95      p99      max      med
+  name:reserve                          480      882    2,548      157
+  name:reserve,phase:open               480      882    2,548      157
+  name:reserve,phase:steady             133      133      133      133
+  name:spaces                           725      879    2,006      164
+  name:spaces,phase:open                725      879    2,006      164
+  name:spaces,phase:steady         no requests
+  name:deposit                          503      722    1,255      185
+  name:deposit,phase:open               503      722    1,255      185
+  name:deposit,phase:steady        no requests
+business rejections: 3367 (SPACE_ALREADY_RESERVED=3321, VEHICLE_ALREADY_RESERVED=46, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=0 (503=0 429=0; reserve=0 deposit=0), unexpected=0; http_req_failed{scenario:load}=0
+successes: 1634 (reserve=80 spaces=1009 deposit=545)
+thresholds crossed:
+  none
+seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-28
+k6 exit code: 0
+resources (Cloud Monitoring, 1-minute points, 02:00-02:02 UTC):
+  metric                                   peak    average  series
+  Cloud Run requests/s                     69.3       23.1  /s [2xx]
+  Cloud Run requests/s                     56.1       18.7  /s [4xx]
+  Cloud Run requests/s                      0.0        0.0  /s [5xx]
+  Cloud Run latency p95                   191.9       86.4  ms
+  Cloud Run latency p99                   207.3       91.6  ms
+  Cloud Run instances                       7.0        3.3   [active]
+  Cloud Run instances                       8.0        4.7   [idle]
+  Cloud Run CPU p99                         5.9        2.6  %
+  Cloud Run memory p99                     36.9       36.3  %
+  Cloud Run concurrent req. p99            19.9        7.6  /inst.
+  Cloud SQL CPU                             7.0        5.7  %
+  Cloud SQL memory                         50.4       50.3  %
+  Cloud SQL connections                    82.0       81.3  
+  Cloud SQL transactions/s                 92.9       35.6  /s
+  Cloud SQL disk write ops/s               23.0        9.2  /s
+  Redis CPU (cores)                         0.0        0.0  
+  Redis main thread (cores)                 0.0        0.0  
+  Redis commands/s                         95.9       38.9  /s
+  Redis connected clients                 229.0      229.0  
+  Redis memory used                         0.5        0.5  %
+  Redis rejected connections                0.0        0.0  
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026
+database audit: CONSISTENT (0 violations)
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)

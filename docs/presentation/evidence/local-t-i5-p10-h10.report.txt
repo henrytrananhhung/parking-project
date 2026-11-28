@@ -1,0 +1,58 @@
+== t-i5-p10-h10: load-stress-test.js, RATE=1500/s, DURATION=10s
+var RATE=1500 var DURATION=10s 
+stack: instances=5 app_cpus=2 app_memory=1024MiB permits=10 db_pool_size=10
+iterations: scheduled=15001 (RATE x DURATION = 15000) started=12239 completed=12239 dropped=2762 interrupted=0
+throughput: 1223.4 requests/s completed within the 10 s window (12234 requests); 1223.9 iterations/s started
+drain: 5 requests completed after the window; k6 http_reqs over the whole run incl. drain: 1221.8/s
+latency (ms)                          p95      p99      max      med
+  name:reserve                         6770     7552     8512      162
+  name:reserve,phase:open              6770     7552     8512      162
+  name:reserve,phase:steady               2        2        2        2
+  name:spaces                          1039     1535     2114       98
+  name:spaces,phase:open               1039     1535     2114       98
+  name:spaces,phase:steady                3        3        3        3
+  name:deposit                         1271     1672     2080      208
+  name:deposit,phase:open              1271     1672     2080      208
+  name:deposit,phase:steady        no requests
+business rejections: 8434 (SPACE_ALREADY_RESERVED=8310, VEHICLE_ALREADY_RESERVED=124, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=1 (503=1 429=0; reserve=1 deposit=0), unexpected=0; http_req_failed{scenario:load}=0.00008170602173380178
+successes: 3804 (reserve=83 spaces=2486 deposit=1235)
+thresholds crossed:
+  http_req_duration{name:reserve}  p(95)<1000
+  http_req_duration{name:reserve}  p(99)<2000
+  http_req_duration{name:deposit}  p(95)<1000
+  dropped_iterations  count<=15
+  iterations{scenario:load}  count>=14850
+  http_req_duration{name:spaces}  p(95)<1000
+resources (docker stats; CPU 100% = one core; window = the 10 s of arrivals):
+  lt-app-1     CPU in window avg  163.1% max  200.9% (whole run max  200.9%); memory max   538.0 MiB of 1GiB
+  lt-app-2     CPU in window avg  170.0% max  200.8% (whole run max  200.8%); memory max   526.0 MiB of 1GiB
+  lt-app-3     CPU in window avg  166.0% max  202.7% (whole run max  202.7%); memory max   548.7 MiB of 1GiB
+  lt-app-4     CPU in window avg  167.2% max  196.4% (whole run max  196.4%); memory max   527.0 MiB of 1GiB
+  lt-app-5     CPU in window avg  167.7% max  206.1% (whole run max  206.1%); memory max   531.2 MiB of 1GiB
+  lt-k6        CPU in window avg  159.2% max  233.6% (whole run max  237.4%); memory max   881.3 MiB of 7.603GiB
+  lt-postgres  CPU in window avg   40.4% max   65.2% (whole run max   65.2%); memory max   188.5 MiB of 2GiB
+  lt-redis     CPU in window avg   23.5% max   33.6% (whole run max   33.6%); memory max    16.0 MiB of 512MiB
+  ~total      CPU in window avg 1057.0% (all lt-* containers); 5 apps avg  834.0% (166.8% per app)
+  docker VM  CPU in window  74.2% busy = 11.9 of 16 CPUs (10 s sampled)
+  t-i5-p10-h10: max write tx in flight=31, max read tx in flight=22, max tx in flight=33, max connections open=51, samples=1200
+  parking.space_lock.wait outcome:acquired                       count=2191 avg=4464.0ms max=7524.3ms
+  parking.space_lock.wait outcome:timeout                        count=0
+  parking.db_permit.wait outcome:acquired                        count=81 avg=1754.2ms max=3297.4ms
+  parking.db_permit.wait outcome:timeout                         count=1 avg=3201.0ms max=3201.0ms
+  parking.lease.expired                                          count=0
+  parking.space_lock.ambiguous_retry                             count=0
+  hikaricp.connections.max                                       count=50
+  hikaricp.connections.timeout                                   count=0
+  hikaricp.connections.acquire                                   count=7609 avg=68.3ms max=1750.2ms
+  hikaricp.connections.usage                                     count=7609 avg=46.6ms max=1826.0ms
+after the run: 80/80 spaces reserved for 2026-11-27
+before the run, reservation semaphore: OK (1 semaphore parking:permits:reservation:10, 10/10 permits free)
+k6 exit code: 99 (thresholds crossed)
+after the run, reservation semaphore: OK (1 semaphore parking:permits:reservation:10, 10/10 permits free)
+db before: commits=4221 rollbacks=0
+db after:  commits=8019 rollbacks=1
+redis commands during the run: 132161
+negative balances: 0
+reservations per date: 2026-11-27=80
+database audit: CONSISTENT (0 violations, 0 negative balances)

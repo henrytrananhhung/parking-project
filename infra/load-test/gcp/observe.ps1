@@ -20,12 +20,25 @@ $K6ApiAddress = '127.0.0.1:6565'
 # ---------------------------------------------------------------------------------------------------------------
 
 $GeneratorSampler = {
-    param([string]$GeneratorCsv, [string]$ApiFile, [string]$StopFile, [int]$IntervalSeconds, [string]$ApiUrl, [string]$Columns, [string]$MarkFile)
+    param([string]$GeneratorCsv, [string]$ApiFile, [string]$StopFile, [int]$IntervalSeconds, [string]$ApiUrl, [string]$Columns, [string]$LogFile)
     # Machine-wide counters (all processes, all interfaces): close other heavy network use during a run.
-    # Once k6 has logged window-start (Invoke-K6 writes it to $MarkFile), samples are taken at window-start + k x the
-    # interval, so the stage boundaries (connect, window, open/steady, drain: multiples of 5 s by default) fall on samples.
+    # Once k6 has logged window-start (in its log file, $LogFile), samples are taken at window-start + k x the interval,
+    # so the stage boundaries (connect, window, open/steady, drain: multiples of 5 s by default) fall on samples.
     $ErrorActionPreference = 'SilentlyContinue'
     $Columns | Out-File -FilePath $GeneratorCsv -Encoding ascii
+    # Appends one line, sharing the file with readers (the console progress reads the ndjson while k6 runs): Add-Content
+    # failed there with "being used by another process" and a sample was lost. Retried briefly if Windows still refuses.
+    $append = {
+        param([string]$Path, [string]$Line)
+        $bytes = [Text.Encoding]::ASCII.GetBytes($Line + "`r`n")
+        for ($try = 1; $try -le 10; $try++) {
+            try {
+                $fs = [IO.File]::Open($Path, [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+                try { $fs.Write($bytes, 0, $bytes.Length) } finally { $fs.Dispose() }
+                return
+            } catch { [Threading.Thread]::Sleep(50) }
+        }
+    }
     $cpus = [Environment]::ProcessorCount
     $inv = [Globalization.CultureInfo]::InvariantCulture
     $intervalMs = 1000L * $IntervalSeconds
@@ -43,7 +56,7 @@ $GeneratorSampler = {
         if ($k6) {
             try {
                 $api = Invoke-WebRequest -UseBasicParsing -Uri $ApiUrl -TimeoutSec 3
-                Add-Content -LiteralPath $ApiFile -Value ('{"t":' + $t + ',"m":' + ($api.Content -replace "[`r`n]+", ' ') + '}') -Encoding ascii
+                & $append $ApiFile ('{"t":' + $t + ',"m":' + ($api.Content -replace "[`r`n]+", ' ') + '}')
             } catch { }
         }
         $k6Cpu = ''; $k6Mem = ''
@@ -66,8 +79,10 @@ $GeneratorSampler = {
         $row = @($t, $cpus, $k6Cpu, $k6Mem, $cpu, $mem, $rx.ToString('F0', $inv), $tx.ToString('F0', $inv), $link,
             (& $sum 'ConnectionsEstablished'), (& $sum 'ConnectionFailures'), (& $sum 'ConnectionsReset'),
             (& $sum 'SegmentsRetransmittedPersec'), (& $sum 'SegmentsSentPersec')) -join ','
-        Add-Content -LiteralPath $GeneratorCsv -Value $row -Encoding ascii
-        if ($null -eq $align -and (Test-Path -LiteralPath $MarkFile)) { $align = [long]((Get-Content -LiteralPath $MarkFile -Raw).Trim()) }
+        & $append $GeneratorCsv $row
+        if ($null -eq $align -and (Test-Path -LiteralPath $LogFile)) {
+            if ((Get-Content -LiteralPath $LogFile -Raw) -match 'window-start=(\d+)') { $align = [long]$Matches[1] }
+        }
         $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
         if ($null -ne $align) { $next = $align + ([Math]::Floor(($now - $align) / $intervalMs) + 1) * $intervalMs }
         else { $next = $t + $intervalMs }
@@ -78,15 +93,10 @@ $GeneratorSampler = {
 function Start-GeneratorSampler([string]$OutBase, [int]$IntervalSeconds = 5) {
     # Returns a handle for Stop-GeneratorSampler. Old files of the same run are replaced.
     $stop = "$OutBase.sampler-stop"
-    foreach ($f in "$OutBase.generator.csv", "$OutBase.k6api.ndjson", $stop, "$OutBase.window-start") { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
+    foreach ($f in "$OutBase.generator.csv", "$OutBase.k6api.ndjson", $stop) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
     $job = Start-Job -ScriptBlock $GeneratorSampler -ArgumentList "$OutBase.generator.csv", "$OutBase.k6api.ndjson", $stop,
-        $IntervalSeconds, "http://$K6ApiAddress/v1/metrics", $GeneratorColumns, "$OutBase.window-start"
-    return [pscustomobject]@{ Job = $job; StopFile = $stop; MarkFile = "$OutBase.window-start" }
-}
-
-function Write-WindowStartMark([string]$OutBase, [string]$Line) {
-    # Called for every k6 output line: hands window-start to the sampler as soon as k6 logs it.
-    if ($Line -match 'window-start=(\d+)') { Set-Content -LiteralPath "$OutBase.window-start" -Value $Matches[1] -Encoding ascii }
+        $IntervalSeconds, "http://$K6ApiAddress/v1/metrics", $GeneratorColumns, "$OutBase.k6.log"
+    return [pscustomobject]@{ Job = $job; StopFile = $stop }
 }
 
 function Stop-GeneratorSampler($Handle) {
@@ -94,17 +104,71 @@ function Stop-GeneratorSampler($Handle) {
     Set-Content -LiteralPath $Handle.StopFile -Value 'stop' -Encoding ascii
     $null = Wait-Job -Job $Handle.Job -Timeout 20
     Remove-Job -Job $Handle.Job -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $Handle.StopFile, $Handle.MarkFile -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $Handle.StopFile -Force -ErrorAction SilentlyContinue
 }
 
 # ---------------------------------------------------------------------------------------------------------------
 # Stages of a run, from the k6 output
 # ---------------------------------------------------------------------------------------------------------------
 
+function Show-K6Progress([string]$OutBase, [hashtable]$State, [int]$DurationSeconds) {
+    # Console progress while k6 runs, from the sampler's 5-s samples (OutBase.k6api.ndjson) and k6's log: the connect
+    # phase, then every 10 s of the window its elapsed time and throughput. $State keeps what was read and shown.
+    if ($null -eq $State.Ws) {
+        $marks = Get-K6Marks "$OutBase.k6.log"
+        if (-not $marks) { return }
+        $State.Ws = $marks.WindowStartMs
+        Write-Host ('== Connection initialization: {0} s, about {1} new HTTPS connections/s, read-only requests (not measured)' -f $marks.ConnectSeconds, $marks.ConnectRate)
+    }
+    if (-not (Test-Path -LiteralPath "$OutBase.k6api.ndjson")) { return }
+    # Read while the sampler appends: shared access, and only complete lines (a line being written is read next time).
+    # If Windows refuses the file for a moment, this tick shows nothing and the next one (1 s later) reads it.
+    try {
+        $fs = [IO.File]::Open("$OutBase.k6api.ndjson", [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+        try { $text = (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Dispose() }
+    } catch { return }
+    $lines = @($text.Substring(0, $text.LastIndexOf("`n") + 1) -split "`r?`n" | Where-Object { $_ })
+    for ($i = $State.Count; $i -lt $lines.Count; $i++) {
+        try { $o = $lines[$i] | ConvertFrom-Json } catch { continue }
+        $m = @{}
+        foreach ($d in @($o.m.data)) { if ($d.id) { $m[$d.id] = $d.attributes.sample } }
+        $s = [pscustomobject]@{ T = [long]$o.t; M = $m }
+        $elapsed = ($s.T - $State.Ws) / 1000.0
+        if ($elapsed -ge -0.5 -and -not $State.Opened) {
+            $State.Opened = $true
+            Write-Host ('== Measured window: {0:N0} s' -f $DurationSeconds)
+        }
+        if ($State.Prev -and $elapsed -gt 0.5 -and $elapsed -le $DurationSeconds + 0.5) {
+            $bucket = [int][Math]::Floor(($elapsed + 0.5) / 10)
+            if ($bucket -gt $State.Bucket) {
+                $State.Bucket = $bucket
+                $dt = ($s.T - $State.Prev.T) / 1000.0
+                $sent = ((Get-K6Value $s 'started_iterations') - (Get-K6Value $State.Prev 'started_iterations')) / $dt
+                $done = ((Get-K6Value $s 'completed_requests') - (Get-K6Value $State.Prev 'completed_requests')) / $dt
+                Write-Host ('   {0,4:N0} s / {1} s   sent {2,7:N0} requests/s   completed {3,7:N0} requests/s' -f $elapsed, $DurationSeconds, $sent, $done)
+            }
+        }
+        if ($elapsed -gt $DurationSeconds + 0.5 -and -not $State.Closed) {
+            $State.Closed = $true
+            Write-Host '== Measured window complete: waiting for requests still in flight'
+        }
+        $State.Prev = $s
+    }
+    $State.Count = $lines.Count
+}
+
+function Get-K6LogFile([string]$OutBase) {
+    # The k6 log of a run: OutBase.k6.log (k6's own log file), or OutBase.txt (the console output older runs kept).
+    if (Test-Path -LiteralPath "$OutBase.k6.log") { return "$OutBase.k6.log" }
+    return "$OutBase.txt"
+}
+
 function Get-K6Marks([string]$TxtFile) {
     # window-start (unix ms) and the connect phase (seconds) a k6 run logged; $null when absent.
     if (-not (Test-Path -LiteralPath $TxtFile)) { return $null }
-    $txt = Get-Content -LiteralPath $TxtFile -Raw
+    # [string]: k6 creates its log file before it writes to it, and Get-Content -Raw of an empty file returns no value,
+    # on which -notmatch returns an empty result (not $true) without setting $Matches.
+    $txt = [string](Get-Content -LiteralPath $TxtFile -Raw)
     if ($txt -notmatch 'window-start=(\d+)') { return $null }
     $ws = [long]$Matches[1]
     $connect = 0; $connectRate = 0
@@ -116,12 +180,12 @@ function Get-RunStages([string]$OutBase, [int]$DurationSeconds, [int]$OpenSecond
     # Ordered stages (Name, FromMs, ToMs) of the run: connect, open, steady, drain. Results of the older two-run flow
     # also had a warm-up k6 run (NAME-warmup.txt, env.txt "warmup=60s at 750/s"): its stages come first.
     $stages = @()
-    $w = Get-K6Marks "$OutBase-warmup.txt"
+    $w = Get-K6Marks (Get-K6LogFile "$OutBase-warmup")
     if ($w -and $WarmupSeconds -gt 0) {
         if ($w.ConnectSeconds -gt 0) { $stages += [pscustomobject]@{ Name = 'warm-up connect'; FromMs = $w.WindowStartMs - 1000L * $w.ConnectSeconds; ToMs = $w.WindowStartMs } }
         $stages += [pscustomobject]@{ Name = 'warm-up'; FromMs = $w.WindowStartMs; ToMs = $w.WindowStartMs + 1000L * $WarmupSeconds }
     }
-    $m = Get-K6Marks "$OutBase.txt"
+    $m = Get-K6Marks (Get-K6LogFile $OutBase)
     if ($m) {
         $ws = $m.WindowStartMs
         if ($m.ConnectSeconds -gt 0) { $stages += [pscustomobject]@{ Name = 'connect'; FromMs = $ws - 1000L * $m.ConnectSeconds; ToMs = $ws } }

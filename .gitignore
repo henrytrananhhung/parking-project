@@ -12,6 +12,8 @@ out/
 # ---------- Backend (Gradle / Java / Kotlin) ----------
 .gradle/
 **/build/
+# Not build output: the presentation deck's sources (build-deck.js, notes.js, evidence.json, build.sh).
+!docs/presentation/build/
 backend/bin/
 .kotlin/
 !gradle/wrapper/gradle-wrapper.jar
@@ -69,3 +71,9 @@ infra/operations/smoke-test-accounts.log
 .DS_Store
 Thumbs.db
 desktop.ini
+# Office lock files (created while a .pptx/.docx/.xlsx is open)
+~$*
+
+# ---------- Python (helper scripts in .claude/skills) ----------
+__pycache__/
+*.pyc

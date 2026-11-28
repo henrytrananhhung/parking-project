@@ -1,0 +1,16 @@
+# Demo 2 rehearsal audit (final run, 2026-11-28 13:22): shared/booking-audit.sql and a board summary on the rehearsal database
+
+                         rule                          | violations 
+-------------------------------------------------------+------------
+ users whose balance differs from their ledger total   |          0
+ reservations not charged exactly once at their price  |          0
+ reservation charges without a reservation             |          0
+ spaces booked twice on the same date                  |          0
+ vehicles holding more than one space on the same date |          0
+(5 rows)
+
+ reservation_date | reserved_spaces | vehicles | distinct_spaces 
+------------------+-----------------+----------+-----------------
+ 2026-11-29       |              80 |       80 |              80
+(1 row)
+

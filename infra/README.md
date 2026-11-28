@@ -42,7 +42,12 @@ infra/
         run-k6.sh                              runs k6 on the worker, measures the worker's CPU and memory
       results/                               generated (git-ignored)
       .session/                              test tokens, demo-data fingerprint, last-run time, staging (git-ignored)
-    shared/                                used by local/ and gcp/
+    vm-gcp/                                the gcp/ sustained test with k6 on a Compute Engine VM (lt-k6); runbook: its README.md
+      vm-load-test.ps1                       every VM command (create ... delete); reuses gcp/ files unchanged
+      vm-helper.sh                           runs on the VM, sent with every SSH call (nothing installed)
+      results/                               generated (git-ignored)
+      .session/                              active run, last k6 end time, short-lived token staging (git-ignored)
+    shared/                                used by local/, gcp/ and vm-gcp/
       sustained-load-workload.js             the sustained-load workload, outcome classes and thresholds
       booking-audit.sql                      money and booking audit (read-only): every violation must be 0
 ```
@@ -89,7 +94,8 @@ The measured latency includes your connection: a phone hotspot distorts it, a wi
 ```
 
 In this project Cloud Build may only use its default 2-vCPU machine in asia-southeast1, about 500 requests/s at most. For
-1,500 requests/s, use flow 2 on a wired connection.
+1,500 requests/s, use flow 2 on a wired connection, or k6 on a Compute Engine VM in the same region
+([load-test/vm-gcp/README.md](load-test/vm-gcp/README.md); not yet run on real GCP).
 
 ### 4. Building the image and deploying, with Cloud Build as the image builder
 
@@ -129,12 +135,13 @@ In this project Cloud Build may only use its default 2-vCPU machine in asia-sout
 | `docker run ... grafana/k6:1.3.0 run /scripts/race-with-registration.js` | env `BASE_URL`, `DISPOSABLE_TARGET=yes`, `USERS` (1000) | Local Docker → a local app | Race | – | – | 1,000 accounts + 80 reservations in that **disposable** local database | none |
 | `.\infra\load-test\gcp\run-load-test.ps1 preflight` | – | Local → GCP | – | – | – | none (read-only) | – |
 | `... run-load-test.ps1 seed` | `-Users 5000`, `-SeedBatch 50` | Local → Cloud Run | – | – | – | **Creates** the test users (`gcplt-…`), vehicles, $100 deposits; tokens in `gcp/.session/` | KMS encryptions (cents) |
-| `... run-load-test.ps1 reset` | – | Local → GCP | – | – | **Yes, without a build** | **Deletes** the test reservations (refunded), Redis cache of their dates | Cloud Run instance start-up |
+| `... run-load-test.ps1 reset` | `-MinInstances N` (service-level minimum, same revision), `-InstancesOnly` (only the instance wait) | Local → GCP | – | – | **Yes, without a build** | **Deletes** the test reservations (refunded), Redis cache of their dates; then waits for the minimum instances (Cloud Monitoring) | Cloud Run instance start-up |
 | `... run-load-test.ps1 run NAME` | `-Rate 1500`, `-Duration 180s`, `-PreVus 2000`, `-MaxVus 2000`, `-OpenSeconds 10`, `-ConnectSeconds 20` | Local → Cloud Run | Load + audit | – | – | Test reservations and deposits | Cloud Run instance time (min 8: about $2–3 per hour) |
 | `... run-load-test.ps1 run NAME -InGcp` | the above + `-BuildMachine` (only where the quota allows) | Cloud Build → Cloud Run | Load + audit | **Yes: k6 only** | – | Same + files in `gs://<project>-loadtest` (deleted after) | + build minutes |
 | `... run-load-test.ps1 race NAME` | `-RaceUsers 1000` | Local → Cloud Run | Race + board + audit | – | – | 80 test reservations | small |
 | `... run-load-test.ps1 report NAME` / `monitor NAME` / `verify [NAME]` | – | Local (→ Monitoring API, tunnel) | Audit (`verify`) | – | – | none (read-only) | – |
 | `... run-load-test.ps1 cleanup` | `-Force` (no `CLEANUP` prompt) | Local → GCP | – | – | **Yes, without a build** | **Deletes all test users** and rows, min instances → 1, leftover uploads | – |
+| `.\infra\load-test\vm-gcp\vm-load-test.ps1 <cmd>` | `create`, `start`, `stop`, `resize`, `delete`, `status`, `reset`, `run NAME` (`-Rate`, `-Duration`, `-Vus`), `attach`, `collect`, `abort`, `report` / `monitor` / `verify`, `cleanup`; details in [load-test/vm-gcp/README.md](load-test/vm-gcp/README.md) | Local → VM `lt-k6` (IAP SSH) → Cloud Run | Load + audit + VM capacity | – | Only `reset` / `cleanup` (they call the gcp ones) | **Creates / deletes** the VM `lt-k6`; `run` as `run-load-test.ps1 run` | VM about $0.24/h while running (n2-standard-4), disk about $2-3/month while it exists |
 
 The 20:00 reservation rule itself is covered by automated tests (`ReservationWindowTest`, `ReservationWindowIT`), which
 `deploy-cloud-run.ps1` runs before every deploy. With `-Profiles gcp,demo` the window is open all day, which load tests
@@ -146,7 +153,9 @@ need.
   - deletes only the reservations of `gcplt-…` users, with their charges, and refunds them; users, vehicles, deposits and tokens stay;
   - deletes the Redis reservation cache of those dates (not `FLUSHDB`: other users' locks and permits stay);
   - starts a **new revision of the same image** (`LOADTEST_RESET=<timestamp>`) so instances forget sold-out dates. No downtime;
-  - waits 60 s after the last k6 run or load-test build, and refuses while one runs.
+  - with `-MinInstances N`, sets the service-level minimum in the same update (nothing else changes);
+  - waits 60 s after the last k6 run or load-test build, and refuses while one runs;
+  - afterwards waits (read-only, up to 5 min) until Cloud Monitoring reports the minimum instances for the new revision.
 - **`run-load-test.ps1 cleanup`** (end of session):
   - asks you to type `CLEANUP`;
   - sets the minimum instances back to 1;
@@ -206,7 +215,8 @@ Prerequisites, per flow:
 | Path | Contains | Git | App upload / image |
 |---|---|---|---|
 | `load-test/gcp/.session/` | the test users' bearer tokens (`users.json`), demo-data fingerprint, last-run time, Cloud Build staging | ignored (`.gitignore`) | excluded (`.gcloudignore`, `.dockerignore`: all of `infra/`, plus an explicit rule) |
-| `load-test/local/results/`, `load-test/gcp/results/` | k6 output, summaries, reports, audits | ignored | excluded |
+| `load-test/vm-gcp/.session/` | the active VM run, last k6 end time, short-lived staging copies of the test tokens (deleted after each upload) | ignored | excluded (all of `infra/`) |
+| `load-test/local/results/`, `load-test/gcp/results/`, `load-test/vm-gcp/results/` | k6 output, summaries, reports, audits | ignored | excluded |
 | `operations/smoke-test-accounts.log` | the smoke-test usernames | ignored | excluded |
 
 Only the dedicated load-test build (`run -InGcp`) receives the tokens, and it gets exactly 4 staged files.

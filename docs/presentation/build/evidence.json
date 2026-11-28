@@ -1,0 +1,63 @@
+{
+  "_about": "Every number the deck shows, with its source. Result files are copied to docs/presentation/evidence/ (the originals in infra/load-test/*/results/ are git-ignored).",
+  "tests": {
+    "unit": 79, "integration": 75, "failures": 0, "date": "2026-11-28",
+    "source": "backend/build/test-results/{test,integrationTest}/*.xml, forced re-run 2026-11-28 (gradlew test integrationTest --rerun)"
+  },
+  "testHistory": {
+    "labels": ["M2", "Hardening: fixes", "Hardening: refactor", "M3 Redis", "Today"],
+    "unit": [45, 55, 62, 78, 79],
+    "integration": [9, 29, 53, 74, 75],
+    "source": "docs/ai-log.md rows 2026-11-26 (45+9, 55+29, 62+53, 78+74); today from JUnit XML"
+  },
+  "v7": {
+    "name": "gcp-1500-180s-min4-v7", "date": "2026-11-28 10:52 (UTC+7)",
+    "targetRps": 1500, "avgRps": 1483.6, "achievementPct": 98.91,
+    "reserveP95": 1252, "spacesP95": 1824, "depositP95": 1305,
+    "serverP95WindowMinutesMs": [24, 10], "instances": "4 -> 7 -> 4",
+    "sqlConnectionsPeak": 74, "sqlCpuPeakPct": 22, "runCpuP99PeakPct": 57,
+    "generator": { "memoryPeakPct": 91, "tcpRetransAvgPct": 11.03, "tcpRetransPeakPct": 15.46, "linkMbit": 247 },
+    "audit": "CONSISTENT (0 violations)", "noResponse": 1269, "dropped": 925,
+    "bookingsCreated": 116, "reserveRequests": 188418,
+    "serverP95OpeningMinuteMs": 1164, "serverP99SteadyMaxMs": 63, "clientTimeouts": 1265, "openingReserveP95Ms": 2374,
+    "series": {
+      "t": [5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180],
+      "http_rps": [898.1,1812,1498,1473.6,1502.7,1496.4,1512.9,1468.3,1503.9,1455.9,1512.9,1514.7,1512,1489,1482,1509.7,1516.5,1505.2,1483.6,1520,1481.8,1514.9,1466.6,1503.1,1494.9,1488.6,1492.8,1516.1,1488.9,1503.4,1513.5,1490.2,1494.2,1510,1460.3,1515.5]
+    },
+    "source": "evidence/gcp-1500-180s-min4-v7.{report,diagnostics,monitoring,audit}.txt, timeseries.csv"
+  },
+  "v2": {
+    "name": "gcp-1500-180s-min4-v2", "date": "2026-11-27 21:40 (UTC+7)",
+    "avgRps": 1497.3, "reserveP95": 338, "spacesP95": 277, "depositP95": 331, "dropped": 293, "noResponse": 0, "openingReserveP95Ms": 2341,
+    "generator": { "linkMbit": 1513, "tcpRetransAvgPct": 1.5 }, "warmup": "separate 60 s warm-up run",
+    "audit": "CONSISTENT (0 violations)", "failedThreshold": "dropped_iterations count<=270 (293)",
+    "source": "evidence/gcp-1500-180s-min4-v2.report.txt, .audit.txt"
+  },
+  "wired": {
+    "name": "gcp-1500-180s-wired", "date": "2026-11-27 12:40 (UTC+7)", "min": 8,
+    "avgRps": 1495.3, "reserveP95": 134, "dropped": 739, "unexpected": 3,
+    "audit": "CONSISTENT (0 violations)", "source": "evidence/gcp-1500-180s-wired.report.txt"
+  },
+  "r500": {
+    "name": "gcp-500-10s", "date": "2026-11-27 09:01 (UTC+7)", "min": 8,
+    "avgRps": 493.7, "reserveP95": 480, "verdict": "all thresholds passed",
+    "audit": "CONSISTENT (0 violations)", "source": "evidence/gcp-500-10s.report.txt"
+  },
+  "race": {
+    "name": "race-1000-min4", "date": "2026-11-27 17:26 (UTC+7)", "racers": 1000,
+    "won": 80, "lost": 920, "unexpected": 0, "reserveP95": 4988, "firstClickP95": 5070,
+    "boardP95": 952, "wonP95": 4052, "lostP95": 6508, "failedRequestsPct": 0.0,
+    "audit": "CONSISTENT (0 violations)", "threshold": "reserve p95 < 2,000 ms (failed)",
+    "source": "evidence/race-1000-min4.report.txt"
+  },
+  "local": {
+    "name": "t-i5-p10-h10", "rps": 1223.4, "lockWaitAvgMs": 4464, "lockWaitMaxMs": 7524,
+    "source": "evidence/local-t-i5-p10-h10.report.txt"
+  },
+  "cost": {
+    "cloudSql": 138, "redis": 47, "cloudRunMin1": 37, "disk": 2.4, "totalStanding": 225, "beforeM3": 57,
+    "loadTestHour": "2.1-2.7", "budgetAlert": 150,
+    "min4ExtraEstimate": 110, "min4ExtraFormula": "3 extra idle instances x ~$0.050/h x 730 h (my estimate from the same list prices)",
+    "source": "docs/m3-gcp-setup.md, section Costs (list prices asia-southeast1, Nov 2026)"
+  }
+}

@@ -1,0 +1,65 @@
+# Demo 2 rehearsal (final), 2026-11-28 13:21 (UTC+7): local bootRun (profile local, PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS=10 as on GCP, pool 10) + throwaway postgres:17-alpine and redis:7.2-alpine; k6 1.3.0 race-with-registration.js, USERS=1000 (default).
+# An earlier rehearsal at 11:44 with the local default of 4 permits also passed: 80 won, 0 unexpected, reserve p95 1.92 s, audit 0 violations.
+
+time="2026-11-28T06:22:17Z" level=info msg="After the race: 80/80 spaces reserved for 2026-11-29" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1' rate=100.00%
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<2000' p(95)=1.4s
+
+    http_req_failed{name:reserve}
+    ✓ 'rate<0.01' rate=0.00%
+
+    late_starters
+    ✓ 'count==0' count=0
+
+    spaces_won
+    ✓ 'count==80' count=80
+
+    unexpected_outcomes
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3002    47.273085/s
+    checks_succeeded...: 100.00% 3002 out of 3002
+    checks_failed......: 0.00%   0 out of 3002
+
+    ✓ register -> 201
+    ✓ deposit -> 200
+    ✓ vehicle -> 201
+    ✓ dashboard shows every winnable space reserved
+
+    CUSTOM
+    late_starters..................: 0      0/s
+    space_taken_retries............: 4600   72.437106/s
+    spaces_won.....................: 80     1.259776/s
+    unexpected_outcomes............: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=302.51ms med=103.94ms p(95)=1.19s p(99)=1.85s max=2.7s
+      { expected_response:true }...: avg=302.51ms med=103.94ms p(95)=1.19s p(99)=1.85s max=2.7s
+      { name:reserve }.............: avg=454.91ms med=335.21ms p(95)=1.4s  p(99)=1.95s max=2.7s
+    http_req_failed................: 0.00%  0 out of 7683
+      { name:reserve }.............: 0.00%  0 out of 4680
+    http_reqs......................: 7683   120.985715/s
+
+    EXECUTION
+    iteration_duration.............: avg=1m2s     med=1m2s     p(95)=1m2s  p(99)=1m2s  max=1m2s
+    iterations.....................: 1000   15.747197/s
+    vus............................: 844    min=844       max=1000
+    vus_max........................: 1000   min=1000      max=1000
+
+    NETWORK
+    data_received..................: 3.2 MB 51 kB/s
+    data_sent......................: 3.0 MB 47 kB/s
+
+
+
+k6 exit=0 after 65 s

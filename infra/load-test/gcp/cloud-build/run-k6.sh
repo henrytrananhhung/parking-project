@@ -3,7 +3,7 @@
 # Runs what run-load-test.ps1 runs on the laptop, with the same k6 options: one k6 run (connect phase, then the measured
 # window). Writes into results/ (uploaded by Cloud Build, then fetched and deleted by run-load-test.ps1), for NAME:
 #   .json            k6 summary export
-#   .txt             k6 output, then "k6 exit code: N"
+#   .k6.log          k6's log (--log-output=file: warnings, console.log lines), its end-of-test summary, "k6 exit code: N"
 #   .generator.csv   load-generator samples every 5 s (same columns as on the laptop: see observe.ps1)
 #   .k6api.ndjson    k6's own metrics every 5 s, from its REST API (the report builds the time series from them)
 #   .dashboard.html  k6 web dashboard export (latency percentiles, rates and VUs over time)
@@ -22,6 +22,7 @@ HZ=100   # USER_HZ, the unit of the CPU times in /proc/PID/stat on Linux
 API=127.0.0.1:6565
 COLUMNS='time_ms,cpus,k6_cpu_s,k6_mem_mb,machine_cpu_pct,machine_mem_used_pct,net_rx_bytes,net_tx_bytes,link_mbps,tcp_established,tcp_conn_failures,tcp_resets,tcp_retrans_segs,tcp_out_segs'
 VARS="-e BASE_URL=$BASE_URL -e USERS_FILE=/workspace/users.json -e PRE_VUS=$PRE_VUS -e MAX_VUS=$MAX_VUS -e OPEN_SECONDS=$OPEN_SECONDS -e CONNECT_SECONDS=$CONNECT_SECONDS"
+DURATION_S=$(echo "$DURATION" | awk '{ m = 0; s = 0; if (match($0, /[0-9]+m/)) m = substr($0, RSTART, RLENGTH - 1); if (match($0, /[0-9]+s/)) s = substr($0, RSTART, RLENGTH - 1); print m * 60 + s }')
 
 # CPUs the generator may use: the vCPUs, or a cgroup quota below them.
 CPUS=$(nproc 2>/dev/null || grep -c '^processor' /proc/cpuinfo)
@@ -34,18 +35,49 @@ if [ "$quota" != max ] && [ "$quota" -gt 0 ]; then
 fi
 
 run_k6() {  # $1 = output path without extension, then the run's own -e options. Sets $code.
+  # Quiet in the build log: k6 logs to $out.k6.log; its end-of-test summary (stdout) is appended there after the run.
   out=$1; shift
-  { K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT="$out.dashboard.html" K6_WEB_DASHBOARD_PERIOD=5s K6_WEB_DASHBOARD_OPEN=false \
-      k6 run --quiet --address "$API" --summary-export="$out.json" $VARS "$@" gcp/sustained-load.js; echo $? > "$out.code"; } 2>&1 | tee "$out.txt"
-  code=$(cat "$out.code" 2>/dev/null || echo 255); rm -f "$out.code"
-  if [ "$code" = 99 ]; then echo "k6 exit code: $code (thresholds crossed)"; else echo "k6 exit code: $code"; fi | tee -a "$out.txt"
+  rm -f "$out.k6.log"
+  K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT="$out.dashboard.html" K6_WEB_DASHBOARD_PERIOD=5s K6_WEB_DASHBOARD_OPEN=false \
+    k6 run --quiet --address "$API" --log-output="file=$out.k6.log" --summary-export="$out.json" $VARS "$@" gcp/sustained-load.js \
+    > "$out.k6-stdout.tmp" 2>&1
+  code=$?
+  cat "$out.k6-stdout.tmp" >> "$out.k6.log"; rm -f "$out.k6-stdout.tmp"
+  if [ "$code" = 99 ]; then echo "k6 exit code: $code (thresholds crossed)"; else echo "k6 exit code: $code"; fi >> "$out.k6.log"
+  if [ "$code" != 0 ] && [ "$code" != 99 ]; then
+    echo "k6 did not complete (exit code $code). Last errors from $out.k6.log:"
+    grep -E 'level=(error|fatal)' "$out.k6.log" | tail -n 8 || tail -n 8 "$out.k6.log"
+  fi
+}
+
+count_of() {  # $1 = metric id, $2 = k6 REST API /v1/metrics JSON: the metric's count (empty if absent)
+  printf '%s' "$2" | sed -n "s/.*\"id\":\"$1\",\"attributes\":{[^}]*\"sample\":{\"count\":\([0-9]*\).*/\1/p"
+}
+
+progress() {  # $1 = output path, $2 = sample time (s), $3 = API JSON. The console progress, as on the laptop.
+  if [ -z "$ws" ]; then
+    ws=$(grep -o 'window-start=[0-9]*' "$1.k6.log" 2>/dev/null | head -n 1 | cut -d= -f2)
+    [ -z "$ws" ] && return
+    ws=$(( ws / 1000 ))
+    echo "== Connection initialization: ${CONNECT_SECONDS} s, read-only requests (not measured)"
+  fi
+  sent=$(count_of started_iterations "$3"); done_=$(count_of completed_requests "$3")
+  elapsed=$(( $2 - ws ))
+  if [ "$elapsed" -ge 0 ] && [ -z "$opened" ]; then opened=1; echo "== Measured window: ${DURATION_S} s"; fi
+  if [ -n "$prev_t" ] && [ "$elapsed" -gt 0 ] && [ "$elapsed" -le "$DURATION_S" ] && [ $(( elapsed / 10 )) -gt "$bucket" ] && [ "$2" -gt "$prev_t" ]; then
+    bucket=$(( elapsed / 10 )); dt=$(( $2 - prev_t ))
+    printf '   %4d s / %d s   sent %7d requests/s   completed %7d requests/s\n' "$elapsed" "$DURATION_S" \
+      $(( (${sent:-0} - ${prev_sent:-0}) / dt )) $(( (${done_:-0} - ${prev_done:-0}) / dt ))
+  fi
+  if [ "$elapsed" -gt "$DURATION_S" ] && [ -z "$closed" ]; then closed=1; echo '== Measured window complete: waiting for requests still in flight'; fi
+  prev_t=$2; prev_sent=${sent:-0}; prev_done=${done_:-0}
 }
 
 monitor() {  # $1 = output path without extension, $2 = stop file. Samples every 5 s until the stop file exists;
   # once k6 has logged window-start, at window-start + k x 5 s (whole seconds), so stage boundaries fall on samples.
   echo "$COLUMNS" > "$1.generator.csv"
   : > "$1.k6api.ndjson"
-  prev=''; align=''
+  prev=''; align=''; ws=''; opened=''; closed=''; bucket=-1; prev_t=''; prev_sent=''; prev_done=''
   while [ ! -e "$2" ]; do
     t="$(date +%s)000"
     k6cpu=''; k6mem=''
@@ -53,7 +85,10 @@ monitor() {  # $1 = output path without extension, $2 = stop file. Samples every
       k6cpu=$(awk -v hz="$HZ" '{ printf "%.2f", ($14 + $15) / hz }' "/proc/$pid/stat" 2>/dev/null)
       k6mem=$(awk '/^VmRSS:/ { printf "%.0f", $2 / 1024 }' "/proc/$pid/status" 2>/dev/null)
       api=$(wget -qO- -T 3 "http://$API/v1/metrics" 2>/dev/null | tr -d '\r\n')
-      if [ -n "$api" ]; then printf '{"t":%s,"m":%s}\n' "$t" "$api" >> "$1.k6api.ndjson"; fi
+      if [ -n "$api" ]; then
+        printf '{"t":%s,"m":%s}\n' "$t" "$api" >> "$1.k6api.ndjson"
+        progress "$1" "${t%000}" "$api"
+      fi
     fi
     cpu=$(awk '/^cpu / { print $2+$3+$4+$5+$6+$7+$8+$9 " " $5+$6 }' /proc/stat)
     mcpu=''
@@ -67,7 +102,7 @@ monitor() {  # $1 = output path without extension, $2 = stop file. Samples every
       END { printf "%s,%s,%s,%s,%s", v["CurrEstab"], v["AttemptFails"], v["EstabResets"], v["RetransSegs"], v["OutSegs"] }' /proc/net/snmp)
     echo "$t,$CPUS,$k6cpu,$k6mem,$mcpu,$mem,$net,,$tcp" >> "$1.generator.csv"
     if [ -z "$align" ]; then
-      align=$(grep -o 'window-start=[0-9]*' "$1.txt" 2>/dev/null | head -n 1 | cut -d= -f2)
+      align=$(grep -o 'window-start=[0-9]*' "$1.k6.log" 2>/dev/null | head -n 1 | cut -d= -f2)
       if [ -n "$align" ]; then align=$(( align / 1000 )); fi
     fi
     now=$(date +%s); wait_s=5
@@ -88,7 +123,7 @@ observed_k6() {  # $1 = output path without extension, then the run's own -e opt
   touch "$stop"; wait "$monitor_pid"; rm -f "$stop"
 }
 
-echo "== k6: ${CONNECT_SECONDS}s connect phase (not measured), then the measured window: $RATE/s for $DURATION"
+echo "== k6 on Cloud Build: ${CONNECT_SECONDS} s connection initialization (not measured), then $RATE requests/s for $DURATION"
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 observed_k6 "results/$NAME" -e RATE="$RATE" -e DURATION="$DURATION"
 ended=$(date -u +%Y-%m-%dT%H:%M:%SZ)
