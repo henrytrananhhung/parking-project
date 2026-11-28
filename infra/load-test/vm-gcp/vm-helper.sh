@@ -26,6 +26,10 @@ LT=$HOME/lt
 NET=${LT_NETWORK:-host}
 A=${1:-status}
 N=${2:-}
+# The helper's own exit code as the last output line: vm-load-test.ps1 trusts it over the exit code of the local SSH
+# client, which on Windows can crash after the remote command has finished (-1073741819). That crash can also lose
+# this line: vm-load-test.ps1 then accepts each action's own last success line (status: mem_mb=, start: started ...).
+trap 'echo "lt-exit=$?"' EXIT
 
 state() {
   sudo docker inspect -f '{{.State.Status}} {{index .Config.Labels "lt.run"}} {{.State.ExitCode}} {{.State.StartedAt}} {{.State.FinishedAt}}' "$C" 2>/dev/null

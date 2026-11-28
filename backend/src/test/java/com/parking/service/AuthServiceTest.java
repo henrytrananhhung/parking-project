@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,8 +21,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import com.parking.exception.BusinessException;
 import com.parking.exception.ErrorCode;
@@ -47,17 +44,20 @@ class AuthServiceTest {
     @Mock
     TokenService tokenService;
 
-    PlatformTransactionManager txManager = mock(PlatformTransactionManager.class);
     BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4); // low cost: fast tests
     AuthService service;
 
+    /**
+     * Over the real account-creation logic (its repositories are mocks; without a Spring proxy,
+     * {@code @Transactional} has no effect here: atomicity and rollback are covered by AuthServiceIT).
+     */
     @BeforeEach
     void setUp() {
-        service = new AuthService(users, wallets, encoder, passwordCipher, tokenService, new TransactionTemplate(txManager));
+        service = new AuthService(users, new UserAccountService(users, wallets), encoder, passwordCipher, tokenService);
     }
 
     @Test
-    void registerStoresEncryptedBcryptHashAndCreatesWalletInOneTransaction() {
+    void registerStoresEncryptedBcryptHashAndCreatesWallet() {
         when(users.existsByUsername("alice")).thenReturn(false);
         when(passwordCipher.encrypt(anyString(), eq("parking-user:alice"))).thenReturn("CIPHERTEXT");
         when(users.saveAndFlush(any(UserEntity.class))).thenAnswer(inv -> withId(inv.getArgument(0), 7L));
@@ -83,8 +83,6 @@ class AuthServiceTest {
         verify(wallets).save(wallet.capture());
         assertThat(wallet.getValue().getUser().getId()).isEqualTo(7L);
         assertThat(wallet.getValue().getBalanceCents()).isZero();
-
-        verify(txManager).commit(any());
     }
 
     @Test
@@ -100,7 +98,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void registerMapsConcurrentDuplicateToUsernameTakenAndRollsBack() {
+    void registerMapsConcurrentDuplicateToUsernameTaken() {
         when(users.existsByUsername("alice")).thenReturn(false);
         when(passwordCipher.encrypt(anyString(), anyString())).thenReturn("CIPHERTEXT");
         when(users.saveAndFlush(any(UserEntity.class))).thenThrow(new DataIntegrityViolationException(
@@ -109,8 +107,6 @@ class AuthServiceTest {
         assertThatThrownBy(() -> service.register("alice", "password123"))
                 .extracting(e -> ((BusinessException) e).code()).isEqualTo(ErrorCode.USERNAME_TAKEN);
         verify(wallets, never()).save(any());
-        verify(txManager).rollback(any());
-        verify(txManager, never()).commit(any());
     }
 
     @Test

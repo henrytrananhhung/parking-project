@@ -76,6 +76,15 @@ class ArchitectureTest {
     }
 
     @Test
+    void applicationCodeDeclaresTransactionsWithTransactionalOnly() throws IOException {
+        // Boundaries are @Transactional methods on Spring beans; no programmatic transaction management.
+        for (String api : List.of("TransactionTemplate", "TransactionCallback", "PlatformTransactionManager",
+                "TransactionAspectSupport")) {
+            assertThat(filesReferencing(api)).as("%s in application code", api).isEmpty();
+        }
+    }
+
+    @Test
     void reservationTransactionIsOnlyCalledByTheServiceThatTakesTheLockAndThePermit() throws IOException {
         // The reservation transaction itself takes no space lock and no reservation permit: only ReservationService,
         // which takes both first, may call it.

@@ -38,13 +38,13 @@ Runtime identity: parking-run-sa (cloudsql.client, secretAccessor on 2 secrets, 
 | Package | Responsibility |
 |---|---|
 | `controller` | `Auth`, `Vehicle`, `Wallet`, `Reservation` controllers: parse, validate, wrap. Never transactional, never see entities |
-| `service` | `AuthService` (register/login), `VehicleService` (plate normalization `51f-123.45` → `51F12345`, ownership), `WalletService` (idempotent deposits $0.01–$1,000, one `@Transactional` method, no Redis), `ReservationService` (reserve coordination, dashboard, my reservations) → `ReservationBookingService` (the reservation transaction), `ReservationWindow`. Own every transaction, declared with `@Transactional` (`TransactionTemplate` only in `AuthService` and `DemoDataSeeder`, decision 31); return DTOs or primitives |
+| `service` | `AuthService` (register/login; crypto outside the transaction) → `UserAccountService` (user + wallet transaction), `VehicleService` (plate normalization `51f-123.45` → `51F12345`, ownership), `WalletService` (idempotent deposits $0.01–$1,000, one `@Transactional` method, no Redis), `ReservationService` (reserve coordination, dashboard, my reservations) → `ReservationBookingService` (the reservation transaction), `ReservationWindow`. Own every transaction, declared with `@Transactional` only (no `TransactionTemplate`, decision 37); return DTOs or primitives |
 | `repository` | Spring Data JPA repositories (`repository/projection`: dashboard row record) |
 | `entity` | `AbstractEntity` (IDENTITY `id` + `@Version`) and `UserEntity`, `VehicleEntity`, `WalletEntity`, `WalletTransactionEntity`, `ParkingSpaceEntity`, `ReservationEntity` |
 | `dto/request`, `dto/response` | API records; the JSON contract (pinned by `ApiHttpIT`) |
 | `mapper` | Entity / projection → response DTO (static methods) |
 | `security` | `TokenService` (JWT), `PasswordCipher` → `KmsPasswordCipher` (`gcp`) / `LocalAesPasswordCipher` (other profiles), `CurrentUser` |
-| `config` | `SecurityConfig`, `ClockConfig`, `RedisConfig` + `ParkingRedisProperties` (Redisson client), `DemoDataSeeder` (`demo` profile: `demo1`–`demo3` with $100 and one vehicle) |
+| `config` | `SecurityConfig`, `ClockConfig`, `RedisConfig` + `ParkingRedisProperties` (Redisson client), `DemoDataSeeder` → `DemoAccountService` (`demo` profile: `demo1`–`demo3` with $100 and one vehicle, one transaction) |
 | `concurrency` | Redis coordination: `SpaceLocks` (fair lock per date + space), `DbPermits` (the global reservation permit budget), `ReservationStateCache` (committed reservations per date), `ConcurrencyProperties` |
 | `exception` | `GlobalExceptionHandler` (ProblemDetail + `code`), `ErrorCode`, `BusinessException`, `Constraints` |
 | `event` | `ReservationConfirmedEvent` + after-commit `ReservationConfirmedListener` |

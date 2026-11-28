@@ -6,16 +6,13 @@ import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import com.parking.dto.response.AuthResponse;
 import com.parking.entity.UserEntity;
-import com.parking.entity.WalletEntity;
 import com.parking.exception.BusinessException;
 import com.parking.exception.Constraints;
 import com.parking.exception.ErrorCode;
 import com.parking.repository.UserRepository;
-import com.parking.repository.WalletRepository;
 import com.parking.security.PasswordCipher;
 import com.parking.security.TokenService;
 
@@ -23,28 +20,26 @@ import com.parking.security.TokenService;
  * Registration and login.
  * Stored password = PasswordCipher(BCrypt(password)), bound to the username.
  * BCrypt and KMS calls run outside the DB transaction so no connection is held during them;
- * the user row and its wallet are then created atomically in one transaction.
+ * the user row and its wallet are then created atomically in one transaction ({@link UserAccountService}).
  */
 @Service
 public class AuthService {
 
     private final UserRepository users;
-    private final WalletRepository wallets;
+    private final UserAccountService accounts;
     private final PasswordEncoder passwordEncoder;
     private final PasswordCipher passwordCipher;
     private final TokenService tokenService;
-    private final TransactionTemplate tx;
     // BCrypt hash of a random value: unknown usernames cost the same as wrong passwords.
     private final String dummyHash;
 
-    public AuthService(UserRepository users, WalletRepository wallets, PasswordEncoder passwordEncoder,
-            PasswordCipher passwordCipher, TokenService tokenService, TransactionTemplate tx) {
+    public AuthService(UserRepository users, UserAccountService accounts, PasswordEncoder passwordEncoder,
+            PasswordCipher passwordCipher, TokenService tokenService) {
         this.users = users;
-        this.wallets = wallets;
+        this.accounts = accounts;
         this.passwordEncoder = passwordEncoder;
         this.passwordCipher = passwordCipher;
         this.tokenService = tokenService;
-        this.tx = tx;
         this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
@@ -62,12 +57,8 @@ public class AuthService {
         }
         String protectedHash = passwordCipher.encrypt(passwordEncoder.encode(password), context(username));
         try {
-            Long id = tx.execute(status -> {
-                UserEntity user = users.saveAndFlush(new UserEntity(username, protectedHash));
-                wallets.save(new WalletEntity(user));
-                return user.getId();
-            });
-            return id;
+            // On failure the proxy has already rolled back (or, inside a caller's transaction, marked it rollback-only).
+            return accounts.create(username, protectedHash);
         } catch (DataIntegrityViolationException e) {
             if (Constraints.violated(e, UserEntity.UK_USERNAME)) {
                 throw new BusinessException(ErrorCode.USERNAME_TAKEN);

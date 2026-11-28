@@ -121,37 +121,57 @@ function Get-HelperCommand([string[]]$HelperArgs) {
 
 function Invoke-VmHelper([string[]]$HelperArgs, [switch]$Stream) {
     # One IAP SSH call running the helper. -Stream: output shown as it arrives, returns the exit code; otherwise
-    # returns Code, Lines (stdout) and Errors (stderr). 255 = SSH itself failed (connection, sign-in).
+    # returns Code, Lines (stdout) and Errors (stderr). The code is the helper's own (its last line, lt-exit=N) when it
+    # got that far: the local SSH client can crash after the remote command finished (exit code -1073741819 on
+    # Windows), and then the last line can be lost too (seen twice: status complete up to mem_mb=, no lt-exit=). So
+    # the last line each action prints on success also counts as success. Otherwise: the SSH client's code (255 =
+    # SSH itself failed: connection, sign-in).
     $sshArgs = @('compute', 'ssh', $VmName, "--zone=$Zone", "--project=$ProjectId", '--tunnel-through-iap', '--quiet',
         "--command=$(Get-HelperCommand $HelperArgs)")
+    $doneLine = @{ status = '^mem_mb='; warm = '^ready: '; prepare = '^prepared '; start = '^started '; finish = '^finished '
+        abort = '^aborted '; clean = '^cleaned$' }[$HelperArgs[0]]
     $ErrorActionPreference = 'Continue'
     if ($Stream) {
         $previous = [Console]::OutputEncoding
         [Console]::OutputEncoding = [Text.Encoding]::UTF8
+        $helperCode = $null
+        $done = $false
         try {
             & gcloud @sshArgs 2>&1 | ForEach-Object {
-                if ($_ -is [Management.Automation.ErrorRecord]) { Write-Host "  $_" -ForegroundColor DarkGray } else { Write-Host $_ }
+                if ($_ -is [Management.Automation.ErrorRecord]) { Write-Host "  $_" -ForegroundColor DarkGray }
+                elseif ("$_" -match '^lt-exit=(\d+)$') { $helperCode = [int]$Matches[1] }
+                else { if ($doneLine -and "$_" -match $doneLine) { $done = $true }; Write-Host $_ }
             }
+            $code = $LASTEXITCODE
         } finally { [Console]::OutputEncoding = $previous }
-        return $LASTEXITCODE
+        if ($null -ne $helperCode) { return $helperCode }
+        if ($done) { return 0 }
+        return $code
     }
     $output = & gcloud @sshArgs 2>&1
     $code = $LASTEXITCODE
     $errors = @($output | Where-Object { $_ -is [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
+    $lines = @($output | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
+    $marker = $lines | Where-Object { $_ -match '^lt-exit=\d+$' } | Select-Object -Last 1
+    if ($marker) {
+        $code = [int]($marker -replace '^lt-exit=', '')
+        $lines = @($lines | Where-Object { $_ -notmatch '^lt-exit=\d+$' })
+    } elseif ($doneLine -and @($lines | Where-Object { $_ -match $doneLine }).Count) { $code = 0 }
     if ($code -ne 0 -and ($errors -join ' ') -match 'gcloud auth login|Reauthentication') { throw 'gcloud needs you to sign in again: gcloud auth login' }
-    return [pscustomobject]@{
-        Code = $code; Errors = $errors
-        Lines = @($output | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" })
-    }
+    return [pscustomobject]@{ Code = $code; Errors = $errors; Lines = $lines }
 }
 
-function Get-RemoteStatus {
+function Get-RemoteStatus([int]$Tries = 3) {
     # The helper's status as an object (container = none | running | exited | ...). Throws when the VM cannot be asked:
-    # reset, run and cleanup must not assume that nothing runs there.
-    $r = Invoke-VmHelper @('status')
-    if ($r.Code -ne 0 -or -not ($r.Lines -match '^container=')) {
-        $detail = (@($r.Lines) + @($r.Errors) | Select-Object -Last 3) -join ' | '
-        throw "Cannot reach $VmName over IAP SSH (exit code $($r.Code)): $detail. First SSH ever? Run once: gcloud compute ssh $VmName --zone=$Zone --tunnel-through-iap --project=$ProjectId --command=`"echo ok`""
+    # reset, run and cleanup must not assume that nothing runs there. -Tries: attempts 10 s apart (read-only call).
+    for ($try = 1; $true; $try++) {
+        $r = Invoke-VmHelper @('status')
+        if ($r.Code -eq 0 -and ($r.Lines -match '^container=')) { break }
+        if ($try -ge $Tries) {
+            $detail = (@($r.Lines) + @($r.Errors) | Select-Object -Last 3) -join ' | '
+            throw "Cannot reach $VmName over IAP SSH (exit code $($r.Code)): $detail. If it keeps failing: gcloud auth login; for a newly created VM, once: gcloud compute ssh $VmName --zone=$Zone --tunnel-through-iap --project=$ProjectId --command=`"echo ok`""
+        }
+        Start-Sleep -Seconds 10
     }
     $o = [ordered]@{}
     foreach ($line in $r.Lines) { $i = $line.IndexOf('='); if ($i -gt 0) { $o[$line.Substring(0, $i)] = $line.Substring($i + 1).Trim() } }
@@ -333,7 +353,8 @@ function Invoke-Status {
             $k6 = switch ($st.container) {
                 'none' { 'no k6 container' }
                 'running' { "RUNNING run $($st.run) since $($st.started_at)" }
-                default { "$($st.container) run $($st.run), exit code $($st.exit_code), finished $($st.finished_at): $Cmd collect $($st.run)" }
+                # No exit code here: the container's is that of its users.json cleanup, not k6's (collect reads k6's).
+                default { "$($st.container) run $($st.run), finished $($st.finished_at): $Cmd collect $($st.run)" }
             }
             Write-Host "== k6 on the VM: $k6"
             Write-Host "   run folders on the VM: $(if ($st.runs) { $st.runs } else { 'none' }); k6 image: $($st.image); sudo: $($st.sudo); $($st.cpus) vCPUs, $($st.mem_mb) MB memory"
@@ -409,6 +430,7 @@ function Invoke-VmRun {
     # exactly as on Cloud Build. The tokens leave this machine only inside this folder, deleted right after the upload.
     $stageRoot = Join-Path $SessionDir "stage-$Name"
     $stage = Join-Path $stageRoot $Name
+    $prepared = $false
     $uploaded = $false
     try {
         if (Test-Path -LiteralPath $stageRoot) { Remove-Item -LiteralPath $stageRoot -Recurse -Force }
@@ -420,19 +442,24 @@ function Invoke-VmRun {
         Copy-Item -LiteralPath $UsersFile -Destination (Join-Path $stage 'users.json')
         $r = Invoke-VmHelper @('prepare', $Name)
         if ($r.Code -ne 0) { throw "The VM refused the run: $((@($r.Lines) + @($r.Errors)) -join ' | ')" }
+        $prepared = $true
         Write-Host "== Uploading the k6 scripts and the load-test tokens to $VmName`:~/lt/$Name (IAP SSH, folder mode 700)"
         Copy-ToVm $stageRoot $Name
         $uploaded = $true
     } finally {
         Remove-Item -LiteralPath $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
         if (Test-Path -LiteralPath $stageRoot) { Write-Host "  could NOT delete the local staging copy $stageRoot (it holds the tokens): delete it by hand" -ForegroundColor Yellow }
-        if (-not $uploaded) { $null = Invoke-VmHelper @('abort', $Name) }   # a partial upload: no tokens left on the VM
+        # A partial upload: no tokens left on the VM. Not after a refusal: what the VM holds then is not this run's.
+        if ($prepared -and -not $uploaded) { $null = Invoke-VmHelper @('abort', $Name) }
     }
     [pscustomobject]@{ name = $Name; vm = $VmName; machine = $vm.Machine; zone = $Zone; started_utc = (Get-Date).ToUniversalTime().ToString('o')
         rate = $Rate; duration = $Duration; vus = $Vus } | ConvertTo-Json | Set-Content -LiteralPath $ActiveFile -Encoding utf8
     $r = Invoke-VmHelper @('start', $Name, "$Rate", $Duration, "$Vus", "$OpenSeconds", "$ConnectSeconds", $url)
     # Whatever the SSH call reported, the container decides whether k6 started.
-    $st = Get-RemoteStatus
+    try { $st = Get-RemoteStatus -Tries 4 }
+    catch {
+        throw "k6 may be running on $VmName, but its state could not be read ($($_.Exception.Message)). Check: $Cmd status, then $Cmd attach $Name (or $Cmd abort $Name)."
+    }
     if ($st.run -ne $Name -or $st.container -eq 'none') {
         $null = Invoke-VmHelper @('abort', $Name)
         Remove-Item -LiteralPath $ActiveFile -Force -ErrorAction SilentlyContinue

@@ -1589,8 +1589,9 @@ function Invoke-Report {
 }
 
 function Format-PerformanceReport([string]$Out, $M, $Stages, $RunSeries, $Unanswered, [string[]]$LogLines) {
-    # The system performance assessment: each requirement evaluated on its own (throughput with a stated 1% tolerance,
-    # latency, correctness from the database audit, autoscaling from Cloud Monitoring), not k6's benchmark verdict.
+    # The system performance assessment, not k6's benchmark verdict: PASS/FAIL for what the requirements define
+    # (correctness from the database audit, autoscaling from Cloud Monitoring), measured numbers for throughput and
+    # latency (the requirements set no target for them; sections B and C still show the test's own references).
     $val = { param($k, $f = 'count') $v = $M.$k; if ($null -eq $v -or $null -eq $v.$f) { $null } else { [double]$v.$f } }
     $envv = { param($k) "$(Get-EnvValue "$Out.env.txt" $k)" }
     $field = { param($line, $k) if ($line -match "\b$k=(\S+)") { $Matches[1] } else { '?' } }
@@ -1653,15 +1654,13 @@ function Format-PerformanceReport([string]$Out, $M, $Stages, $RunSeries, $Unansw
     # C. API response latency
     $latency = @(foreach ($e in @(@('reserve', 'Reservation'), @('spaces', 'Parking spaces'), @('deposit', 'Deposit'))) {
         $k = "http_req_duration{name:$($e[0])}"
-        $p95 = & $val $k 'p(95)'; $p99 = & $val $k 'p(99)'
-        [pscustomobject]@{ Name = $e[1]; Avg = & $val $k 'avg'; P95 = $p95; P99 = $p99; Pass = ($null -ne $p95 -and $p95 -lt 1000 -and $p99 -lt 2000) } })
+        [pscustomobject]@{ Name = $e[1]; Avg = & $val $k 'avg'; P95 = & $val $k 'p(95)'; P99 = & $val $k 'p(99)' } })
     $lines += ''
-    $lines += 'C. API response latency (measured by the k6 client, network time included; requirement: p95 < 1,000 ms and p99 < 2,000 ms)'
-    $lines += ('  {0,-16} {1,9} {2,9} {3,9}   {4}' -f 'Endpoint', 'Average', 'p95', 'p99', 'Result')
+    $lines += 'C. API response latency (measured by the k6 client, network time included; k6 threshold: p95 < 1,000 ms and p99 < 2,000 ms)'
+    $lines += ('  {0,-16} {1,9} {2,9} {3,9}' -f 'Endpoint', 'Average', 'p95', 'p99')
     foreach ($l in $latency) {
-        $lines += ('  {0,-16} {1,9} {2,9} {3,9}   {4}' -f $l.Name, (& $na $l.Avg 'N0' ' ms'), (& $na $l.P95 'N0' ' ms'), (& $na $l.P99 'N0' ' ms'), $(if ($l.Pass) { 'PASS' } else { 'FAIL' }))
+        $lines += ('  {0,-16} {1,9} {2,9} {3,9}' -f $l.Name, (& $na $l.Avg 'N0' ' ms'), (& $na $l.P95 'N0' ' ms'), (& $na $l.P99 'N0' ' ms'))
     }
-    $latencyResult = if (@($latency | Where-Object { $null -eq $_.P95 }).Count) { 'N/A' } elseif (@($latency | Where-Object { -not $_.Pass }).Count) { 'FAILED' } else { 'PASSED' }
 
     # D. Reservation correctness and database consistency (booking-audit.sql after the run)
     $audit = if (Test-Path -LiteralPath "$Out.audit.txt") { @(Get-Content -LiteralPath "$Out.audit.txt") } else { @() }
@@ -1769,19 +1768,22 @@ function Format-PerformanceReport([string]$Out, $M, $Stages, $RunSeries, $Unansw
         $lines += ('  {0,-44} {1,12} {2,12}' -f 'Redis rejected connections (total)', '', $(if ($rejected.Count) { '{0:N0}' -f $rejected.Sum } else { 'N/A' }))
     }
 
-    # Final system assessment: each requirement on its own
+    # Final system assessment: throughput and latency as measured numbers (no target in the requirements), PASS/FAIL
+    # for the requirements
+    $avgTps = if ($answeredInWindow) { $answeredInWindow / $duration } else { $null }
     $lines += ''
     $lines += 'FINAL SYSTEM ASSESSMENT'
     $lines += ('-' * 50)
-    $lines += "  Average throughput (1% tolerance) : $tputResult"
-    $lines += "  API latency                       : $latencyResult"
+    $lines += "  Average throughput                : $(if ($null -ne $avgTps) { '{0:N1} requests/s ({1:N2}% of the {2:N0} target)' -f $avgTps, $achieved, $rate } else { 'N/A' })"
+    $lines += "  API latency p95 / p99             : $(($latency | ForEach-Object { '{0} {1} / {2}' -f $_.Name, (& $na $_.P95 'N0'), (& $na $_.P99 'N0' ' ms') }) -join ', ')"
     $lines += "  Reservation correctness checks    : $correct"
     $lines += "  Double-booking prevention         : $noDouble"
     $lines += "  Database consistency              : $consistent"
     $lines += "  Cloud Run autoscaling             : $scaling"
     $lines += ''
-    $lines += 'The 1% tolerance is a proposed practical acceptance criterion for average throughput. The original automated'
-    $lines += "benchmark thresholds and results are unchanged: $(Split-Path $Out -Leaf).diagnostics.txt."
+    $lines += 'Throughput and latency are shown as measured: the requirements set no target for them. Section B''s 1% tolerance'
+    $lines += 'and section C''s thresholds are the test''s own references. The automated k6 benchmark thresholds and verdict are'
+    $lines += "unchanged: $(Split-Path $Out -Leaf).diagnostics.txt."
     return $lines
 }
 
