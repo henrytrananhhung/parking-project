@@ -102,7 +102,18 @@ otherwise the deleted reservation keeps showing as taken.
 
 ### Local cleanup (docker compose)
 
-Any manual delete in PostgreSQL (smoke cleanup, `TRUNCATE`, a load-test reset) also needs the Redis cache and the app's
+To test reservations again by hand in the UI, stop the app and reset one date (default: the date the app books now).
+Users, vehicles, wallets and deposits stay; the charges are refunded; it asks before changing anything:
+
+```powershell
+.\infra\operations\reset-local-reservations.ps1              # or -Date 2026-11-29; -Force skips the prompt
+```
+
+It runs [infra/operations/reset-local-reservations.sql](infra/operations/reset-local-reservations.sql) (reset and checks
+in one transaction: 80 of 80 spaces free, every balance = its ledger, otherwise rolled back), then deletes only the Redis
+key `parking:reservations:<date>`. Safe to rerun. Local only.
+
+Any other manual delete in PostgreSQL (smoke cleanup, `TRUNCATE`, a load-test reset) also needs the Redis cache and the app's
 in-memory caches cleared. Reservation entries and vehicle owners are only ever *added* to those caches, so deleted rows
 would keep being reported as reserved or owned.
 
@@ -159,7 +170,8 @@ backend/    Spring Boot (Gradle Kotlin DSL): src/main, src/test (unit), src/inte
 frontend/   Angular (plain CSS)
 infra/      scripts around the app (overview: infra/README.md)
   gcp/          GCP provisioning and deployment: setup-foundation.sh, setup-redis-and-cloud-sql.ps1, deploy-cloud-run.ps1
-  operations/   smoke-test.ps1, smoke-test-cleanup.sql, clear-all-reservations.sql
+  operations/   smoke-test.ps1, smoke-test-cleanup.sql, clear-all-reservations.sql,
+                reset-local-reservations.ps1 + .sql (local only)
   load-test/    k6: local/ (disposable Docker stack, run-load-test.sh), gcp/ (deployed Cloud Run, run-load-test.ps1;
                 cloud-build/ runs k6 inside GCP), shared/ (workload, booking audit)
 docs/       architecture, decisions, Phase 1 status, AI log

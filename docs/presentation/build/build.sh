@@ -33,5 +33,5 @@ echo "== slide images for visual QA -> $QA"
 mkdir -p "$QA"
 rm -f "$QA"/slide-*.jpg
 pdftoppm -jpeg -r 80 "$PRES/parking-presentation.pdf" "$QA/slide"
-python "$SKILL/slide_text.py" "$PRES/parking-presentation.pptx" > "$QA/slide-text.md"
+PYTHONIOENCODING=utf-8 python "$SKILL/slide_text.py" "$PRES/parking-presentation.pptx" > "$QA/slide-text.md"
 ls -1 "$QA"/slide-*.jpg | wc -l | xargs echo "rendered slides:"

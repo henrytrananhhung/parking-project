@@ -93,6 +93,54 @@ class ReservationCoordinationIT extends IntegrationTestSupport {
         assertThat(resolutions("transaction") - transactionsBefore).isEqualTo(2);
     }
 
+    /**
+     * First come, first served per space through the whole reservation path, with several handoffs: behind a holder
+     * that cannot pay, three waiters that cannot pay and three that can are queued in a known order (each one only
+     * after the previous one is in Redis's queue). Every failed claim must hand the space to the NEXT in line, so the
+     * fourth waiter, the first one able to pay, wins and nobody behind it does. Any other order would show here.
+     */
+    @Test
+    void waitersAreServedInArrivalOrderUntilOneCanPay() throws Exception {
+        long spender = newUser("fifospender", BigDecimal.TEN);
+        long spenderCar = newVehicle(spender, "FIFOSP01");
+        long spenderOtherCar = newVehicle(spender, "FIFOSP02");
+        List<long[]> line = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            long userId = newUser("fifowaiter" + i, i < 3 ? BigDecimal.ZERO : BigDecimal.TEN); // the first 3 cannot pay
+            line.add(new long[] { userId, newVehicle(userId, "FIFOWT0" + i) });
+        }
+        double transactionsBefore = resolutions("transaction");
+
+        Future<Object> holder;
+        List<Future<Object>> waiting = new ArrayList<>();
+        try (Connection side = spendWalletUncommitted(spender)) {
+            // The spender's claim on space 44 is inserted, then its debit waits for the wallet row a concurrent
+            // reservation of its other car holds: it keeps the space lock while the line forms behind it.
+            holder = submit(() -> reservationService.reserve(spender, spenderCar, 44));
+            waitUntil(() -> debitsWaitingForARowLock() == 1);
+            for (long[] w : line) {
+                waiting.add(submit(() -> reservationService.reserve(w[0], w[1], 44)));
+                int queued = waiting.size();
+                waitUntil(() -> lockQueueLength(44) == queued);
+            }
+            // The other reservation commits: the spender's $10 is gone, its claim fails, and the line starts moving.
+            commitReservation(side, spender, spenderOtherCar, 45);
+        }
+
+        assertThat(holder.get(30, TimeUnit.SECONDS)).isEqualTo("INSUFFICIENT_BALANCE");
+        for (int i = 0; i < 3; i++) {
+            assertThat(waiting.get(i).get(30, TimeUnit.SECONDS)).as("waiter %d cannot pay", i).isEqualTo("INSUFFICIENT_BALANCE");
+        }
+        assertThat(waiting.get(3).get(30, TimeUnit.SECONDS)).as("the first in line who can pay wins").isNotInstanceOf(String.class);
+        assertThat(waiting.get(4).get(30, TimeUnit.SECONDS)).isEqualTo("SPACE_ALREADY_RESERVED");
+        assertThat(waiting.get(5).get(30, TimeUnit.SECONDS)).isEqualTo("SPACE_ALREADY_RESERVED");
+        assertThat(balanceCents(line.get(3)[0])).isZero();
+        assertThat(balanceCents(line.get(4)[0])).isEqualTo(1000L);
+        assertThat(balanceCents(line.get(5)[0])).isEqualTo(1000L);
+        // The holder, the three who could not pay and the winner ran the transaction; the two behind the winner did not.
+        assertThat(resolutions("transaction") - transactionsBefore).isEqualTo(5);
+    }
+
     @Test
     void waitersBehindASuccessfulReservationAreRejectedWithoutATransaction() throws Exception {
         long holder = newUser("holder", BigDecimal.TEN);

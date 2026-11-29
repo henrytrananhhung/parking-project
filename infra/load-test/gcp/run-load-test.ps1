@@ -19,9 +19,10 @@
     run NAME -InGcp [-BuildMachine e2-highcpu-8]
                                the same, k6 on Cloud Build (cloud-build/cloudbuild.yaml + run-k6.sh): the load does not
                                depend on this machine's connection. Builds and deploys nothing
-    race NAME [-RaceUsers 1000]
+    race NAME [-RaceUsers 1000] [-RaceAt HH:mm:ss]
                                refuses unless 80/80 free; the 8 PM race (race-test.js): the racers reserve at the same
-                               moment; board, plate suffixes and audit checked
+                               moment (-RaceAt: at that Asia/Ho_Chi_Minh clock time, 2-15 minutes ahead); board, plate
+                               suffixes, audit, per-racer database and Redis checks, Cloud Run request-log ordering
     report NAME                iterations, throughput, latency, outcomes, resources, audit (a race: its own report)
     monitor NAME               autoscaling summary, then Cloud Run / Cloud SQL / Memorystore metrics per minute around the run
     verify [NAME]              money/booking audit, load-test rows, demo data unchanged (read-only)
@@ -49,6 +50,7 @@ param(
     [int]$ConnectSeconds = 20,         # run: every pre-allocated VU opens its connection in this many seconds before the window
     [int]$Users = 5000,
     [int]$RaceUsers = 1000,            # race: racers (the first N seeded users), all reserving at the same moment
+    [string]$RaceAt = '',              # race: the race moment as an Asia/Ho_Chi_Minh clock time (HH:mm or HH:mm:ss); empty: 30 s after setup
     [int]$SeedBatch = 50,
     [switch]$Force,                    # cleanup without the confirmation prompt
     [string]$MinInstances = '',        # reset: new service-level minimum instances (0..maximum); empty: keep the current one
@@ -606,16 +608,19 @@ function Close-Tunnel {
     }
 }
 
-function Invoke-Psql([string]$File) {
+function Invoke-Psql([string]$File, [hashtable]$Vars = @{}) {
     # One SQL file through the tunnel as parking_app (password from Secret Manager, passed to psql only); rows as objects.
+    # -Vars: psql variables (-v name=value; values without spaces), read in the file as :'name' or :name.
     if (-not $script:DbPassword) { $script:DbPassword = Read-SecretValue $DbPasswordSecret }
     $psql = Find-Psql
     $connection = "host=127.0.0.1 port=$SqlPort dbname=parking user=parking_app sslmode=require connect_timeout=15"
+    $varArgs = @()
+    foreach ($k in $Vars.Keys) { $varArgs += @('-v', "$k=$($Vars[$k])") }
     $env:PGPASSWORD = $script:DbPassword
     try {
         $ErrorActionPreference = 'Continue'
         # -A: unaligned output, '|' between fields (psql's default separator); header line, no row-count footer.
-        $output = & $psql $connection -X -q -A -P footer=off -v ON_ERROR_STOP=1 -f (Join-Path $Here $File) 2>&1
+        $output = & $psql $connection -X -q -A -P footer=off -v ON_ERROR_STOP=1 @varArgs -f (Join-Path $Here $File) 2>&1
         $code = $LASTEXITCODE
     } finally {
         Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
@@ -639,19 +644,61 @@ function Invoke-Psql([string]$File) {
 }
 
 function Send-RedisCommand($Stream, [string[]]$Parts) {
-    # RESP request; every reply used here (+OK, +PONG, :n, -ERR) is a single line.
+    # RESP request. The reply: a status, error or integer line as text (+OK, +PONG, -ERR ..., :n), a bulk string, or
+    # an array of replies (HGETALL).
     $request = "*$($Parts.Count)`r`n"
     foreach ($p in $Parts) { $request += "`$$([System.Text.Encoding]::UTF8.GetByteCount($p))`r`n$p`r`n" }
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($request)
     $Stream.Write($bytes, 0, $bytes.Length)
-    $reply = New-Object System.Text.StringBuilder
+    return Read-RedisReply $Stream
+}
+
+function Read-RedisReply($Stream) {
+    $line = New-Object System.Text.StringBuilder
     while ($true) {
         $b = $Stream.ReadByte()
         if ($b -lt 0) { throw 'Redis closed the connection.' }
         if ($b -eq 10) { break }
-        if ($b -ne 13) { [void]$reply.Append([char]$b) }
+        if ($b -ne 13) { [void]$line.Append([char]$b) }
     }
-    return $reply.ToString()
+    $text = $line.ToString()
+    if ($text.StartsWith('$')) {
+        $n = [int]$text.Substring(1)
+        if ($n -lt 0) { return $null }
+        $buffer = New-Object byte[] ($n + 2)   # the value and its CRLF
+        $read = 0
+        while ($read -lt $n + 2) {
+            $r = $Stream.Read($buffer, $read, $n + 2 - $read)
+            if ($r -le 0) { throw 'Redis closed the connection.' }
+            $read += $r
+        }
+        return [System.Text.Encoding]::UTF8.GetString($buffer, 0, $n)
+    }
+    if ($text.StartsWith('*')) {
+        $n = [int]$text.Substring(1)
+        $items = New-Object object[] ([Math]::Max($n, 0))
+        for ($i = 0; $i -lt $n; $i++) { $items[$i] = Read-RedisReply $Stream }
+        return , $items
+    }
+    return $text
+}
+
+function Get-RedisHash([string]$Key) {
+    # HGETALL through the open tunnel (Open-Tunnel -WithRedis), after AUTH: field -> value; empty if the key is absent.
+    $client = New-Object System.Net.Sockets.TcpClient('127.0.0.1', $RedisPort)
+    try {
+        $client.ReceiveTimeout = 10000
+        $stream = $client.GetStream()
+        if ((Send-RedisCommand $stream @('AUTH', (Read-SecretValue $RedisSecret))) -ne '+OK') { throw 'Redis refused the AUTH string (is secret redis-password up to date?).' }
+        $reply = Send-RedisCommand $stream @('HGETALL', $Key)
+        if ($reply -is [string] -and $reply -like '-*') { throw "Redis error: $reply" }
+        $items = @($reply)
+        $hash = @{}
+        for ($i = 0; $i + 1 -lt $items.Count; $i += 2) { $hash["$($items[$i])"] = "$($items[$i + 1])" }
+        return $hash
+    } finally {
+        $client.Dispose()
+    }
 }
 
 function Invoke-Redis($Commands) {
@@ -1797,85 +1844,522 @@ function Format-Verdict([string]$K6Code) {
 }
 
 function Invoke-Race {
-    # The 8 PM race (race-test.js): -RaceUsers seeded users reserve at the same moment; then the board and every racer's
-    # own reservation are checked through the API, and the database audit runs. k6 runs on this machine (about 3,000
-    # requests in all). No Cloud Monitoring wait: its 1-minute points cannot resolve a race of a few seconds.
+    # The 8 PM race (race-test.js) with k6 on this machine (about 3,000 requests in all): -RaceUsers seeded users
+    # reserve at the same moment. Then the checks and the report of Invoke-RaceDbChecks and Complete-RaceReport, shared
+    # with vm-load-test.ps1 race (k6 on the load-generator VM): both write the same files and the same report.
     if (-not $Name) { throw 'race needs a NAME, e.g.: run-load-test.ps1 race race-1000' }
-    if ($InGcp) { throw 'race runs k6 on this machine (about 3,000 requests in all): leave out -InGcp.' }
+    if ($InGcp) { throw 'race runs k6 on this machine (about 3,000 requests in all): leave out -InGcp (or use vm-load-test.ps1 race).' }
     Assert-K6
     $url = Resolve-BaseUrl
     $seeded = Read-UsersFile
     if (-not $seeded) { throw 'No load-test users: use run-load-test.ps1 seed first.' }
     if ($RaceUsers -lt 1 -or $RaceUsers -gt $seeded.Count) { throw "-RaceUsers must be 1 to $($seeded.Count) (the seeded users)." }
+    $raceAtMs = if ($RaceAt) { ConvertTo-RaceAtMs $RaceAt } else { $null }
     New-Item -ItemType Directory -Force $ResultsDir | Out-Null
     $out = Join-Path $ResultsDir $Name
     if (Test-Path "$out.json") { throw "gcp/results/$Name.json exists: choose another NAME." }
     Assert-EmptyLot
 
     $svc = Get-ServiceInfo
-    @(
-        'target=gcp', 'script=race-test.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
-        "git=$(Get-GitRevision)", "k6=$(Get-NativeText k6 version)", "base_url=$url",
-        "cloud_run=revision=$($svc.Revision) profiles=$($svc.Env['SPRING_PROFILES_ACTIVE']) cpu=$($svc.Cpu) memory=$($svc.Memory) concurrency=$($svc.Concurrency) min=$($svc.Min) max=$($svc.Max) pool=$($svc.Env['DB_POOL_SIZE']) permits=$($svc.Env['PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS'])",
-        "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
-        "users=$($seeded.Count) batch=$($seeded.Tag) tokens_expire=$($seeded.ExpiresAt)",
-        "var RACE_USERS=$RaceUsers"
-    ) | Out-File -FilePath "$out.env.txt" -Encoding utf8
-
-    Write-Host "== Race: $RaceUsers users reserve at the same moment, about 30 s from now (they get ready first)"
+    (@(Get-RaceEnvLines $url $svc $seeded $raceAtMs) + @("k6=$(Get-NativeText k6 version)")) | Out-File -FilePath "$out.env.txt" -Encoding utf8
+    Write-Host (Format-RaceStart $raceAtMs)
+    $vars = @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); RACE_USERS = $RaceUsers }
+    if ($raceAtMs) { $vars.RACE_AT_MS = $raceAtMs }
     $started = (Get-Date).ToUniversalTime()
-    $code = Invoke-K6 'race-test.js' $out @{ BASE_URL = $url; USERS_FILE = (ConvertTo-K6Path $UsersFile); RACE_USERS = $RaceUsers }
+    $code = Invoke-K6 'race-test.js' $out $vars
     $ended = (Get-Date).ToUniversalTime()
     @("run_started=$($started.ToString('o'))", "run_ended=$($ended.ToString('o'))", "k6_exit_code=$code") |
         Out-File -FilePath "$out.env.txt" -Encoding utf8 -Append
     if (-not (Test-Path "$out.json")) { throw "k6 wrote no summary (exit code $code): see gcp/results/$Name.txt" }
-    Invoke-Verify "$out.audit.txt"
-    Invoke-RaceReport
-    Write-Host '== The lot is full now: run-load-test.ps1 reset before the next test. End of session: run-load-test.ps1 cleanup'
+    Invoke-RaceDbChecks $out
+    Complete-RaceReport $out
+    Write-Host '== The lot is full now: show the board in the UI if you like, then run-load-test.ps1 reset before the next test. End of session: run-load-test.ps1 cleanup'
 }
 
-function Invoke-RaceReport {
-    $out = Join-Path $ResultsDir $Name
-    if (-not (Test-Path "$out.json")) { throw "gcp/results/$Name.json not found." }
-    $m = (Get-Content -LiteralPath "$out.json" -Raw | ConvertFrom-Json).metrics
-    function Get-Metric([string]$Metric, [string]$Field = 'count') {
-        $v = $m.$Metric
-        if ($null -eq $v -or $null -eq $v.$Field) { return 0 }
-        return [double]$v.$Field
+function Get-RaceEnvLines([string]$Url, $Svc, $Seeded, $RaceAtMs) {
+    # The env.txt lines of a race (laptop or VM; the VM adds its load_generator line).
+    return @(
+        'target=gcp', 'script=race-test.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
+        "git=$(Get-GitRevision)", "base_url=$Url",
+        "cloud_run=revision=$($Svc.Revision) profiles=$($Svc.Env['SPRING_PROFILES_ACTIVE']) cpu=$($Svc.Cpu) memory=$($Svc.Memory) concurrency=$($Svc.Concurrency) min=$($Svc.Min) max=$($Svc.Max) pool=$($Svc.Env['DB_POOL_SIZE']) permits=$($Svc.Env['PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS'])",
+        "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
+        "users=$($Seeded.Count) batch=$($Seeded.Tag) tokens_expire=$($Seeded.ExpiresAt)",
+        "var RACE_USERS=$RaceUsers", "var RACE_AT_MS=$RaceAtMs")
+}
+
+function Format-RaceStart($RaceAtMs) {
+    if (-not $RaceAtMs) { return "== Race: $RaceUsers users reserve at the same moment, about 30 s after k6 starts (they get ready first)" }
+    $at = [DateTimeOffset]::FromUnixTimeMilliseconds($RaceAtMs).ToOffset([TimeSpan]::FromHours(7))
+    return ("== Race: {0} users reserve at the same moment, at {1:HH:mm:ss} Asia/Ho_Chi_Minh ({2:N0} s from now; they get ready in the last 25 s)" -f
+        $RaceUsers, $at, ($at - [DateTimeOffset]::UtcNow).TotalSeconds)
+}
+
+function ConvertTo-RaceAtMs([string]$Clock) {
+    # -RaceAt HH:mm[:ss], an Asia/Ho_Chi_Minh clock time (UTC+7, no daylight saving), as epoch ms: 2 to 15 minutes ahead
+    # (k6 has to start, run setup and give the racers 30 s to get ready; the tokens and the VM wait no longer).
+    if ($Clock -notmatch '^(\d{1,2}):(\d{2})(?::(\d{2}))?$') { throw "-RaceAt must be HH:mm or HH:mm:ss (Asia/Ho_Chi_Minh), not '$Clock'." }
+    $offset = [TimeSpan]::FromHours(7)
+    $now = [DateTimeOffset]::UtcNow.ToOffset($offset)
+    $seconds = if ($Matches[3]) { [int]$Matches[3] } else { 0 }
+    try { $at = New-Object DateTimeOffset($now.Year, $now.Month, $now.Day, [int]$Matches[1], [int]$Matches[2], $seconds, $offset) }
+    catch { throw "-RaceAt $Clock is not a clock time." }
+    if ($at -lt $now.AddMinutes(-1)) { $at = $at.AddDays(1) }   # 00:05 asked at 23:58
+    $ahead = ($at - $now).TotalSeconds
+    if ($ahead -lt 120 -or $ahead -gt 900) {
+        throw ("-RaceAt {0} is {1:N0} s from now ({2:HH:mm:ss} Asia/Ho_Chi_Minh): choose a time 2 to 15 minutes ahead." -f $Clock, $ahead, $now)
     }
-    $racers = [int](Get-EnvValue "$out.env.txt" 'var RACE_USERS')
-    $late = Get-Metric 'late_starters'
-    $lines = @(
-        "== $Name (GCP Cloud Run): race-test.js, $racers users reserving at the same moment for 80 spaces",
-        "target: $(Get-EnvValue "$out.env.txt" 'base_url')",
-        "cloud run: $(Get-EnvValue "$out.env.txt" 'cloud_run')",
-        "users: $(Get-EnvValue "$out.env.txt" 'users'); git $(Get-EnvValue "$out.env.txt" 'git'); $(Get-EnvValue "$out.env.txt" 'k6')",
-        ("racers: {0}, ready before the race: {1}; first clicks sent {2:N0} ms after the race moment at the latest (p95 {3:N0} ms)" -f
-            $racers, ($racers - $late), (Get-Metric 'race_click_offset' 'max'), (Get-Metric 'race_click_offset' 'p(95)')),
-        ("outcome: {0} won, {1} lost (lot full), {2} unexpected; {3} retries on a taken space, {4} same-request retries (network error or 503)" -f
-            (Get-Metric 'spaces_won'), (Get-Metric 'race_lost'), (Get-Metric 'unexpected_outcomes'), (Get-Metric 'space_taken_retries'), (Get-Metric 'same_request_retries')),
-        'latency (ms)                          p95      p99      max      med')
-    foreach ($row in @(@('reserve, all attempts', 'http_req_duration{name:race_reserve}'), @('reserve, first click', 'http_req_duration{name:race_reserve,attempt:first}'),
-            @('board read during the race', 'http_req_duration{name:race_board}'), @('race moment -> won', 'race_time_to_result{outcome:won}'),
-            @('race moment -> lost', 'race_time_to_result{outcome:lost}'))) {
-        $lines += ('  {0,-32} {1,8:N0} {2,8:N0} {3,8:N0} {4,8:N0}' -f $row[0], (Get-Metric $row[1] 'p(95)'), (Get-Metric $row[1] 'p(99)'), (Get-Metric $row[1] 'max'), (Get-Metric $row[1] 'med'))
+    return $at.ToUnixTimeMilliseconds()
+}
+
+function ConvertTo-Base36([long]$Value) {
+    # As JavaScript's Number.toString(36): the race id in race-test.js's User-Agent is its race moment in base 36.
+    $digits = '0123456789abcdefghijklmnopqrstuvwxyz'
+    $s = ''
+    do { $s = $digits[[int]($Value % 36)] + $s; $Value = [long][Math]::Floor($Value / 36) } while ($Value -gt 0)
+    return $s
+}
+
+function Get-ResultsLabel { return "$(Split-Path (Split-Path $ResultsDir -Parent) -Leaf)/results" }
+
+function Get-RaceInfo([string]$Out) {
+    # What race-test.js printed (the race: lines of NAME.txt): race date and moment, the boards before and after the
+    # race (space -> suffix or "free"), the check and technical-error lines.
+    $lines = @()
+    if (Test-Path -LiteralPath "$Out.txt") {
+        $lines = @(Get-Content -LiteralPath "$Out.txt" | ForEach-Object { if ($_ -match 'msg="race: (.*)" source=console') { $Matches[1] } })
     }
-    $lines += "failed reserve requests (network errors, 503, other non-409): $('{0:P2}' -f (Get-Metric 'http_req_failed{name:race_reserve}' 'value'))"
-    # The board and the checks, as race-test.js printed them after the race.
-    $txt = if (Test-Path "$out.txt") { Get-Content -LiteralPath "$out.txt" } else { @() }
-    $lines += @($txt | ForEach-Object { if ($_ -match 'msg="race: (.*)" source=console') { $Matches[1] } })
-    $lines += 'thresholds crossed:'
-    $crossed = @()
-    foreach ($p in $m.PSObject.Properties) {
-        if ($p.Value.thresholds) {
-            foreach ($t in $p.Value.thresholds.PSObject.Properties) { if ($t.Value -eq $true) { $crossed += "  $($p.Name)  $($t.Name)" } }
+    $info = [ordered]@{ Lines = $lines; Date = $null; RaceAtMs = $null; RaceAtUtc = $null; Run = $null; BoardBefore = $null; BoardAfter = $null }
+    $board = $null
+    foreach ($l in $lines) {
+        if ($l -match ' for (\d{4}-\d{2}-\d{2}); .* race moment (\S+)$') {
+            $info.Date = $Matches[1]
+            $t = [DateTimeOffset]::Parse($Matches[2], [Globalization.CultureInfo]::InvariantCulture)
+            $info.RaceAtMs = $t.ToUnixTimeMilliseconds()
+            $info.RaceAtUtc = $t.UtcDateTime
+            $info.Run = ConvertTo-Base36 $info.RaceAtMs
+        } elseif ($l -like 'board before the race*') {
+            $board = @{}; $info.BoardBefore = $board
+        } elseif ($l -like 'board after the race*') {
+            $board = @{}; $info.BoardAfter = $board
+        } elseif ($l -match '^board \| (.*)$' -and $null -ne $board) {
+            $cells = $Matches[1]
+            foreach ($cell in ($cells -split ' \| ')) { if ($cell -match '^(\d{2}) (.*)$') { $board[[int]$Matches[1]] = $Matches[2].Trim() } }
         }
     }
-    if ($crossed.Count -eq 0) { $lines += '  none' } else { $lines += $crossed }
-    $lines += Format-Verdict "$(Get-EnvValue "$out.env.txt" 'k6_exit_code')"
-    if (Test-Path "$out.audit.txt") { $lines += Get-Content -LiteralPath "$out.audit.txt" | Where-Object { $_ -match 'database audit|demo data check' } }
+    return [pscustomobject]$info
+}
+
+function Invoke-RaceDbChecks([string]$Out) {
+    # Right after the race, before anything resets the lot: the money and booking audit (Invoke-Verify), then the race's
+    # own checks in PostgreSQL (race-audit.sql), the board against PostgreSQL, and the Redis reservation cache against
+    # PostgreSQL -> NAME.race-checks.csv. Each step runs once: a later collect or report reuses its file.
+    if (-not (Test-Path -LiteralPath "$Out.audit.txt")) { Invoke-Verify "$Out.audit.txt" -Quiet }
+    if (Test-Path -LiteralPath "$Out.race-checks.csv") { return }
+    $info = Get-RaceInfo $Out
+    if (-not $info.Date) { throw "$(Get-ResultsLabel)/$(Split-Path $Out -Leaf).txt has no race start line: the race did not start (see that file)." }
+    $racers = [int](Get-EnvValue "$Out.env.txt" 'var RACE_USERS')
+    $tag = $null
+    if ("$(Get-EnvValue "$Out.env.txt" 'users')" -match 'batch=(\S+)') { $tag = $Matches[1] }
+    if (-not $tag) { throw "$(Split-Path $Out -Leaf).env.txt names no seed batch." }
+    $vars = @{ tag = $tag; racers = $racers; race_date = $info.Date; race_at = $info.RaceAtUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ') }
+    Write-Host '== Race checks in PostgreSQL and Redis (race-audit.sql, race-holders.sql, the reservation cache; read-only)'
+    Open-Tunnel -WithRedis
+    try {
+        $audit = Invoke-Psql 'race-audit.sql' $vars
+        $holders = Invoke-Psql 'race-holders.sql' $vars
+        $cache = Get-RedisHash "parking:reservations:$($info.Date)"
+    } finally {
+        Close-Tunnel
+    }
+    $rows = New-Object System.Collections.Generic.List[object]
+    $add = {
+        param($Area, $Item, $Actual, $Expected, $Result, $Detail)
+        $rows.Add([pscustomobject]@{ area = $Area; item = $Item; actual = "$Actual"; expected = "$Expected"; result = $Result; detail = "$Detail" })
+    }
+    foreach ($r in $audit) { & $add 'database' $r.item $r.actual $r.expected $(if ($r.actual -eq $r.expected) { 'PASS' } else { 'FAIL' }) '' }
+    # The board after the race (race-test.js, through the API) against PostgreSQL: each space's suffix, or free.
+    $db = @{}
+    foreach ($h in $holders) { $db[[int]$h.space_id] = $h }
+    $same = 0; $diff = @()
+    for ($s = 1; $s -le 80; $s++) {
+        $shown = if ($info.BoardAfter -and $info.BoardAfter.ContainsKey($s)) { $info.BoardAfter[$s] } else { '(missing)' }
+        $stored = if ($db.ContainsKey($s)) { $db[$s].suffix } else { 'free' }
+        if ($shown -ceq $stored) { $same++ } elseif ($diff.Count -lt 5) { $diff += "space $s shows $shown, PostgreSQL $stored" }
+    }
+    & $add 'board' 'spaces whose board entry after the race (suffix or free) matches PostgreSQL' $same 80 $(if ($same -eq 80) { 'PASS' } else { 'FAIL' }) ($diff -join '; ')
+    # The Redis reservation cache (ReservationStateCache: committed facts only) against PostgreSQL. A wrong or extra
+    # entry contradicts the source of truth; a missing one proves nothing (best-effort write after the commit).
+    $expected = @{}
+    foreach ($h in $holders) {
+        $expected["s:$($h.space_id)"] = "$($h.vehicle_id):$($h.user_id):$($h.suffix)"
+        $expected["v:$($h.vehicle_id)"] = "$($h.space_id):$($h.user_id):$($h.reservation_id):$($h.price_cents)"
+    }
+    $present = 0; $wrong = @()
+    foreach ($k in $expected.Keys) {
+        if (-not $cache.ContainsKey($k)) { continue }
+        $present++
+        if ($cache[$k] -cne $expected[$k]) { $wrong += "$k=$($cache[$k]) (PostgreSQL $($expected[$k]))" }
+    }
+    foreach ($k in $cache.Keys) { if ($k -match '^[sv]:' -and -not $expected.ContainsKey($k)) { $wrong += "$k=$($cache[$k]) (not in PostgreSQL)" } }
+    & $add 'redis' 'Redis cache entries contradicting PostgreSQL (wrong or extra)' $wrong.Count 0 $(if ($wrong.Count -eq 0) { 'PASS' } else { 'FAIL' }) (@($wrong | Select-Object -First 5) -join '; ')
+    & $add 'redis' 'Redis cache entries present' $present $expected.Count 'INFO' 'a missing entry is not an inconsistency: the service then asks PostgreSQL'
+    $rows | Export-Csv -LiteralPath "$Out.race-checks.csv" -NoTypeInformation -Encoding UTF8
+    $failed = @($rows | Where-Object { $_.result -eq 'FAIL' }).Count
+    Write-Host "== race checks: $(if ($failed -eq 0) { 'PASSED' } else { "$failed FAILED" }) (PostgreSQL per racer, board = PostgreSQL, Redis = PostgreSQL)"
+}
+
+function Complete-RaceReport([string]$Out) {
+    # After the database checks: Cloud Run's request logs and instance counts (read-only, once they are readable), then
+    # the report. Waiting is Ctrl+C-safe: report NAME (vm-gcp: collect NAME) finishes it later.
+    if (-not (Test-Path -LiteralPath "$Out.requests.csv") -or -not (Test-Path -LiteralPath "$Out.instances.csv")) {
+        $ended = ConvertTo-UtcTime (Get-EnvValue "$Out.env.txt" 'run_ended')
+        $wait = [int]($ended.AddSeconds($MonitoringDelaySeconds) - (Get-Date).ToUniversalTime()).TotalSeconds
+        if ($wait -gt 0) {
+            Write-Host "== Waiting $wait s for Cloud Logging and Cloud Monitoring to have the race (Ctrl+C is safe: the report command finishes it later)"
+            Start-Sleep -Seconds $wait
+        }
+        Save-RaceCloudData $Out
+    }
+    Invoke-RaceReport $Out
+}
+
+function Save-RaceCloudData([string]$Out) {
+    # Read-only. Cloud Run's request log entry of every reserve request of this race (User-Agent k6-race/<run>/...):
+    # NAME.requests.csv; the instances of the service per minute around the race: NAME.instances.csv. A failure goes to
+    # NAME.cloud-errors.txt and into the report; nothing else depends on these files.
+    $info = Get-RaceInfo $Out
+    $ended = ConvertTo-UtcTime (Get-EnvValue "$Out.env.txt" 'run_ended')
+    $errors = @()
+    $token = Get-NativeText gcloud auth print-access-token
+    if (-not $token) { $errors += 'no gcloud access token: gcloud auth login' }
+    if ($token -and $info.Run -and -not (Test-Path -LiteralPath "$Out.requests.csv")) {
+        Write-Host '== Cloud Run request logs of the race (Cloud Logging, read-only)'
+        try {
+            $fmt = 'yyyy-MM-ddTHH:mm:ssZ'
+            $filter = "resource.type=`"cloud_run_revision`" AND resource.labels.service_name=`"$Service`" AND log_id(`"run.googleapis.com/requests`")" +
+                " AND httpRequest.userAgent=~`"^k6-race/$($info.Run)/`" AND timestamp>=`"$($info.RaceAtUtc.AddMinutes(-2).ToString($fmt))`"" +
+                " AND timestamp<=`"$($ended.AddMinutes(2).ToString($fmt))`""
+            $body = @{ resourceNames = @("projects/$ProjectId"); filter = $filter; orderBy = 'timestamp asc'; pageSize = 1000 }
+            $rows = New-Object System.Collections.Generic.List[object]
+            do {
+                $r = Invoke-RestMethod -Method Post -Uri 'https://logging.googleapis.com/v2/entries:list' -Headers @{ Authorization = "Bearer $token" } `
+                    -ContentType 'application/json' -Body ($body | ConvertTo-Json -Compress)
+                foreach ($e in @($r.entries)) {
+                    if ("$($e.httpRequest.userAgent)" -notmatch '^k6-race/[0-9a-z]+/(\d+)/(\d+)/(\d+)/(\d+)$') { continue }
+                    $ids = $Matches
+                    $latency = if ("$($e.httpRequest.latency)" -match '^([\d.]+)s$') { [math]::Round([double]$Matches[1] * 1000, 3) } else { '' }
+                    $rows.Add([pscustomobject]@{
+                            log_time_utc = (ConvertTo-UtcTime $e.timestamp).ToString('yyyy-MM-ddTHH:mm:ss.ffffffZ')
+                            racer = [int]$ids[1]; space = [int]$ids[2]; attempt = [int]$ids[3]; try = [int]$ids[4]
+                            status = "$($e.httpRequest.status)"; latency_ms = $latency
+                            revision = "$($e.resource.labels.revision_name)"; instance = "$($e.labels.instanceId)" })
+                }
+                $body.pageToken = $r.nextPageToken
+            } while ($r.nextPageToken)
+            $rows | Select-Object log_time_utc, racer, space, attempt, try, status, latency_ms, revision, instance |
+                ConvertTo-Csv -NoTypeInformation | Out-File -LiteralPath "$Out.requests.csv" -Encoding utf8
+            Write-Host "  $($rows.Count) request log entries"
+        } catch {
+            $errors += "request logs: $($_.Exception.Message)"
+        }
+    }
+    if ($token -and -not (Test-Path -LiteralPath "$Out.instances.csv")) {
+        try {
+            $from = [DateTimeOffset]::FromUnixTimeMilliseconds([long]([Math]::Floor(($info.RaceAtMs - 180000) / 60000) * 60000)).UtcDateTime
+            $to = [DateTimeOffset]::FromUnixTimeMilliseconds([long]([Math]::Ceiling((([DateTimeOffset]$ended).ToUnixTimeMilliseconds() + 180000) / 60000) * 60000)).UtcDateTime
+            $series = Get-TimeSeries "resource.type=`"cloud_run_revision`" AND resource.labels.service_name=`"$Service`" AND metric.type=`"run.googleapis.com/container/instance_count`"" `
+                'ALIGN_MAX' 'REDUCE_SUM' @('resource.labels.revision_name', 'metric.labels.state') $from $to $token
+            $points = foreach ($s in $series) {
+                foreach ($p in @($s.points)) {
+                    [pscustomobject]@{ minute_end_utc = (ConvertTo-UtcTime $p.interval.endTime).ToString('yyyy-MM-ddTHH:mm:ssZ')
+                        revision = "$($s.resource.labels.revision_name)"; state = "$($s.metric.labels.state)"; instances = [double]"$($p.value.int64Value)$($p.value.doubleValue)" }
+                }
+            }
+            @($points) | Sort-Object minute_end_utc | ConvertTo-Csv -NoTypeInformation | Out-File -LiteralPath "$Out.instances.csv" -Encoding utf8
+        } catch {
+            $errors += "instance counts: $($_.Exception.Message)"
+        }
+    }
+    if ($errors) { $errors | Out-File -LiteralPath "$Out.cloud-errors.txt" -Encoding utf8 }
+    elseif (Test-Path -LiteralPath "$Out.cloud-errors.txt") { Remove-Item -LiteralPath "$Out.cloud-errors.txt" -Force }
+}
+
+function Get-TestEvidence {
+    # The backend tests behind the per-space FIFO and 20:00-window claims, from the latest local Gradle results
+    # (backend/build/test-results/*/TEST-<class>.xml): PASS / FAIL / NOT RUN, and when that suite ran.
+    $wanted = @(
+        @('FIFO per space', 'integrationTest', 'com.parking.concurrency.ConcurrencyControlIT', 'spaceLockGrantsWaitersInArrivalOrderAcrossInstances'),
+        @('FIFO per space', 'integrationTest', 'com.parking.service.ReservationCoordinationIT', 'waitersAreServedInArrivalOrderUntilOneCanPay'),
+        @('FIFO per space', 'integrationTest', 'com.parking.service.ReservationCoordinationIT', 'nextInLineGetsTheSpaceWhenTheHolderCannotPay'),
+        @('FIFO per space', 'integrationTest', 'com.parking.service.ReservationCoordinationIT', 'waitersBehindASuccessfulReservationAreRejectedWithoutATransaction'),
+        @('20:00 window', 'test', 'com.parking.service.ReservationWindowTest', '*'),
+        @('20:00 window', 'integrationTest', 'com.parking.service.ReservationWindowIT', '*'))
+    foreach ($w in $wanted) {
+        $short = ($w[2] -split '\.')[-1]
+        $label = if ($w[3] -eq '*') { "$short (all tests)" } else { "$short.$($w[3])" }
+        $file = Join-Path $Root "backend\build\test-results\$($w[1])\TEST-$($w[2]).xml"
+        if (-not (Test-Path -LiteralPath $file)) { [pscustomobject]@{ Group = $w[0]; Test = $label; Result = 'NOT RUN'; Ran = '' }; continue }
+        [xml]$xml = Get-Content -LiteralPath $file -Raw
+        $suite = $xml.testsuite
+        $cases = @($suite.testcase | Where-Object { $w[3] -eq '*' -or $_.name -eq "$($w[3])()" })
+        $result = if ($cases.Count -eq 0) { 'NOT RUN' }
+        elseif (@($cases | Where-Object { $null -ne $_.failure -or $null -ne $_.error }).Count) { 'FAIL' }
+        elseif (@($cases | Where-Object { $null -ne $_.skipped }).Count) { 'SKIPPED' }
+        else { 'PASS' }
+        if ($w[3] -eq '*' -and $cases.Count) { $label = "$short ($($cases.Count) tests)" }
+        [pscustomobject]@{ Group = $w[0]; Test = $label; Result = $result; Ran = "$((ConvertTo-UtcTime $suite.timestamp).ToString('yyyy-MM-dd HH:mm')) UTC" }
+    }
+}
+
+function Invoke-RaceReport([string]$Out = '') {
+    # NAME.report.txt of a race. Pass/fail: A (functional correctness), B (backend FCFS and window tests), E (data
+    # consistency). C (live ordering from Cloud Run's request logs) and D (performance) are observations only.
+    if (-not $Out) { $Out = Join-Path $ResultsDir $Name }
+    $run = Split-Path $Out -Leaf
+    $where = Get-ResultsLabel
+    if (-not (Test-Path -LiteralPath "$Out.json")) { throw "$where/$run.json not found." }
+    $m = (Get-Content -LiteralPath "$Out.json" -Raw | ConvertFrom-Json).metrics
+    $val = { param([string]$Metric, [string]$Field = 'count') $v = $m.$Metric; if ($null -eq $v -or $null -eq $v.$Field) { return $null }; return [double]$v.$Field }
+    $count = { param([string]$Metric) $v = & $val $Metric; if ($null -eq $v) { return 0 }; return $v }
+    $n0 = { param($v) if ($null -eq $v) { 'N/A' } else { '{0:N0}' -f $v } }
+    $pf = { param([bool]$Ok) if ($Ok) { 'PASS' } else { 'FAIL' } }
+    $kv = { param($Key, $Value) '  {0,-30}: {1}' -f $Key, $Value }
+    $check = { param($Key, $Value, $Result) '  {0,-30}: {1,-66} {2}' -f $Key, $Value, $Result }
+    $envFile = "$Out.env.txt"
+    $racers = [int](Get-EnvValue $envFile 'var RACE_USERS')
+    $winners = [Math]::Min($racers, 80)
+    $info = Get-RaceInfo $Out
+    $cr = @{}
+    foreach ($p in ("$(Get-EnvValue $envFile 'cloud_run')" -split ' ')) { $i = $p.IndexOf('='); if ($i -gt 0) { $cr[$p.Substring(0, $i)] = $p.Substring($i + 1) } }
+    $gen = "$(Get-EnvValue $envFile 'load_generator')"
+    $genLabel = "k6 on the tester's machine"
+    if ($gen -match '^vm ') {
+        $g = @{}
+        foreach ($p in ($gen -split ' ' | Select-Object -Skip 1)) { $i = $p.IndexOf('='); if ($i -gt 0) { $g[$p.Substring(0, $i)] = $p.Substring($i + 1) } }
+        $genLabel = "k6 on Compute Engine VM $($g['name']) ($($g['machine']), $($g['zone']))"
+    }
+    $batch = if ("$(Get-EnvValue $envFile 'users')" -match 'batch=(\S+)') { $Matches[1] } else { '?' }
+    $seededUsers = if ("$(Get-EnvValue $envFile 'users')" -match '^(\d+)') { $Matches[1] } else { '?' }
+
+    $lines = @("PARKING SYSTEM - 8 PM RACE REPORT: $run", ('=' * 78), 'Setup')
+    $lines += & $kv 'Cloud Run' ("revision {0} (profiles {1}; min {2}, max {3} instances; {4} concurrent requests each)" -f $cr['revision'], $cr['profiles'], $cr['min'], $cr['max'], $cr['concurrency'])
+    $k6Version = ("$(Get-EnvValue $envFile 'k6')" -split ' \(')[0]
+    $lines += & $kv 'Load generator' "$genLabel; $k6Version"
+    $lines += & $kv 'Racers' ("{0:N0}: seeded users 1-{0} of {1} (batch {2}), one vehicle and `$100 each at seeding" -f $racers, $seededUsers, $batch)
+    if ($info.RaceAtUtc) {
+        $local = [DateTimeOffset]::FromUnixTimeMilliseconds($info.RaceAtMs).ToOffset([TimeSpan]::FromHours(7))
+        $lines += & $kv 'Race moment' ("{0:yyyy-MM-dd HH:mm:ss.fff} UTC = {1:HH:mm:ss.fff} Asia/Ho_Chi_Minh, a SIMULATED opening (see B)" -f $info.RaceAtUtc, $local)
+        $lines += & $kv 'Reservation date' "$($info.Date), decided by the server (the client never sends a date)"
+    } else {
+        $lines += & $kv 'Race moment' "unknown: $where/$run.txt has no race start line (the race did not start)"
+    }
+
+    # A. Functional correctness
+    $participants = & $count 'race_participants'; $late = & $count 'late_starters'; $won = & $count 'spaces_won'
+    $lost = & $count 'race_lost'; $full = & $count 'race_lot_full'; $usedUp = & $count 'race_attempts_used_up'
+    $tech = & $count 'unexpected_outcomes'; $mismatches = & $count 'board_mismatches'
+    $teardownRan = @($info.Lines | Where-Object { $_ -like 'checks OK*' -or $_ -like 'CHECK FAILED*' }).Count -gt 0
+    $safetyFailures = @($info.Lines | Where-Object { $_ -match '^CHECK FAILED (space held by two racers|racer holds more than one space|winners holding a space|space listed twice)' })
+    $before = $info.BoardBefore
+    $beforeOk = $before -and $before.Count -eq 80 -and @($before.Values | Where-Object { $_ -ne 'free' }).Count -eq 0
+    $after = $info.BoardAfter
+    $afterSuffixes = if ($after) { @($after.Values | Where-Object { $_ -ne 'free' }) } else { @() }
+    $afterOk = $after -and $after.Count -eq 80 -and $afterSuffixes.Count -eq $winners -and @($afterSuffixes | Sort-Object -Unique).Count -eq $afterSuffixes.Count -and $mismatches -eq 0
+    $a = @(
+        @('Racers who took part', "$(& $n0 $participants) of $(& $n0 $racers)", ($participants -eq $racers)),
+        @('Ready before the race moment', "$(& $n0 ($racers - $late)) of $(& $n0 $racers)", ($late -eq 0)),
+        @('Spaces won', "$(& $n0 $won) (expected $winners)", ($won -eq $winners)),
+        @('Expected business rejections', "$(& $n0 $lost) (expected $(& $n0 ($racers - $winners)); every answer a 409 SPACE_ALREADY_RESERVED)", ($lost -eq $racers - $winners)),
+        @('Technical errors', "$(& $n0 $tech) (network errors, timeouts, 5xx, any other answer)", ($tech -eq 0)),
+        @('Concurrency safety', 'one winner per space, one space per racer (API; database: E)', ($teardownRan -and $safetyFailures.Count -eq 0)),
+        @('Board before the race', $(if ($before) { "$($before.Count) numbered spaces, $(@($before.Values | Where-Object { $_ -eq 'free' }).Count) free" } else { 'not printed' }), [bool]$beforeOk),
+        @('Board after the race', $(if ($after) { "$($afterSuffixes.Count)/$($after.Count) reserved, $(@($afterSuffixes | Sort-Object -Unique).Count) distinct suffixes, each = holder plate" } else { 'not printed' }), [bool]$afterOk))
+    $lines += ''
+    $lines += 'A. Functional correctness (pass/fail)'
+    foreach ($c in $a) { $lines += & $check $c[0] $c[1] (& $pf $c[2]) }
+    $lines += ('     {0,-25}: {1}' -f 'lot full', "$(& $n0 $full) (their last board read showed no free space)")
+    $lines += ('     {0,-25}: {1}' -f 'attempts used up', "$(& $n0 $usedUp) (5 attempts, the board still showed free spaces)")
+    if ($usedUp -gt 0) { $lines += "     note: those $(& $n0 $usedUp) racers' rejections were correct, but they did not confirm the lot-full state themselves." }
+    foreach ($l in @($info.Lines | Where-Object { $_ -like 'technical error*' } | Select-Object -First 5)) { $lines += "     $l" }
+    foreach ($l in @($info.Lines | Where-Object { $_ -like 'CHECK FAILED*' } | Select-Object -First 10)) { $lines += "     $l" }
+    $crossed = @()
+    foreach ($p in $m.PSObject.Properties) {
+        if ($p.Value.thresholds) { foreach ($t in $p.Value.thresholds.PSObject.Properties) { if ($t.Value -eq $true) { $crossed += "$($p.Name) $($t.Name)" } } }
+    }
+    $k6Code = "$(Get-EnvValue $envFile 'k6_exit_code')"
+    $lines += & $kv 'k6 functional thresholds' "$(if ($crossed.Count) { 'crossed: ' + ($crossed -join ', ') } else { 'none crossed' }) (k6 exit code $k6Code)"
+    $boardLines = @()
+    $inAfter = $false
+    foreach ($l in $info.Lines) {
+        if ($l -like 'board after the race*') { $inAfter = $true; continue }
+        if ($inAfter -and $l -like 'board |*') { $boardLines += "    $($l.Substring(8))" } elseif ($inAfter) { $inAfter = $false }
+    }
+    if ($boardLines) { $lines += '  The board after the race (space number, then the last 3 characters of the plate):'; $lines += $boardLines }
+    $aOk = (@($a | Where-Object { -not $_[2] }).Count -eq 0) -and $crossed.Count -eq 0 -and $k6Code -eq '0'
+    $lines += & $kv 'Result' (& $pf $aOk)
+
+    # B. Backend FCFS and 20:00-window evidence: deterministic integration tests
+    $tests = @(Get-TestEvidence)
+    $lines += ''
+    $lines += 'B. Backend FCFS evidence: integration tests (pass/fail; first come, first served PER SPACE, never a global order)'
+    $lines += '  Guarantee (docs/architecture.md, "Ordering guarantees"): requests for the same space and date are served in the order'
+    $lines += '  Redis received their fair-lock requests, across instances; if the first in line cannot pay, the next one gets the space.'
+    $lines += '  Spaces are independent: there is no order across spaces. Not ordered: anything before the lock request reaches Redis'
+    $lines += '  (network, Cloud Run load balancing and instance queueing, the cache read before the lock), and a request whose wait'
+    $lines += '  times out (503: its retry joins the back of the line).'
+    foreach ($group in @('FIFO per space', '20:00 window')) {
+        $lines += $(if ($group -eq '20:00 window') { '  The 20:00 window rule (not exercised by this race, which simulates the opening):' } else { '  Per-space FIFO:' })
+        foreach ($t in @($tests | Where-Object { $_.Group -eq $group })) { $lines += ('    {0,-86} {1,-8} {2}' -f $t.Test, $t.Result, $t.Ran) }
+    }
+    $bResult = if (@($tests | Where-Object { $_.Result -eq 'FAIL' }).Count) { 'FAIL' }
+    elseif (@($tests | Where-Object { $_.Result -ne 'PASS' }).Count) { 'NOT VERIFIED (run in backend/: ./gradlew test integrationTest)' }
+    else { 'PASS' }
+    $lines += & $kv 'Result' $bResult
+
+    # C. Live race ordering: Cloud Run request logs (observation only)
+    $lines += ''
+    $lines += 'C. Live race ordering observations (Cloud Run request logs; informational, no verdict)'
+    $sent = & $count 'http_reqs{name:race_reserve}'
+    if (Test-Path -LiteralPath "$Out.requests.csv") {
+        $req = @(Import-Csv -LiteralPath "$Out.requests.csv" | ForEach-Object {
+                $t = [DateTimeOffset]::Parse($_.log_time_utc, [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds() + 0.0
+                $t += ([DateTimeOffset]::Parse($_.log_time_utc, [Globalization.CultureInfo]::InvariantCulture).Ticks % 10000) / 10000.0
+                [pscustomobject]@{ T = $t; Racer = [int]$_.racer; Space = [int]$_.space; Attempt = [int]$_.attempt; Try = [int]$_.try
+                    Status = "$($_.status)"; Latency = $(if ($_.latency_ms -ne '') { [double]$_.latency_ms } else { 0 }) }
+            })
+        $lines += & $kv 'Reserve requests in the logs' "$(& $n0 $req.Count) of $(& $n0 $sent) sent by k6"
+        # What the log timestamp means is not documented: each racer's requests are sequential, so a request can only
+        # arrive after the previous one was answered. Whichever reading (receive time, or response time) fits is used.
+        $badAsReceive = 0; $badAsEnd = 0; $pairs = 0
+        foreach ($g in ($req | Group-Object Racer)) {
+            $seq = @($g.Group | Sort-Object Attempt, Try)
+            for ($i = 1; $i -lt $seq.Count; $i++) {
+                $p = $seq[$i - 1]; $q = $seq[$i]; $pairs++
+                if ($q.T -lt $p.T + $p.Latency - 5) { $badAsReceive++ }
+                if ($q.T - $q.Latency -lt $p.T - 5) { $badAsEnd++ }
+            }
+        }
+        $asReceive = $badAsReceive -le $badAsEnd
+        foreach ($r in $req) { $r | Add-Member -NotePropertyName R -NotePropertyValue $(if ($asReceive) { $r.T } else { $r.T - $r.Latency }) }
+        $bad = if ($asReceive) { $badAsReceive } else { $badAsEnd }
+        $lines += & $kv 'Log timestamp read as' ("{0}: {1:N0} of {2:N0} consecutive request pairs of a racer fit{3}" -f
+            $(if ($asReceive) { 'the time Cloud Run received the request' } else { "the time Cloud Run answered (receive = timestamp - latency)" }), ($pairs - $bad), $pairs,
+            $(if ($bad -gt 0) { ' (some do not: the order below is approximate)' } else { '' }))
+        $firsts = @($req | Where-Object { $_.Attempt -eq 1 -and $_.Try -eq 0 })
+        if ($firsts.Count -and $info.RaceAtMs) {
+            $min = ($firsts | Measure-Object R -Minimum).Minimum; $max = ($firsts | Measure-Object R -Maximum).Maximum
+            $lines += & $kv 'First clicks at Cloud Run' ("{0:N0} received within {1:N0} ms ({2:N0} to {3:N0} ms after the race moment; clocks of generator and Cloud Run differ)" -f
+                $firsts.Count, ($max - $min), ($min - $info.RaceAtMs), ($max - $info.RaceAtMs))
+        }
+        $firstWins = 0; $gaps = @(); $earlierRejected = 0; $spacesWithWinner = 0
+        foreach ($g in ($req | Where-Object { $_.Status -in @('200', '201', '409') } | Group-Object Space)) {
+            $sorted = @($g.Group | Sort-Object R)
+            $winner = $sorted | Where-Object { $_.Status -eq '201' } | Select-Object -First 1
+            if (-not $winner) { continue }
+            $spacesWithWinner++
+            $earlier = @($sorted | Where-Object { $_.R -lt $winner.R })
+            if ($earlier.Count -eq 0) { $firstWins++ } else { $gaps += ($winner.R - $sorted[0].R); $earlierRejected += $earlier.Count }
+        }
+        $lines += & $kv 'Won by the first request' ("{0} of {1} spaces were won by the first request Cloud Run received for that space" -f $firstWins, $spacesWithWinner)
+        if ($gaps.Count) {
+            $sortedGaps = @($gaps | Sort-Object)
+            $lines += ('  {0,-30}  {1}' -f '', ("other {0}: the winner was received {1:N1} ms (median) / {2:N1} ms (max) after that space's first request;" -f
+                    $gaps.Count, $sortedGaps[[int][Math]::Floor(($sortedGaps.Count - 1) / 2)], $sortedGaps[-1]))
+            $lines += ('  {0,-30}  {1}' -f '', "$earlierRejected requests received earlier for those spaces were answered 409")
+        }
+        $lines += & $kv 'Lost their place in line' "$(@($req | Where-Object { $_.Status -eq '503' }).Count) reserve answers 503 in the logs ($(& $n0 (& $count 'http_reqs{name:race_reserve,status:503}')) seen by k6), each retried"
+        $lines += '  Why no verdict: the receive time at Cloud Run is not the order of the Redis fair-lock queue. In between: load balancing'
+        $lines += '  across instances, each instance''s own queueing and clock, and the cache read before the lock (a request answered from'
+        $lines += '  the cache, the space already known taken, never joins the queue). The per-space FIFO itself is evidenced in B.'
+    } else {
+        $why = if (Test-Path -LiteralPath "$Out.cloud-errors.txt") { (Get-Content -LiteralPath "$Out.cloud-errors.txt") -join '; ' } else { 'not collected yet (the report command collects it)' }
+        $lines += & $kv 'Request logs' "not available: $why"
+    }
+
+    # D. Performance metrics (informational)
+    $lines += ''
+    $lines += 'D. Performance metrics (informational only: no latency or throughput threshold)'
+    $s200 = & $count 'http_reqs{name:race_reserve,status:200}'; $s201 = & $count 'http_reqs{name:race_reserve,status:201}'
+    $s409 = & $count 'http_reqs{name:race_reserve,status:409}'; $s503 = & $count 'http_reqs{name:race_reserve,status:503}'
+    $s0 = & $count 'http_reqs{name:race_reserve,status:0}'; $boardReads = & $count 'http_reqs{name:race_board}'
+    $lines += & $kv 'Reserve requests' ("{0} sent, {1} answered: {2} created (201), {3} replayed (200), {4} taken (409), {5} busy (503), {6} other; {7} without an answer" -f
+        (& $n0 $sent), (& $n0 ($sent - $s0)), (& $n0 $s201), (& $n0 $s200), (& $n0 $s409), (& $n0 $s503), (& $n0 ($sent - $s0 - $s200 - $s201 - $s409 - $s503)), (& $n0 $s0))
+    $lines += & $kv 'Board reads during the race' (& $n0 $boardReads)
+    $lines += & $kv 'Retries' ("{0} on a taken space (another space), {1} of the same request (network error or 503)" -f (& $n0 (& $count 'space_taken_retries')), (& $n0 (& $count 'same_request_retries')))
+    $clickMin = & $val 'race_click_offset' 'min'; $clickMax = & $val 'race_click_offset' 'max'
+    if ($null -ne $clickMax) {
+        $lines += & $kv 'Submission spread (k6)' ("first clicks {0:N1} to {1:N1} ms after the race moment: {2:N1} ms between the first and the last" -f $clickMin, $clickMax, ($clickMax - $clickMin))
+    }
+    $completion = & $val 'race_time_to_result' 'max'
+    if ($completion) {
+        $lines += & $kv 'Race completion time' ("{0:N2} s (race moment to the last racer's final answer)" -f ($completion / 1000))
+        $lines += & $kv 'Throughput' ("{0:N0} requests/s (reserve requests and board reads / completion time)" -f (($sent + $boardReads) / ($completion / 1000)))
+    }
+    $failedRate = & $val 'http_req_failed{name:race_reserve}' 'value'
+    if ($null -ne $failedRate) { $lines += & $kv 'Failed reserve requests' ("{0:P2} (network errors, 503 and other non-409 answers, retries included)" -f $failedRate) }
+    $lines += ('  {0,-30}  {1,7} {2,7} {3,7} {4,7} {5,7} {6,7} {7,7}' -f 'Latency (ms)', 'min', 'avg', 'p50', 'p90', 'p95', 'p99', 'max')
+    foreach ($row in @(@('reserve, first click', 'http_req_duration{name:race_reserve,attempt:first}'), @('reserve, all attempts', 'http_req_duration{name:race_reserve}'),
+            @('board read during the race', 'http_req_duration{name:race_board}'), @('race moment -> won', 'race_time_to_result{outcome:won}'),
+            @('race moment -> lost', 'race_time_to_result{outcome:lost}'))) {
+        $cells = foreach ($f in @('min', 'avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max')) { $v = & $val $row[1] $f; if ($null -eq $v) { 'N/A' } else { '{0:N0}' -f $v } }
+        $lines += ('    {0,-28}  {1,7} {2,7} {3,7} {4,7} {5,7} {6,7} {7,7}' -f $row[0], $cells[0], $cells[1], $cells[2], $cells[3], $cells[4], $cells[5], $cells[6])
+    }
+    if (Test-Path -LiteralPath "$Out.instances.csv") {
+        $tested = $cr['revision']
+        $perMinute = @(Import-Csv -LiteralPath "$Out.instances.csv" | Where-Object { $_.revision -eq $tested } | Group-Object minute_end_utc | ForEach-Object {
+                $end = [DateTimeOffset]::Parse($_.Name, [Globalization.CultureInfo]::InvariantCulture)
+                [pscustomobject]@{ End = $end; Instances = ($_.Group | ForEach-Object { [double]$_.instances } | Measure-Object -Sum).Sum }
+            } | Sort-Object End)
+        if ($perMinute.Count -and $info.RaceAtMs) {
+            $raceEndMs = $info.RaceAtMs + $(if ($completion) { $completion } else { 0 })
+            $stage = { param($End) $e = $End.ToUnixTimeMilliseconds(); if ($e -le $info.RaceAtMs) { 'before' } elseif ($e - 60000 -lt $raceEndMs) { 'during' } else { 'after' } }
+            $byStage = @{}
+            foreach ($p in $perMinute) { $s = & $stage $p.End; if (-not $byStage[$s]) { $byStage[$s] = @() }; $byStage[$s] += $p.Instances }
+            $fmtStage = { param($s) if ($byStage[$s]) { '{0:N0}' -f ($byStage[$s] | Measure-Object -Maximum).Maximum } else { 'N/A' } }
+            $lines += & $kv 'Cloud Run instances' ("before {0}, during {1}, after {2} (revision {3}, highest 1-minute value of each period)" -f (& $fmtStage 'before'), (& $fmtStage 'during'), (& $fmtStage 'after'), $tested)
+            $lines += ('    {0}' -f (($perMinute | ForEach-Object { '{0:HH:mm} {1:N0} ({2})' -f $_.End.ToOffset([TimeSpan]::FromHours(7)), $_.Instances, (& $stage $_.End) }) -join ', '))
+            $lines += '    (1-minute points, local time UTC+07:00, minute end; a race of a few seconds sits inside one minute)'
+        } else { $lines += & $kv 'Cloud Run instances' "no points for revision $tested" }
+    } else { $lines += & $kv 'Cloud Run instances' 'not available (see C)' }
+
+    # E. Data consistency
+    $lines += ''
+    $lines += 'E. Data consistency (pass/fail)'
+    $auditLine = if (Test-Path -LiteralPath "$Out.audit.txt") { @(Get-Content -LiteralPath "$Out.audit.txt" | Where-Object { $_ -like 'database audit:*' })[0] } else { $null }
+    $demoLine = if (Test-Path -LiteralPath "$Out.audit.txt") { @(Get-Content -LiteralPath "$Out.audit.txt" | Where-Object { $_ -like 'demo data check:*' })[0] } else { $null }
+    $auditOk = "$auditLine" -match 'CONSISTENT \(0 violations\)'
+    $demoOk = "$demoLine" -match 'UNCHANGED'
+    $lines += & $check 'Money and booking audit' $(if ($auditLine) { $auditLine.Substring(16) } else { 'not run' }) (& $pf $auditOk)
+    $lines += & $check 'Demo data' $(if ($demoLine) { $demoLine.Substring(17) } else { 'not checked' }) (& $pf $demoOk)
+    $checks = @()
+    if (Test-Path -LiteralPath "$Out.race-checks.csv") {
+        $checks = @(Import-Csv -LiteralPath "$Out.race-checks.csv")
+        foreach ($c in $checks) {
+            $text = "$($c.actual) (expected $($c.expected))"
+            $lines += ('  {0,-6} {1}: {2}' -f $c.result, $c.item, $text)
+            if ($c.detail) { $lines += "         $($c.detail)" }
+        }
+    } else {
+        $lines += '  race checks in PostgreSQL and Redis: NOT RUN (they need the lot as the race left it: before any reset)'
+    }
+    $eOk = $auditOk -and $demoOk -and $checks.Count -gt 0 -and @($checks | Where-Object { $_.result -eq 'FAIL' }).Count -eq 0
+    $lines += & $kv 'Result' (& $pf $eOk)
+
+    $lines += ''
+    $lines += 'FINAL RACE ASSESSMENT'
+    $lines += ('-' * 50)
+    $lines += & $kv 'A. Functional correctness' (& $pf $aOk)
+    $lines += & $kv 'B. Backend FCFS (tests)' $bResult
+    $lines += & $kv 'E. Data consistency' (& $pf $eOk)
+    $overall = if (-not $aOk -or -not $eOk -or $bResult -eq 'FAIL') { 'FAIL' } elseif ($bResult -ne 'PASS') { 'INCOMPLETE (B not verified)' } else { 'PASS' }
+    $lines += & $kv 'Overall' $overall
+    $lines += ''
+    $lines += 'C (live ordering) and D (performance) are observations: they never change the result. 1,000 racers, 80 winners and'
+    $lines += '920 rejections alone do not prove first come, first served: that rests on B, within the limits stated there.'
     $lines | ForEach-Object { Write-Host $_ }
-    $lines | Out-File -FilePath "$out.report.txt" -Encoding utf8
+    $lines | Out-File -FilePath "$Out.report.txt" -Encoding utf8
+    Write-Host ''
+    Write-Host "Results: $where/$run.* (report.txt, race-checks.csv, requests.csv, instances.csv, audit.txt, txt, json)"
 }
 
 function Invoke-Cleanup {
@@ -1949,7 +2433,8 @@ switch ($Action) {
     'report' {
         $envFile = Join-Path $ResultsDir "$Name.env.txt"
         # race-gcp.js: the race script's name before infra/ was reorganized, still in older result files.
-        if ((Test-Path $envFile) -and (Get-EnvValue $envFile 'script') -in @('race-test.js', 'race-gcp.js')) { Invoke-RaceReport } else { Invoke-Report }
+        # A race: its own report, after fetching Cloud Run's request logs and instance counts if they are still missing.
+        if ((Test-Path $envFile) -and (Get-EnvValue $envFile 'script') -in @('race-test.js', 'race-gcp.js')) { Complete-RaceReport (Join-Path $ResultsDir $Name) } else { Invoke-Report }
     }
     'monitor' { Invoke-Monitor }
     'verify' { $file = ''; if ($Name) { $file = Join-Path $ResultsDir "$Name.audit.txt" }; Invoke-Verify $file }

@@ -5,7 +5,7 @@ The deck is generated, so content and numbers stay traceable:
 | File | Role |
 |---|---|
 | `build-deck.js` | Builds `../parking-presentation.pptx` with pptxgenjs: theme, slide layouts, editable shapes and native charts. Also writes `../speaking-script.md` |
-| `notes.js` | Speaker notes for every slide (the single source for the PowerPoint notes and the speaking script) |
+| `notes.js` | Speaker notes for every slide, as structured fields (the single source for the PowerPoint notes and the speaking script; see "Speaker notes" below) |
 | `evidence.json` | Every number shown on the slides, with its source file |
 | `build.sh` | Build → validate → PDF → slide images for visual QA |
 
@@ -32,4 +32,16 @@ Checks it runs:
 
 - **Wording or numbers:** change `notes.js` or `evidence.json` (or the slide text in `build-deck.js`), then rebuild. Editing the `.pptx` by hand works too, but the next rebuild overwrites it.
 - **Speaker notes:** edit `notes.js` only; `speaking-script.md` is regenerated from it.
+
+## Speaker notes
+
+Each slide's notes in `notes.js` are fields, rendered by `notesText()` in `build-deck.js` into native PowerPoint speaker notes (Presenter View only, never on the projected slide):
+
+- **Main slides**, in this order: TARGET TIME (guidance; PRIORITY or CAN BE SHORTENED with how), OPENING, KEY POINTS, EMPHASIZE, TRANSITION, then "IF ASKED — NOT PART OF THE MAIN TALK" (`qa`).
+- **Demo slides** add, marked in [brackets] as not spoken: PREPARE BEFORE THE TALK, DEMO SEQUENCE ([DO] → [SEE] → SAY), COMMANDS, EXPECTED RESULT, FALLBACK, BACK TO POWERPOINT; plus WHILE IT RUNS (spoken).
+- **Backup slides**: USE WHEN ASKED, ANSWER, FOLLOW-UPS, how to return to the summary.
+
+Spoken time in `speaking-script.md` counts only the spoken fields (opening, key points, emphasize, transition, the demo SAY lines and "while it runs") at 130 words per minute.
+
+pptxgenjs writes each notes text as one paragraph with raw line breaks. After writing, `splitNotesParagraphs()` rewrites only the body placeholder of each `ppt/notesSlides/notesSlide*.xml` into one `<a:p>` per line (same run and end-paragraph properties; empty lines become empty paragraphs for spacing). The slide-image and slide-number placeholders are not touched. Folder entries are removed from the ZIP, as `apply_theme.js` does.
 - **Evidence:** the copied result files are in `../evidence/`; the originals are in `infra/load-test/*/results/` (git-ignored).

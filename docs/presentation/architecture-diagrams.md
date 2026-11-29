@@ -16,9 +16,9 @@ flowchart LR
     R3["Too little balance means no booking"] -.-> B
 ```
 
-## 2. High-level architecture (slide 4)
+## 2. High-level architecture (slide 3)
 
-One container serves the Angular app and the REST API. PostgreSQL decides correctness; Redis only coordinates.
+One container serves the Angular app and the REST API. PostgreSQL decides correctness; Redis only coordinates. Each instance also keeps a memory cache of facts that can never change (`ReservationStateCache`): the space ids, vehicle owners and plates (up to 100,000), and, once a date is sold out, all its bookings.
 
 ```mermaid
 flowchart LR
@@ -26,43 +26,58 @@ flowchart LR
     subgraph App["Cloud Run container (Java 21, Spring Boot)"]
         SPA["Angular static files"]
         API["REST API /api/**<br/>virtual threads"]
+        MEM["Memory cache (each instance)<br/>space ids · vehicle owners ·<br/>sold-out day (all 80 bookings)"]
     end
+    API -. "facts that never change" .- MEM
     API -- "transactions<br/>(source of truth)" --> PG[("PostgreSQL 17<br/>constraints decide")]
     API -. "coordination only<br/>queue · permits · cache" .-> R[("Redis 7.2")]
 ```
 
-## 3. Google Cloud deployment and network (slide 5)
+## 3. Everything on Google Cloud (slide 11)
 
-Only Cloud Run is public. Cloud SQL and Memorystore have private IPs only and are reached through Direct VPC egress (private ranges) and Private Services Access.
+The whole system in one picture, with the four paths the slide numbers: (1) a user request, (2) a deploy, (3) a load test, (4) admin. Only Cloud Run is public. Cloud SQL and Memorystore have private IPs only and are reached through Direct VPC egress (private ranges) and Private Services Access. The VPC lets nothing in except IAP SSH (firewall rule `parking-allow-iap-ssh`, tcp:22 from 35.235.240.0/20).
 
 ```mermaid
 flowchart LR
-    Users((Users)) -- HTTPS --> CR
-    subgraph GCP["Project parking-project-demo-2026 · asia-southeast1"]
-        CR["Cloud Run: parking-reservation<br/>2 vCPU · 2 GiB · concurrency 200<br/>min 4 · max 10 (load-test setting)"]
-        subgraph VPC["VPC parking-vpc (private IPs only)"]
-            SQL[("Cloud SQL PostgreSQL 17<br/>db-custom-2-7680 · max_connections 300<br/>private IP · ENCRYPTED_ONLY")]
-            MR[("Memorystore Redis 7.2<br/>Basic 1 GB · AUTH · noeviction")]
-            BAS["Bastion VM (e2-micro)<br/>no external IP"]
-        end
+    Users((Users<br/>browser)) -- "1 · HTTPS" --> CR
+    subgraph Laptop["My laptop: PowerShell scripts + gcloud"]
+        DEP["deploy-cloud-run.ps1"]
+        VLT["vm-load-test.ps1"]
+        RLT["run-load-test.ps1<br/>audits"]
+    end
+    subgraph GCP["Project parking-project-demo-2026 · asia-southeast1 (Singapore)"]
+        CR["Cloud Run: parking-reservation<br/>public HTTPS · 2 vCPU · 2 GiB · concurrency 200<br/>min 1 · max 10 (min 3 in the benchmark)<br/>runs as parking-run-sa<br/>each instance: own memory cache"]
+        CB["Cloud Build<br/>builds the image (Dockerfile)"]
+        AR["Artifact Registry<br/>cloud-run-source-deploy"]
         SM["Secret Manager<br/>db-password · jwt-signing-key · redis-password"]
         KMS["Cloud KMS<br/>parking-keyring/password-key"]
-        CB["Cloud Build + Artifact Registry"]
         MON["Cloud Logging + Monitoring"]
+        subgraph VPC["VPC parking-vpc · subnet parking-run-subnet 10.10.0.0/24 · inbound: IAP SSH only"]
+            K6["VM lt-k6 (n2-standard-4)<br/>k6 load generator · only for tests<br/>ephemeral external IP, outbound only"]
+            BAS["VM parking-bastion (e2-micro)<br/>no external IP"]
+            subgraph PSA["Private Services Access"]
+                SQL[("Cloud SQL PostgreSQL 17<br/>db-custom-2-7680 · max_connections 300<br/>private IP · ENCRYPTED_ONLY")]
+                MR[("Memorystore Redis 7.2<br/>Basic 1 GB · AUTH · noeviction")]
+            end
+        end
     end
-    CR -- "Direct VPC egress<br/>Cloud SQL Java Connector (TLS)" --> SQL
-    CR -- "Direct VPC egress" --> MR
-    CR -. "secrets as env vars at deploy" .- SM
+    CR -- "1 · Direct VPC egress<br/>Cloud SQL Java Connector (TLS)" --> SQL
+    CR -- "1 · Direct VPC egress" --> MR
+    CR -. "secrets read at instance start" .- SM
     CR -. "encrypt / decrypt password hashes" .- KMS
-    CB -. "image" .-> CR
     CR -. "logs, metrics" .-> MON
-    Admin((Developer)) -- "IAP SSH tunnel" --> BAS
-    BAS -. "audit SQL, Redis checks" .-> SQL
+    DEP -- "2 · gcloud run deploy --source ." --> CB
+    CB -- "2 · image" --> AR
+    AR -- "2 · new revision" --> CR
+    VLT -- "3 · IAP SSH: start k6, collect results" --> K6
+    K6 -- "3 · HTTPS to the public URL" --> CR
+    RLT -- "4 · IAP SSH tunnel" --> BAS
+    BAS -. "4 · audit SQL, Redis checks" .-> SQL
 ```
 
-Runtime identity `parking-run-sa`: `cloudsql.client`, `logging.logWriter`, `monitoring.metricWriter`, `secretAccessor` on the three secrets, `cryptoKeyEncrypterDecrypter` on the one key.
+Runtime identity `parking-run-sa`: `cloudsql.client`, `logging.logWriter`, `monitoring.metricWriter`, `secretAccessor` on the three secrets, `cryptoKeyEncrypterDecrypter` on the one key. The bastion and the firewall rule were created by hand (`infra/gcp/setup-foundation.sh`, header); the load-test VM is created and deleted by `infra/load-test/vm-gcp/vm-load-test.ps1` (no service account, OS Login, Shielded VM).
 
-## 4. Two clicks, one space (slide 8)
+## 4. Two clicks, one space (slide 6)
 
 Why a naive read-then-write is wrong: both requests read "free", both write.
 
@@ -80,7 +95,7 @@ sequenceDiagram
     Note over S: space 7 sold twice
 ```
 
-## 5. Layer 1: the reservation transaction (slide 9)
+## 5. Layer 1: the reservation transaction (slide 7)
 
 One transaction in `ReservationBookingService.book()`. The unique constraints pick the winner; the conditional update protects the balance; any failure rolls everything back.
 
@@ -101,7 +116,7 @@ flowchart TD
 
 Constraints behind it (Flyway V1, V3): `UNIQUE (space_id, reservation_date)`, `UNIQUE (vehicle_id, reservation_date)`, `CHECK (balance_cents >= 0)`, `UNIQUE (user_id, idempotency_key)` for deposits.
 
-## 6. Layer 2: coordination before the transaction (slide 10)
+## 6. Layer 2: coordination before the transaction (slide 8)
 
 `ReservationService.reserve()` runs outside any transaction (`propagation = NEVER`), so no database connection is held while waiting for Redis. Every wait is bounded; a timeout answers 503 with `Retry-After: 1`.
 
@@ -114,6 +129,7 @@ sequenceDiagram
     participant P as PostgreSQL
     C->>S: POST /api/reservations {spaceId, vehicleId}
     S->>S: booking window open? (no I/O; else 409 RESERVATION_CLOSED)
+    Note over S: date sold out? Then the next lookup reads this instance's memory (no Redis, no SQL)
     S->>R: committed bookings for tomorrow (one hash)
     alt the cache decides
         S-->>C: same answer the transaction would give (0 SQL)
@@ -131,9 +147,9 @@ sequenceDiagram
 
 If Redis is unreachable, reservations fail closed with 503 before touching PostgreSQL; deposits, login, vehicles and the board (which falls back to PostgreSQL at most once per second per instance) keep working.
 
-## 7. Connection budget (slide 11)
+## 7. Connection budget (slide 13)
 
-Scaling is limited by database connections, not CPU. `deploy-cloud-run.ps1` refuses a deploy when `max instances × pool × 2 + 10 > max_connections`.
+Today the regional quota (max 10 instances) limits scaling first; the connection budget would bind at 15 instances. `deploy-cloud-run.ps1` refuses a deploy when `max instances × pool × 2 + 10 > max_connections`.
 
 ```mermaid
 flowchart LR
@@ -142,14 +158,14 @@ flowchart LR
     B --> X3["+ 10 admin tools"] --> T["210 ≤ 300<br/>Cloud SQL max_connections"]
 ```
 
-Observed in the latest stress test (v7): peak 74 connections, Cloud SQL CPU 22%.
+Observed in the benchmark (`vm-1500-180s-min3`): peak 42 connections (in the opening minute), Cloud SQL CPU 22%.
 
-## 8. Deployment pipeline (slide 6)
+## 8. Deployment pipeline (slide 12)
 
 ```mermaid
 flowchart LR
     D["deploy-cloud-run.ps1<br/>(from the laptop)"] --> K["Read-only checks<br/>quotas · Redis exists ·<br/>connection budget"]
-    K --> T["gradlew test integrationTest<br/>(79 unit + 75 integration)"]
+    K --> T["gradlew test integrationTest<br/>(80 unit + 81 integration)"]
     T --> G["gcloud run deploy --source .<br/>Cloud Build → Artifact Registry"]
     G --> R["New revision (100% traffic)<br/>Flyway migrates on startup"]
     R -. "manual, after the script" .-> S["smoke-test.ps1<br/>live business flow"]
@@ -158,28 +174,42 @@ flowchart LR
 
 The script ends after `gcloud run deploy`; the smoke test and any rollback are separate manual steps (README, "Deployment" steps 4–5).
 
-## 9. How the GCP load tests are measured (slides 13–14)
+## 9. How the GCP load tests are measured (slide 14)
+
+The load generator is k6 on a Compute Engine VM in the same region as Cloud Run.
 
 ```mermaid
 flowchart LR
     subgraph Laptop["Tester's laptop (PowerShell)"]
-        K6["k6 v2.4.0<br/>2,000 VUs"]
-        OBS["observe.ps1<br/>CPU · memory · TCP retransmits"]
+        VLT["vm-load-test.ps1<br/>(reuses run-load-test.ps1 settings)"]
     end
-    K6 -- "20 s connect phase, then<br/>1,500 req/s for 180 s<br/>70% reserve · 20% board · 10% deposit" --> CR["Cloud Run"]
-    CR --> SQL[("Cloud SQL")]
-    CR --> MR[("Memorystore")]
-    RLT["run-load-test.ps1"] -- "IAP tunnel to the bastion:<br/>booking-audit.sql" --> SQL
-    RLT -- "REST: Cloud Monitoring<br/>per minute" --> MON["Cloud Monitoring"]
-    OBS -. "AT ITS LIMIT flag<br/>(≥ 90% CPU/memory, ≥ 1% retransmits)" .-> REP["NAME.report.txt<br/>NAME.diagnostics.txt"]
+    subgraph GCP["Google Cloud · asia-southeast1"]
+        subgraph VPC["VPC parking-vpc"]
+            VM["VM lt-k6 (n2-standard-4)<br/>k6 v2.4.0 · 4,000 VUs<br/>vm-helper.sh: CPU · memory · TCP"]
+            BAS["Bastion VM"]
+        end
+        CR["Cloud Run"]
+        SQL[("Cloud SQL")]
+        MR[("Memorystore")]
+        MON["Cloud Monitoring"]
+    end
+    VLT -- "IAP SSH: upload scripts, start k6,<br/>follow, collect results" --> VM
+    VM -- "20 s connect phase, then<br/>1,500 req/s for 180 s, public HTTPS URL<br/>70% reserve · 20% board · 10% deposit" --> CR
+    CR --> SQL
+    CR --> MR
+    VLT -- "IAP tunnel: booking-audit.sql" --> BAS
+    BAS --> SQL
+    VLT -- "REST: per-minute metrics" --> MON
+    VLT -.-> REP["NAME.report.txt · diagnostics.txt<br/>capacity.txt · monitoring.txt · audit.txt"]
 ```
 
-k6 measures latency on the client, network included. Cloud Run's own server-side latency comes from Cloud Monitoring. In the latest run, the client-side reserve p95 was 1,252 ms. Server-side p95 was 10–24 ms in the two steady minutes (p99 ≤ 63 ms) but 1,164 ms in the opening minute, when the burst hit the 4 warm instances. The laptop's link ran at 247 Mbit/s with 11% TCP retransmits (1.5% in the best run), and 1,265 requests hit k6's 30-second timeout.
+k6 measures latency on the client, network included; Cloud Run's own server-side latency comes from Cloud Monitoring. From the VM the two agree: in the benchmark (`vm-1500-180s-min3`) the client-side booking p95 was 25 ms overall and 13 ms in the steady phase, and Cloud Run's server p95 was 10 ms in the steady minutes. In the opening minute Cloud Run added two instances (3 → 5): server p95 72 ms and p99 496 ms, CPU p99 63%, concurrency p99 125 of 200 per instance, 0 capacity answers. Every k6 threshold passed (exit code 0). The VM's capacity report: CPU peak 53%, memory 17%, 0.01% TCP retransmits, 0 connection failures, so it was not the bottleneck.
 
-## 10. Architecture evolution (slide 7)
+## 10. Architecture evolution (slide 5)
 
 ```mermaid
 flowchart LR
     P1["Phase 1 · 26 Nov<br/>Cloud Run 1 vCPU, max 2<br/>Cloud SQL db-g1-small (50 conn.)<br/>pool 5 · no Redis"] --> M3L["M3 local · 26 Nov<br/>Redis fair lock, permits, cache<br/>best local run 1,223 req/s"]
     M3L --> M3G["M3 on GCP · 27 Nov<br/>Cloud Run 2 vCPU, max 10<br/>Cloud SQL 2 vCPU (300 conn.)<br/>Memorystore · pool 10 · permits 10"]
+    M3G --> VMT["Verified from a VM · 29 Nov<br/>k6 on lt-k6 in the same region<br/>1,000-user race passed<br/>1,499.4 req/s for 180 s · every k6 threshold passed"]
 ```

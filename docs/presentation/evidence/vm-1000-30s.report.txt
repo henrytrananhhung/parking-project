@@ -1,0 +1,89 @@
+﻿PARKING SYSTEM - PERFORMANCE REPORT: vm-1000-30s
+==============================================================================
+A. Test configuration
+  Environment               : GCP Cloud Run, asia-southeast1; load from k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)
+  Cloud Run revision        : parking-reservation-00019-pt7
+  Target                    : 1,000 requests/s for 30 s (measured window)
+  Connection initialization : 20 s before the window, not measured
+  Cloud Run instance        : 2 vCPU, 2Gi memory, up to 200 concurrent requests
+  Cloud Run instances       : min 4, max 10
+  Cloud SQL                 : db-custom-2-7680, max_connections 300
+  Redis (Memorystore)       : BASIC 1GB, REDIS_7_2
+  Workload                  : 70% reservations, 20% parking-space reads, 10% deposits; 80 parking spaces
+
+B. Throughput (measured window only: connection initialization and drain excluded)
+  Target TPS                : 1,000
+  Actual average TPS        : 998.9   (requests answered within the window / 30 s)
+  Opening-phase TPS         : 964   (first 10 s, from 5-s samples)
+  Steady-state TPS          : 1,005   (remaining 20 s, from 5-s samples)
+  Duration                  : 30 seconds
+  Target requests           : 30,000
+  Answered in the window    : 29,966   (requests without an answer are not counted)
+  Achievement               : 99.89%
+  Acceptance criterion      : average throughput at least 99% of the target (1% tolerance)
+  Result                    : ACHIEVED WITHIN TOLERANCE (average; the opening phase was below the target)
+  Request reliability       : 100.00%   (29,976 answered with a success or an expected business rejection / 29,976 requests sent in the window)
+  Reservation requests      : 85 created (HTTP 201, repeats of a won reservation included), 21,148 expected rejections (space or vehicle already reserved)
+
+C. API response latency (measured by the k6 client, network time included; requirement: p95 < 1,000 ms and p99 < 2,000 ms)
+  Endpoint           Average       p95       p99   Result
+  Reservation         296 ms  1,963 ms  3,838 ms   FAIL
+  Parking spaces      149 ms  1,106 ms  1,513 ms   FAIL
+  Deposit             243 ms  1,527 ms  2,461 ms   FAIL
+
+D. Reservation correctness and database consistency (database audit after the run)
+  Spaces free before test   : 80 / 80
+  Reserved spaces           : 80 / 80   (reservations persisted in the database)
+  Double bookings           : 0   (a space booked twice on the same date)
+  Duplicate bookings        : 0   (a vehicle holding more than one space on the same date)
+  Incorrect charges         : 0   (a reservation not charged exactly once, or a charge without a reservation)
+  Balance violations        : 0   (a balance different from its ledger total)
+  Database consistency      : PASSED
+  Existing demo data        : UNCHANGED
+
+E. Cloud Run autoscaling (Cloud Monitoring 1-minute points, tested revision; local time UTC+07:00)
+  Minimum instances         : 4
+  Maximum instances         : 10
+  Before the window         : 4 (14:14-14:15)
+  Peak during the window    : 8 (14:16-14:17)
+  After the window          : 8 (14:18-14:19)
+  Scaling behavior          : 4 -> 8
+  Result                    : AUTOSCALING DEMONSTRATED
+  Minute        Instances    Req/s  Server p95  CPU p99  Concurrency   Stage
+  14:14-14:15           4        0      545 ms       1%        1/200   -
+  14:15-14:16           4      357    1,483 ms       6%        3/200   connect 20s + open 10s + steady 9s
+  14:16-14:17           8      180       10 ms      41%      205/200   steady 11s + drain 4s
+  14:17-14:18           8        0         N/A       5%        7/200   -
+  14:18-14:19           8        0         N/A       2%        1/200   -
+  Observed: instances went 4 -> 8 around the measured window (CPU and concurrency above: p99 across instances).
+  Cloud Monitoring estimates percentiles from histogram buckets: a concurrency above 200 means instances were at their limit.
+  Inferred, not proven: in the scale-up minutes concurrency p99 reached about 102% of the per-instance limit and CPU p99 41%:
+  scaling appears associated with request concurrency rather than CPU. One-minute metrics cannot show Cloud Run's exact trigger.
+
+F. Infrastructure resource utilization (Cloud Monitoring, the 2 one-minute points overlapping the measured window;
+   the first and last of them also cover connection initialization or drain; average = mean of those minutes, peak = highest)
+  Resource                                          Average         Peak
+  Cloud Run CPU (p99 across instances)                  23%          41%
+  Cloud Run memory (p99 across instances)               35%          42%
+  Cloud Run concurrency (p99, limit 200)                104          205
+  Cloud Run instances (active + idle)                   6.0          8.0
+  Cloud Run server latency p95                       747 ms     1,483 ms
+  Cloud SQL CPU (db-custom-2-7680)                       9%          10%
+  Cloud SQL connections (max 300)                        82           82
+  Cloud SQL transactions/s                             68.8        106.6
+  Redis CPU (BASIC 1GB)                         0.008 cores  0.013 cores
+  Redis memory used                                    0.6%         0.6%
+  Redis operations (commands)/s                         489          975
+  Redis rejected connections (total)                                   0
+
+FINAL SYSTEM ASSESSMENT
+--------------------------------------------------
+  Average throughput (1% tolerance) : ACHIEVED
+  API latency                       : FAILED
+  Reservation correctness checks    : PASSED
+  Double-booking prevention         : PASSED
+  Database consistency              : PASSED
+  Cloud Run autoscaling             : DEMONSTRATED
+
+The 1% tolerance is a proposed practical acceptance criterion for average throughput. The original automated
+benchmark thresholds and results are unchanged: vm-1000-30s.diagnostics.txt.

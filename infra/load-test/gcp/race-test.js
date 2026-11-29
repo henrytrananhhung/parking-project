@@ -7,28 +7,35 @@
  * reserved space, the last 3 characters of its plate.
  *
  * RACE_USERS (1000) of the users seeded by run-load-test.ps1 seed (one vehicle and $100 each), one virtual user each:
- *   1. gets ready before the race: at a random moment of the first READY_SECONDS it opens its HTTPS connection
- *      (GET /api/wallet), as a user opens the page before 8 PM, so the race measures the service and not 1,000
- *      connection handshakes;
+ *   1. gets ready before the race: at a random moment between READY_SECONDS + 5 and 5 s before the race moment it
+ *      opens its HTTPS connection (GET /api/wallet), as a user opens the page before 8 PM, so the race measures the
+ *      service and not 1,000 connection handshakes;
  *   2. at the race moment, all at once (+ 0..SPREAD_MS ms of reaction time, default 0): reserves a random space;
  *   3. if that space is taken (409 SPACE_ALREADY_RESERVED): reads the board and tries a free space, up to MAX_ATTEMPTS
  *      in all; stops when the board shows no free space. A network error or a 503 retries the SAME request (the
  *      client cannot know whether it was processed; reservations are idempotent, so a processed one is replayed).
- * The demo profile (gcp,demo) keeps the window open all day: the race moment plays 8 PM. That reservations are refused
- * before 20:00 and open at 20:00 is proven by ReservationWindowTest and ReservationWindowIT.
+ *      Every reserve request carries a User-Agent k6-race/<run>/<racer>/<space>/<attempt>/<try>: Cloud Run's request
+ *      logs record it, so the report can order each space's requests by the time Cloud Run received them.
+ * A racer who loses is "lot full" when its last board read showed no free space, "attempts used up" when it showed
+ * free spaces after MAX_ATTEMPTS: both are expected business rejections (every answer was a 409), reported apart.
+ * The demo profile (gcp,demo) keeps the window open all day: the race moment SIMULATES 8 PM (RACE_AT_MS can put it at
+ * an exact clock time). That reservations are refused before 20:00 and open at 20:00 is proven by
+ * ReservationWindowTest and ReservationWindowIT, not by this race.
  *
  * Afterwards (teardown), only through the public API, as users see it:
  *   - the board: spaces 1..80, each once, all reserved, each with a plate suffix of at most 3 characters;
  *   - every racer's own reservations (GET /api/reservations/me): exactly 80 racers hold one, nobody holds two, on 80
  *     different spaces, and each board suffix is the last 3 characters of its holder's plate. The winners' suffixes must
  *     differ (seed-test-users.js gives every user its own), otherwise that last check could not tell them apart.
- * Then it prints the board: 8 rows of 10 spaces with their suffix.
+ * It prints the board before the race (setup) and after it: 8 rows of 10 spaces with their suffix.
  *
- * Pass: exactly 80 winners, no board or holder mismatch, every racer ready before the race, no unexpected answer,
- * < 1% failed reserve requests, p95 reserve latency < 2 s.
+ * Pass (functional only): every racer took part and was ready before the race, exactly min(RACE_USERS, 80) winners,
+ * every other racer an expected business rejection, no unexpected answer (technical error), no board or holder
+ * mismatch. Latency, throughput and failed-request rates are reported, never pass/fail.
  *
  * Variables: BASE_URL (https), USERS_FILE (./.session/users.json), RACE_USERS (1000), PREP_SECONDS (30: from the end of
- * setup to the race moment), READY_SECONDS (20), SPREAD_MS (0), MAX_ATTEMPTS (5).
+ * setup to the race moment), RACE_AT_MS (optional: the race moment as epoch ms, at least PREP_SECONDS after setup),
+ * READY_SECONDS (20), SPREAD_MS (0), MAX_ATTEMPTS (5).
  * LOCAL_TEST=yes accepts an http BASE_URL: only to try this script against the disposable local stack (run-load-test.sh).
  */
 
@@ -52,6 +59,9 @@ if (!URL_RULE.test(BASE_URL)) {
 const USERS_FILE = __ENV.USERS_FILE || './.session/users.json';
 const RACE_USERS = Number(__ENV.RACE_USERS || 1000);
 const PREP_SECONDS = Number(__ENV.PREP_SECONDS || 30);
+const RACE_AT_MS = Number(__ENV.RACE_AT_MS || 0);
+// From the start of the test to the race moment (at least PREP_SECONDS): the scenario must last that long.
+const WAIT_SECONDS = Math.max(PREP_SECONDS, Math.ceil((RACE_AT_MS - Date.now()) / 1000));
 const READY_SECONDS = Math.min(Number(__ENV.READY_SECONDS || 20), PREP_SECONDS - 5);
 const SPREAD_MS = Number(__ENV.SPREAD_MS || 0);
 const MAX_ATTEMPTS = Number(__ENV.MAX_ATTEMPTS || 5);
@@ -69,9 +79,12 @@ const USERS = new SharedArray('users', () => JSON.parse(open(USERS_FILE)).users)
 // Metrics
 // ══════════════════════════════════════════════════════════════════
 
+const participants = new Counter('race_participants'); //       racers who sent their first click
 const spacesWon = new Counter('spaces_won'); //                 racers who got a space
-const raceLost = new Counter('race_lost'); //                   racers who found the lot full (or ran out of attempts)
-const unexpected = new Counter('unexpected_outcomes'); //       anything else, tagged with the code
+const raceLost = new Counter('race_lost'); //                   expected business rejections: lot full + attempts used up
+const lotFull = new Counter('race_lot_full'); //                lost, and the last board read showed no free space
+const attemptsUsedUp = new Counter('race_attempts_used_up'); // lost after MAX_ATTEMPTS while the board showed free spaces
+const unexpected = new Counter('unexpected_outcomes'); //       technical errors and any other answer, tagged with the code
 const lateStarters = new Counter('late_starters'); //           racers not ready when the race started
 const spaceTakenRetries = new Counter('space_taken_retries'); // 409 SPACE_ALREADY_RESERVED, then another free space
 const sameRequestRetries = new Counter('same_request_retries'); // network error or 503: the same request again
@@ -82,36 +95,49 @@ const timeToResult = new Trend('race_time_to_result', true); // race moment -> f
 // 409 is an expected answer in a race; network errors, 503 and anything else count in http_req_failed.
 http.setResponseCallback(http.expectedStatuses(200, 201, 409));
 
+// Thresholds that can never fail: k6 then puts these (tagged) metrics into the summary export, for the report.
 const reported = ['count>=0'];
+const reportedTrend = ['max>=0'];
 export const options = {
   scenarios: {
     race: {
       executor: 'per-vu-iterations',
       vus: RACE_USERS,
       iterations: 1,
-      maxDuration: `${PREP_SECONDS + 150}s`,
+      maxDuration: `${WAIT_SECONDS + 150}s`,
       gracefulStop: '35s',
     },
   },
   setupTimeout: '1m',
   teardownTimeout: '3m',
-  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
+  summaryTrendStats: ['min', 'avg', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   thresholds: {
+    // Pass/fail: functional correctness only.
+    race_participants: [`count==${RACE_USERS}`],
     spaces_won: [`count==${WINNERS}`],
+    race_lost: [`count==${RACE_USERS - WINNERS}`],
     board_mismatches: ['count==0'],
     unexpected_outcomes: ['count==0'],
     late_starters: ['count==0'],
-    'http_req_failed{name:race_reserve}': ['rate<0.01'],
-    'http_req_duration{name:race_reserve}': ['p(95)<2000'],
-    // Reported only.
-    race_lost: reported,
+    // Reported only: outcomes, retries, request counts, latency (informational, never pass/fail).
+    race_lot_full: reported,
+    race_attempts_used_up: reported,
     space_taken_retries: reported,
     same_request_retries: reported,
-    'http_req_duration{name:race_reserve,attempt:first}': ['max>=0'],
-    'http_req_duration{name:race_board}': ['max>=0'],
-    race_click_offset: ['max>=0'],
-    'race_time_to_result{outcome:won}': ['max>=0'],
-    'race_time_to_result{outcome:lost}': ['max>=0'],
+    'http_reqs{name:race_reserve}': reported,
+    'http_reqs{name:race_board}': reported,
+    'http_reqs{name:race_reserve,status:200}': reported,
+    'http_reqs{name:race_reserve,status:201}': reported,
+    'http_reqs{name:race_reserve,status:409}': reported,
+    'http_reqs{name:race_reserve,status:503}': reported,
+    'http_reqs{name:race_reserve,status:0}': reported,
+    'http_req_failed{name:race_reserve}': ['rate>=0'],
+    'http_req_duration{name:race_reserve}': reportedTrend,
+    'http_req_duration{name:race_reserve,attempt:first}': reportedTrend,
+    'http_req_duration{name:race_board}': reportedTrend,
+    race_click_offset: reportedTrend,
+    'race_time_to_result{outcome:won}': reportedTrend,
+    'race_time_to_result{outcome:lost}': reportedTrend,
   },
 };
 
@@ -126,7 +152,12 @@ export function setup() {
   if (SEED.baseUrl && SEED.baseUrl.replace(/\/+$/, '') !== BASE_URL) {
     fail(`The users in ${USERS_FILE} were seeded on ${SEED.baseUrl}, not on ${BASE_URL}.`);
   }
-  if (tokenExpiry(USERS[0].t) < Date.now() + (PREP_SECONDS + 300) * 1000) {
+  const raceAt = RACE_AT_MS || Date.now() + PREP_SECONDS * 1000;
+  if (raceAt < Date.now() + PREP_SECONDS * 1000) {
+    fail(`The race moment ${new Date(raceAt).toISOString()} is less than ${PREP_SECONDS} s away: the racers need that `
+        + 'time to get ready. Choose a later -RaceAt.');
+  }
+  if (tokenExpiry(USERS[0].t) < raceAt + 300 * 1000) {
     fail('The seeded tokens expire before this race ends: use run-load-test.ps1 cleanup and seed again.');
   }
   const board = dashboard(BASE_URL, USERS[0].t, HINT);
@@ -138,10 +169,11 @@ export function setup() {
     fail(`Expected ${SPACES} free spaces for ${board.date}, found ${board.spaces.length} with ${reserved} reserved: `
         + 'use run-load-test.ps1 reset first.');
   }
-  const raceAt = Date.now() + PREP_SECONDS * 1000;
   console.log(`race: ${RACE_USERS} racers (seed batch ${SEED.tag}, users 1-${RACE_USERS}) for ${board.date}; `
       + `${SPACES}/${SPACES} spaces free; race moment ${new Date(raceAt).toISOString()}`);
-  return { date: board.date, raceAt };
+  printBoard(`board before the race (${board.date}): 0/${board.spaces.length} reserved`, board);
+  // run: this race's id in the User-Agent of its reserve requests (Cloud Run request logs).
+  return { date: board.date, raceAt, run: raceAt.toString(36) };
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -149,9 +181,15 @@ export function setup() {
 // ══════════════════════════════════════════════════════════════════
 
 export default function (data) {
-  const user = USERS[exec.vu.idInTest - 1];
+  const racer = exec.vu.idInTest;
+  const user = USERS[racer - 1];
 
-  // 1. Ready: open the connection at a random moment before the race.
+  // 1. Ready: open the connection at a random moment of the last READY_SECONDS (+5) before the race (with the default
+  //    race moment that is right away; with RACE_AT_MS a later moment, so no connection idles for minutes).
+  const early = data.raceAt - (READY_SECONDS + 5) * 1000 - Date.now();
+  if (early > 0) {
+    sleep(early / 1000);
+  }
   sleep(Math.random() * READY_SECONDS);
   http.get(`${BASE_URL}/api/wallet`, params(user, 'race_prepare'));
   const reaction = SPREAD_MS > 0 ? Math.random() * SPREAD_MS : 0;
@@ -163,10 +201,12 @@ export default function (data) {
   }
 
   // 2. The race.
+  participants.add(1);
   clickOffset.add(Date.now() - data.raceAt);
   let space = 1 + Math.floor(Math.random() * SPACES);
+  let full = false;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const res = reserve(user, space, attempt === 1 ? 'first' : 'retry');
+    const res = reserve(user, `${data.run}/${racer}/${space}/${attempt}`, space, attempt === 1 ? 'first' : 'retry');
     if (res.status === 200 || res.status === 201) {
       spacesWon.add(1);
       timeToResult.add(Date.now() - data.raceAt, { outcome: 'won' });
@@ -174,23 +214,25 @@ export default function (data) {
     }
     const code = codeOf(res);
     if (res.status !== 409 || code !== 'SPACE_ALREADY_RESERVED') {
-      unexpected.add(1, { code: res.status === 0 ? 'network/timeout' : `HTTP ${res.status} ${code}` });
+      technicalError(racer, res.status === 0 ? 'network/timeout' : `HTTP ${res.status} ${code}`);
       return;
     }
-    // 3. Taken: look at the board and try a free space.
+    // 3. Taken: look at the board and try a free space. After the last attempt this read decides lot full or not.
     spaceTakenRetries.add(1);
     const board = http.get(`${BASE_URL}/api/spaces`, params(user, 'race_board'));
     if (board.status !== 200) {
-      unexpected.add(1, { code: `board HTTP ${board.status}` });
+      technicalError(racer, `board HTTP ${board.status}`);
       return;
     }
     const free = board.json('spaces').filter((s) => !s.reserved).map((s) => s.id);
     if (free.length === 0) {
+      full = true;
       break;
     }
     space = free[Math.floor(Math.random() * free.length)];
   }
   raceLost.add(1);
+  (full ? lotFull : attemptsUsedUp).add(1);
   timeToResult.add(Date.now() - data.raceAt, { outcome: 'lost' });
 }
 
@@ -277,16 +319,8 @@ export function teardown(data) {
   }
 
   const reserved = board.spaces.filter((s) => s.reserved).length;
-  console.log(`race: board after the race (${board.date}): ${reserved}/${board.spaces.length} reserved; `
-      + `${holders.length} racers hold a space, on ${Object.keys(spacesHeld).length} different spaces`);
-  for (let row = 0; row < SPACES / 10; row++) {
-    const cells = [];
-    for (let id = row * 10 + 1; id <= row * 10 + 10; id++) {
-      const s = byId[id];
-      cells.push(`${String(id).padStart(2, '0')} ${s && s.reserved ? s.plateSuffix.padEnd(3) : 'free'}`);
-    }
-    console.log(`race: board | ${cells.join(' | ')}`);
-  }
+  printBoard(`board after the race (${board.date}): ${reserved}/${board.spaces.length} reserved; `
+      + `${holders.length} racers hold a space, on ${Object.keys(spacesHeld).length} different spaces`, board);
   if (problems.length === 0) {
     console.log('race: checks OK: spaces 1-80 each once, all reserved, each suffix = last 3 characters of its holder plate '
         + `(${WINNERS} different suffixes), one space per racer`);
@@ -298,8 +332,11 @@ export function teardown(data) {
 // Helpers
 // ══════════════════════════════════════════════════════════════════
 
-/** POST /api/reservations; a network error or 503 retries the same request (after Retry-After for a 503). */
-function reserve(user, space, attempt) {
+/**
+ * POST /api/reservations; a network error or 503 retries the same request (after Retry-After for a 503). The User-Agent
+ * k6-race/<run>/<racer>/<space>/<attempt>/<try> identifies every request in Cloud Run's request logs.
+ */
+function reserve(user, id, space, attempt) {
   let res;
   for (let i = 0; i <= SAME_REQUEST_RETRIES; i++) {
     if (i > 0) {
@@ -307,7 +344,7 @@ function reserve(user, space, attempt) {
       sleep(Number(res.headers['Retry-After']) || 0.5);
     }
     res = http.post(`${BASE_URL}/api/reservations`, JSON.stringify({ spaceId: space, vehicleId: user.v }),
-        params(user, 'race_reserve', { attempt }));
+        params(user, 'race_reserve', { attempt }, `k6-race/${id}/${i}`));
     if (res.status !== 0 && res.status !== 503) {
       return res;
     }
@@ -315,12 +352,33 @@ function reserve(user, space, attempt) {
   return res;
 }
 
-function params(user, name, extraTags = {}) {
-  return {
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.t}` },
-    tags: { name, ...extraTags },
-    timeout: '30s',
-  };
+function params(user, name, extraTags = {}, userAgent = undefined) {
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${user.t}` };
+  if (userAgent) {
+    headers['User-Agent'] = userAgent;
+  }
+  return { headers, tags: { name, ...extraTags }, timeout: '30s' };
+}
+
+/** 8 rows of 10 spaces with their suffix ("free" for a free space), after a heading line. */
+function printBoard(heading, board) {
+  const byId = {};
+  board.spaces.forEach((s) => { byId[s.id] = s; });
+  console.log(`race: ${heading}`);
+  for (let row = 0; row < SPACES / 10; row++) {
+    const cells = [];
+    for (let id = row * 10 + 1; id <= row * 10 + 10; id++) {
+      const s = byId[id];
+      cells.push(`${String(id).padStart(2, '0')} ${s && s.reserved ? String(s.plateSuffix || '?').padEnd(3) : 'free'}`);
+    }
+    console.log(`race: board | ${cells.join(' | ')}`);
+  }
+}
+
+/** An answer the race does not expect (network error, timeout, 5xx after the retries, any other code): counted and logged. */
+function technicalError(racer, code) {
+  unexpected.add(1, { code });
+  console.log(`race: technical error, racer ${racer}: ${code}`);
 }
 
 function codeOf(res) {

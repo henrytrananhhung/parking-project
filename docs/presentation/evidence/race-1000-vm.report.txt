@@ -1,0 +1,107 @@
+﻿PARKING SYSTEM - 8 PM RACE REPORT: race-1000-vm
+==============================================================================
+Setup
+  Cloud Run                     : revision parking-reservation-00023-lhl (profiles gcp,demo; min 4, max 10 instances; 200 concurrent requests each)
+  Load generator                : k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c); k6 v2.4.0
+  Racers                        : 1,000: seeded users 1-1000 of 5000 (batch 20261129-013842), one vehicle and $100 each at seeding
+  Race moment                   : 2026-11-29 01:54:07.001 UTC = 08:54:07.001 Asia/Ho_Chi_Minh, a SIMULATED opening (see B)
+  Reservation date              : 2026-11-30, decided by the server (the client never sends a date)
+
+A. Functional correctness (pass/fail)
+  Racers who took part          : 1,000 of 1,000                                                     PASS
+  Ready before the race moment  : 1,000 of 1,000                                                     PASS
+  Spaces won                    : 80 (expected 80)                                                   PASS
+  Expected business rejections  : 920 (expected 920; every answer a 409 SPACE_ALREADY_RESERVED)      PASS
+  Technical errors              : 0 (network errors, timeouts, 5xx, any other answer)                PASS
+  Concurrency safety            : one winner per space, one space per racer (API; database: E)       PASS
+  Board before the race         : 80 numbered spaces, 80 free                                        PASS
+  Board after the race          : 80/80 reserved, 80 distinct suffixes, each = holder plate          PASS
+     lot full                 : 920 (their last board read showed no free space)
+     attempts used up         : 0 (5 attempts, the board still showed free spaces)
+  k6 functional thresholds      : none crossed (k6 exit code 0)
+  The board after the race (space number, then the last 3 characters of the plate):
+    01 0OB | 02 02C | 03 0AJ | 04 0N2 | 05 0JE | 06 09G | 07 0BP | 08 0BE | 09 024 | 10 09B
+    11 0KN | 12 0I5 | 13 06N | 14 0G7 | 15 04L | 16 0LE | 17 0OD | 18 0ED | 19 091 | 20 0D5
+    21 082 | 22 0R6 | 23 0A7 | 24 0HC | 25 07Y | 26 0N1 | 27 0CF | 28 0MB | 29 0RA | 30 04T
+    31 0RI | 32 0KA | 33 0GL | 34 0A0 | 35 04V | 36 05D | 37 0IV | 38 0N7 | 39 0IW | 40 03O
+    41 0A4 | 42 0KW | 43 03B | 44 07M | 45 0AM | 46 05B | 47 00D | 48 0BS | 49 0B3 | 50 0OG
+    51 0C0 | 52 0QJ | 53 0CG | 54 0QQ | 55 0JN | 56 0GQ | 57 08I | 58 0O1 | 59 0I3 | 60 0EE
+    61 0GU | 62 062 | 63 0HV | 64 08N | 65 01A | 66 01W | 67 0DV | 68 087 | 69 0QX | 70 0II
+    71 097 | 72 07S | 73 001 | 74 0GW | 75 0EP | 76 01M | 77 0LJ | 78 02K | 79 02O | 80 0M5
+  Result                        : PASS
+
+B. Backend FCFS evidence: integration tests (pass/fail; first come, first served PER SPACE, never a global order)
+  Guarantee (docs/architecture.md, "Ordering guarantees"): requests for the same space and date are served in the order
+  Redis received their fair-lock requests, across instances; if the first in line cannot pay, the next one gets the space.
+  Spaces are independent: there is no order across spaces. Not ordered: anything before the lock request reaches Redis
+  (network, Cloud Run load balancing and instance queueing, the cache read before the lock), and a request whose wait
+  times out (503: its retry joins the back of the line).
+  Per-space FIFO:
+    ConcurrencyControlIT.spaceLockGrantsWaitersInArrivalOrderAcrossInstances               PASS     2026-11-29 00:35 UTC
+    ReservationCoordinationIT.waitersAreServedInArrivalOrderUntilOneCanPay                 PASS     2026-11-29 00:36 UTC
+    ReservationCoordinationIT.nextInLineGetsTheSpaceWhenTheHolderCannotPay                 PASS     2026-11-29 00:36 UTC
+    ReservationCoordinationIT.waitersBehindASuccessfulReservationAreRejectedWithoutATransaction PASS     2026-11-29 00:36 UTC
+  The 20:00 window rule (not exercised by this race, which simulates the opening):
+    ReservationWindowTest (5 tests)                                                        PASS     2026-11-28 12:00 UTC
+    ReservationWindowIT (3 tests)                                                          PASS     2026-11-29 00:36 UTC
+  Result                        : PASS
+
+C. Live race ordering observations (Cloud Run request logs; informational, no verdict)
+  Reserve requests in the logs  : 1,481 of 1,481 sent by k6
+  Log timestamp read as         : the time Cloud Run received the request: 481 of 481 consecutive request pairs of a racer fit
+  First clicks at Cloud Run     : 1,000 received within 36 ms (5 to 41 ms after the race moment; clocks of generator and Cloud Run differ)
+  Won by the first request      : 41 of 80 spaces were won by the first request Cloud Run received for that space
+                                  other 39: the winner was received 2.0 ms (median) / 20.1 ms (max) after that space's first request;
+                                  91 requests received earlier for those spaces were answered 409
+  Lost their place in line      : 4 reserve answers 503 in the logs (4 seen by k6), each retried
+  Why no verdict: the receive time at Cloud Run is not the order of the Redis fair-lock queue. In between: load balancing
+  across instances, each instance's own queueing and clock, and the cache read before the lock (a request answered from
+  the cache, the space already known taken, never joins the queue). The per-space FIFO itself is evidenced in B.
+
+D. Performance metrics (informational only: no latency or throughput threshold)
+  Reserve requests              : 1,481 sent, 1,481 answered: 80 created (201), 0 replayed (200), 1,397 taken (409), 4 busy (503), 0 other; 0 without an answer
+  Board reads during the race   : 1,397
+  Retries                       : 1,397 on a taken space (another space), 4 of the same request (network error or 503)
+  Submission spread (k6)        : first clicks 1.0 to 31.0 ms after the race moment: 30.0 ms between the first and the last
+  Race completion time          : 5.40 s (race moment to the last racer's final answer)
+  Throughput                    : 533 requests/s (reserve requests and board reads / completion time)
+  Failed reserve requests       : 0.27% (network errors, 503 and other non-409 answers, retries included)
+  Latency (ms)                        min     avg     p50     p90     p95     p99     max
+    reserve, first click               10   2,326   1,992   4,661   4,853   4,975   5,132
+    reserve, all attempts              10   2,193   1,982   3,767   4,759   4,963   5,132
+    board read during the race          7     756     499   1,977   2,299   2,889   2,987
+    race moment -> won                483   1,294   1,116   2,099   2,248   3,609   4,085
+    race moment -> lost             3,677   4,588   4,683   5,005   5,128   5,218   5,399
+  Cloud Run instances           : before 4, during 6, after 9 (revision parking-reservation-00023-lhl, highest 1-minute value of each period)
+    08:52 4 (before), 08:53 4 (before), 08:54 4 (before), 08:55 6 (during), 08:56 9 (after), 08:57 9 (after)
+    (1-minute points, local time UTC+07:00, minute end; a race of a few seconds sits inside one minute)
+
+E. Data consistency (pass/fail)
+  Money and booking audit       : CONSISTENT (0 violations)                                          PASS
+  Demo data                     : UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances) PASS
+  PASS   racers (seeded users 1-1000 of batch 20261129-013842): 1000 (expected 1000)
+  PASS   racers without exactly one vehicle: 0 (expected 0)
+  PASS   distinct plate suffixes (last 3 characters) among the racers: 1000 (expected 1000)
+  PASS   reservations for 2026-11-30: 80 (expected 80)
+  PASS   reservations for 2026-11-30 held by racers: 80 (expected 80)
+  PASS   reservation date = the day after the race moment (Asia/Ho_Chi_Minh): 2026-11-30 (expected 2026-11-30)
+  PASS   racer reservations for another date made since the race: 0 (expected 0)
+  PASS   winners charged exactly once, $10, for their reservation: 80 (expected 80)
+  PASS   winners with another charge since the race: 0 (expected 0)
+  PASS   losers charged since the race: 0 (expected 0)
+  PASS   losers with a balance below $10: 0 (expected 0)
+  PASS   spaces whose board entry after the race (suffix or free) matches PostgreSQL: 80 (expected 80)
+  PASS   Redis cache entries contradicting PostgreSQL (wrong or extra): 0 (expected 0)
+  INFO   Redis cache entries present: 160 (expected 160)
+         a missing entry is not an inconsistency: the service then asks PostgreSQL
+  Result                        : PASS
+
+FINAL RACE ASSESSMENT
+--------------------------------------------------
+  A. Functional correctness     : PASS
+  B. Backend FCFS (tests)       : PASS
+  E. Data consistency           : PASS
+  Overall                       : PASS
+
+C (live ordering) and D (performance) are observations: they never change the result. 1,000 racers, 80 winners and
+920 rejections alone do not prove first come, first served: that rests on B, within the limits stated there.

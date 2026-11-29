@@ -9,22 +9,29 @@
     Test:  reset [-MinInstances N]       the gcp reset, after checking that no k6 runs on the VM
            run NAME [-Rate 1500] [-Duration 180s] [-Vus 2000|4000] [-ConnectSeconds 20] [-OpenSeconds 10]
                                          uploads, starts k6 detached on the VM, follows it, then collect
+           race NAME [-RaceUsers 1000] [-RaceAt HH:mm:ss]
+                                         the 8 PM race (gcp/race-test.js) from the VM: the racers reserve at the same
+                                         moment (-RaceAt: an Asia/Ho_Chi_Minh clock time 2-15 minutes ahead); then collect
            attach [NAME]                 follow a running k6 again (after Ctrl+C or a lost connection)
-           collect [NAME]                download the results, audit, Cloud Monitoring, report, capacity assessment
+           collect [NAME]                download the results, audit, Cloud Monitoring, report, capacity assessment (a race:
+                                         audit, database and Redis checks, request logs, instances, race report)
            abort [NAME]                  stop k6 on the VM and delete its run folder and tokens
            report NAME | monitor NAME | verify [NAME]
            cleanup                       end of session: VM files, then the gcp cleanup (all load-test data, min 1)
 
-  Reused unchanged (read only, never modified): gcp/run-load-test.ps1 (its functions and settings: lot, service info,
-  audit, Cloud Monitoring, report; its reset, seed and cleanup actions), gcp/observe.ps1, gcp/sustained-load.js,
-  shared/sustained-load-workload.js, gcp/cloud-build/run-k6.sh (the same k6 run as Cloud Build, same result files).
+  Reused (read only): gcp/run-load-test.ps1 (its functions and settings: lot, service info, audit, Cloud Monitoring,
+  report, the race's checks and report; its reset, seed and cleanup actions), gcp/observe.ps1, gcp/sustained-load.js,
+  gcp/race-test.js, shared/sustained-load-workload.js, gcp/cloud-build/run-k6.sh (the same k6 run as Cloud Build, same
+  result files). vm-gcp/run-race.sh runs race-test.js on the VM with the laptop race's result files.
   The test users and tokens are the gcp session's: infra/load-test/gcp/.session/users.json (gcp seed).
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('create', 'start', 'stop', 'delete', 'resize', 'status', 'reset', 'run', 'attach', 'collect', 'abort', 'report', 'monitor', 'verify', 'cleanup')]
+    [ValidateSet('create', 'start', 'stop', 'delete', 'resize', 'status', 'reset', 'run', 'race', 'attach', 'collect', 'abort', 'report', 'monitor', 'verify', 'cleanup')]
     [string]$Action,
     [Parameter(Position = 1)][string]$Name = '',
+    [int]$RaceUsers = 1000,                      # race: racers (the first N seeded users)
+    [string]$RaceAt = '',                        # race: the race moment as an Asia/Ho_Chi_Minh clock time; empty: 30 s after setup
     [int]$Rate = 1500,
     [string]$Duration = '180s',
     [ValidateRange(1, 10000)][int]$Vus = 2000,   # pre-allocated = maximum VUs (k6 docs: allocate VUs before the test)
@@ -78,7 +85,8 @@ foreach ($statement in $gcpAst.EndBlock.Statements) {
 $ResultsDir = Join-Path $VmDir 'results'
 $missing = @('Get-GcloudJson', 'Get-ServiceInfo', 'Get-SqlSummary', 'Get-RedisSummary', 'Get-GitRevision', 'Read-UsersFile',
     'Assert-EmptyLot', 'Get-LoadTestBuilds', 'Invoke-Verify', 'Invoke-Monitor', 'Invoke-Report', 'Get-EnvValue',
-    'Get-StagesOfRun', 'ConvertTo-Seconds', 'Get-K6LogFile', 'Read-GeneratorSamples') |
+    'Get-StagesOfRun', 'ConvertTo-Seconds', 'Get-K6LogFile', 'Read-GeneratorSamples',
+    'Get-RaceEnvLines', 'Format-RaceStart', 'ConvertTo-RaceAtMs', 'Get-RaceInfo', 'Invoke-RaceDbChecks', 'Complete-RaceReport') |
     Where-Object { -not (Get-Command $_ -CommandType Function -ErrorAction SilentlyContinue) }
 if ($missing) { throw "gcp/run-load-test.ps1 no longer defines $($missing -join ', '): vm-load-test.ps1 reuses them and needs an update." }
 
@@ -393,12 +401,11 @@ function Invoke-VmReset {
     if ($code -ne 0) { exit $code }
 }
 
-function Invoke-VmRun {
-    if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw 'run needs a NAME of letters, digits, ".", "_" and "-", e.g.: run vm-1500-180s' }
-    $out = Join-Path $ResultsDir $Name
-    if (Test-Path "$out.env.txt") { throw "vm-gcp/results/$Name.env.txt exists: choose another NAME." }
-    $runSeconds = ConvertTo-Seconds $Duration
-    if ($ConnectSeconds -lt 1) { throw '-ConnectSeconds must be at least 1 (every VU opens its connection in it).' }
+function Assert-VmRunReady([string]$What) {
+    # The guards of run and race: a new NAME, no active run, seeded users, no other load, the VM running and idle with
+    # the k6 image, an empty lot. Returns the seeded users, the VM, its status, the service and the generator line.
+    if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw "$What needs a NAME of letters, digits, '.', '_' and '-', e.g.: $What vm-$What-1" }
+    if (Test-Path (Join-Path $ResultsDir "$Name.env.txt")) { throw "vm-gcp/results/$Name.env.txt exists: choose another NAME." }
     $active = Get-ActiveRun
     if ($active) { throw "Run $($active.name) is still active: $Cmd attach / collect / abort first." }
     $seeded = Read-UsersFile
@@ -409,10 +416,19 @@ function Invoke-VmRun {
     if ($st.container -ne 'none') { throw "The VM still holds k6 run $($st.run) ($($st.container)): $Cmd collect $($st.run), or abort." }
     if ($st.image -ne 'present') { throw "The k6 image is not on the VM yet: $Cmd start" }
     $svc = Get-ServiceInfo
-    $url = $svc.Url
     Assert-EmptyLot
     New-Item -ItemType Directory -Force $ResultsDir, $SessionDir | Out-Null
-    $generator = "vm name=$VmName machine=$($vm.Machine) zone=$Zone image=$K6Image cpus=$($st.cpus) memory_mb=$($st.mem_mb)"
+    return [pscustomobject]@{ Seeded = $seeded; Vm = $vm; Status = $st; Svc = $svc
+        Generator = "vm name=$VmName machine=$($vm.Machine) zone=$Zone image=$K6Image cpus=$($st.cpus) memory_mb=$($st.mem_mb)" }
+}
+
+function Invoke-VmRun {
+    $runSeconds = ConvertTo-Seconds $Duration
+    if ($ConnectSeconds -lt 1) { throw '-ConnectSeconds must be at least 1 (every VU opens its connection in it).' }
+    $ready = Assert-VmRunReady 'run'
+    $out = Join-Path $ResultsDir $Name
+    $svc = $ready.Svc; $vm = $ready.Vm; $st = $ready.Status; $seeded = $ready.Seeded
+    $url = $svc.Url
     @(
         'target=gcp', 'script=sustained-load.js', "name=$Name", "started=$((Get-Date).ToUniversalTime().ToString('o'))",
         "git=$(Get-GitRevision)", 'k6=on Compute Engine VM (version below, after the run)', "base_url=$url",
@@ -420,25 +436,57 @@ function Invoke-VmRun {
         "cloud_sql=$(Get-SqlSummary)", "redis=$(Get-RedisSummary)",
         "users=$($seeded.Count) batch=$($seeded.Tag) tokens_expire=$($seeded.ExpiresAt)",
         "var RATE=$Rate", "var DURATION=$Duration", "var PRE_VUS=$Vus", "var MAX_VUS=$Vus", "var OPEN_SECONDS=$OpenSeconds", "var CONNECT_SECONDS=$ConnectSeconds",
-        "load_generator=$generator"
+        "load_generator=$($ready.Generator)"
     ) | Out-File -FilePath "$out.env.txt" -Encoding utf8
 
     Write-Host "== Test: $Name on $url"
     Write-Host ('   target {0:N0} requests/s for {1} after a {2} s connection initialization; {3} VUs; Cloud Run {4} (min {5}, max {6}); k6 on {7} ({8}, {9} vCPUs)' -f
         $Rate, $Duration, $ConnectSeconds, $Vus, $svc.Revision, $svc.Min, $svc.Max, $VmName, $vm.Machine, $st.cpus)
+    Start-VmK6 $ready @('gcp/sustained-load.js', 'shared/sustained-load-workload.js') (Join-Path $GcpDir 'cloud-build\run-k6.sh') `
+        @("RATE=$Rate", "DURATION=$Duration", "PRE_VUS=$Vus", "MAX_VUS=$Vus", "OPEN_SECONDS=$OpenSeconds", "CONNECT_SECONDS=$ConnectSeconds", "BASE_URL=$url") `
+        @{ rate = $Rate; duration = $Duration; vus = $Vus }
+}
+
+function Invoke-VmRace {
+    # The 8 PM race (gcp/race-test.js) with k6 on the VM: the guards, upload and detached k6 of run, with vm-gcp/run-race.sh
+    # as the runner. collect then runs what the laptop race runs after k6 (Invoke-RaceDbChecks, Complete-RaceReport of
+    # gcp/run-load-test.ps1): the same checks, files and report.
+    $raceAtMs = if ($RaceAt) { ConvertTo-RaceAtMs $RaceAt } else { $null }
+    $seededCount = (Read-UsersFile).Count
+    if ($seededCount -and ($RaceUsers -lt 1 -or $RaceUsers -gt $seededCount)) { throw "-RaceUsers must be 1 to $seededCount (the seeded users)." }
+    $ready = Assert-VmRunReady 'race'
+    $out = Join-Path $ResultsDir $Name
+    $url = $ready.Svc.Url
+    (@(Get-RaceEnvLines $url $ready.Svc $ready.Seeded $raceAtMs) + @('k6=on Compute Engine VM (version below, after the run)', "load_generator=$($ready.Generator)")) |
+        Out-File -FilePath "$out.env.txt" -Encoding utf8
+    Write-Host "== Race: $Name on $url; Cloud Run $($ready.Svc.Revision) (min $($ready.Svc.Min), max $($ready.Svc.Max)); k6 on $VmName ($($ready.Vm.Machine))"
+    Write-Host (Format-RaceStart $raceAtMs)
+    $vars = @("BASE_URL=$url", "RACE_USERS=$RaceUsers")
+    if ($raceAtMs) { $vars += "RACE_AT_MS=$raceAtMs" }
+    Start-VmK6 $ready @('gcp/race-test.js', 'shared/sustained-load-workload.js') (Join-Path $VmDir 'run-race.sh') $vars @{ race_users = $RaceUsers; race_at_ms = $raceAtMs }
+}
+
+function Start-VmK6($Ready, [string[]]$Files, [string]$Runner, [string[]]$StartVars, [hashtable]$ActiveInfo) {
+    # Stages $Files (paths under infra/load-test), the runner (LF line endings) and the tokens, uploads them to
+    # ~/lt/NAME on the VM, marks the run active, starts k6 detached (vm-helper.sh start NAME RUNNER KEY=VALUE...), then
+    # follows it and collects it.
     # The staged files mirror infra/load-test (gcp/ + shared/), so the script's import ../shared/... resolves on the VM,
     # exactly as on Cloud Build. The tokens leave this machine only inside this folder, deleted right after the upload.
+    $loadTestDir = Split-Path -Parent $VmDir
+    $runnerName = Split-Path $Runner -Leaf
     $stageRoot = Join-Path $SessionDir "stage-$Name"
     $stage = Join-Path $stageRoot $Name
     $prepared = $false
     $uploaded = $false
     try {
         if (Test-Path -LiteralPath $stageRoot) { Remove-Item -LiteralPath $stageRoot -Recurse -Force }
-        New-Item -ItemType Directory -Force (Join-Path $stage 'gcp'), (Join-Path $stage 'shared') | Out-Null
-        Copy-Item -LiteralPath (Join-Path $GcpDir 'sustained-load.js') -Destination (Join-Path $stage 'gcp')
-        Copy-Item -LiteralPath (Join-Path $Shared 'sustained-load-workload.js') -Destination (Join-Path $stage 'shared')
-        $runner = [IO.File]::ReadAllText((Join-Path $GcpDir 'cloud-build\run-k6.sh')) -replace "`r`n", "`n"
-        [IO.File]::WriteAllText((Join-Path $stage 'run-k6.sh'), $runner, (New-Object Text.UTF8Encoding($false)))
+        foreach ($f in $Files) {
+            $destination = Join-Path $stage $f
+            New-Item -ItemType Directory -Force (Split-Path -Parent $destination) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $loadTestDir $f) -Destination $destination
+        }
+        $runnerText = [IO.File]::ReadAllText($Runner) -replace "`r`n", "`n"
+        [IO.File]::WriteAllText((Join-Path $stage $runnerName), $runnerText, (New-Object Text.UTF8Encoding($false)))
         Copy-Item -LiteralPath $UsersFile -Destination (Join-Path $stage 'users.json')
         $r = Invoke-VmHelper @('prepare', $Name)
         if ($r.Code -ne 0) { throw "The VM refused the run: $((@($r.Lines) + @($r.Errors)) -join ' | ')" }
@@ -452,9 +500,10 @@ function Invoke-VmRun {
         # A partial upload: no tokens left on the VM. Not after a refusal: what the VM holds then is not this run's.
         if ($prepared -and -not $uploaded) { $null = Invoke-VmHelper @('abort', $Name) }
     }
-    [pscustomobject]@{ name = $Name; vm = $VmName; machine = $vm.Machine; zone = $Zone; started_utc = (Get-Date).ToUniversalTime().ToString('o')
-        rate = $Rate; duration = $Duration; vus = $Vus } | ConvertTo-Json | Set-Content -LiteralPath $ActiveFile -Encoding utf8
-    $r = Invoke-VmHelper @('start', $Name, "$Rate", $Duration, "$Vus", "$OpenSeconds", "$ConnectSeconds", $url)
+    $activeRun = [ordered]@{ name = $Name; vm = $VmName; machine = $Ready.Vm.Machine; zone = $Zone; started_utc = (Get-Date).ToUniversalTime().ToString('o') }
+    foreach ($k in $ActiveInfo.Keys) { $activeRun[$k] = $ActiveInfo[$k] }
+    [pscustomobject]$activeRun | ConvertTo-Json | Set-Content -LiteralPath $ActiveFile -Encoding utf8
+    $r = Invoke-VmHelper (@('start', $Name, $runnerName) + $StartVars)
     # Whatever the SSH call reported, the container decides whether k6 started.
     try { $st = Get-RemoteStatus -Tries 4 }
     catch {
@@ -529,7 +578,8 @@ function Invoke-Collect([string]$RunName) {
         try {
             Write-Host "== Downloading the results of $RunName from $VmName"
             Copy-FromVm "lt/$RunName/results" $download
-            $pattern = "^$([regex]::Escape($RunName))\.(json|k6\.log|generator\.csv|k6api\.ndjson|dashboard\.html|window\.txt)$"
+            # A sustained run's files (run-k6.sh), or a race's (run-race.sh: json, txt, window.txt).
+            $pattern = "^$([regex]::Escape($RunName))\.(json|txt|k6\.log|generator\.csv|k6api\.ndjson|dashboard\.html|window\.txt)$"
             $files = @(Get-ChildItem -LiteralPath $download -Recurse -File | Where-Object { $_.Name -match $pattern })
             $windowFile = $files | Where-Object { $_.Name -eq "$RunName.window.txt" } | Select-Object -First 1
             if (-not $windowFile) { throw "No $RunName.window.txt on $VmName`: k6 did not complete. The files stay on the VM ($Cmd status); abort deletes them." }
@@ -550,6 +600,7 @@ function Invoke-Collect([string]$RunName) {
         Write-Host "== $RunName is already downloaded: finishing the remaining steps"
     }
     $code = "$(Get-EnvValue "$out.env.txt" 'k6_exit_code')"
+    if ((Get-EnvValue "$out.env.txt" 'script') -eq 'race-test.js') { Complete-VmRace $RunName $code; return }
     if (-not (Test-Path "$out.json")) { throw "k6 wrote no summary (exit code $code): see vm-gcp/results/$RunName.k6.log" }
     if ($code -ne '0' -and $code -ne '99' -and -not ("$(Get-Content -LiteralPath (Get-K6LogFile $out) -Raw -ErrorAction SilentlyContinue)" -match 'window-start=')) {
         throw "k6 stopped before the measured window (exit code $code): nothing was measured. See vm-gcp/results/$RunName.k6.log"
@@ -574,6 +625,29 @@ function Invoke-Collect([string]$RunName) {
         throw
     }
     Write-Host "== Next benchmark: $Cmd reset, then $Cmd run <new NAME>. End of session: $Cmd cleanup, then $Cmd stop"
+}
+
+function Complete-VmRace([string]$RunName, [string]$Code) {
+    # After the download: what the laptop race does after k6 (gcp/run-load-test.ps1). The active-run mark goes only after
+    # the database and Redis checks, which need the lot as the race left it: until then reset refuses.
+    $out = Join-Path $ResultsDir $RunName
+    $active = Get-ActiveRun
+    if (-not (Test-Path "$out.json") -or -not (Get-RaceInfo $out).Date) {
+        # The race did not start (setup refused it: see the .txt): nothing was reserved, nothing to check.
+        if ($active -and $active.name -eq $RunName) { Remove-Item -LiteralPath $ActiveFile -Force }
+        throw "The race $RunName did not start (k6 exit code $Code): see vm-gcp/results/$RunName.txt. Use a new NAME next time."
+    }
+    try {
+        Invoke-RaceDbChecks $out
+        if ($active -and $active.name -eq $RunName) { Remove-Item -LiteralPath $ActiveFile -Force }   # checked: reset may follow
+        Complete-RaceReport $out
+    } catch {
+        Write-Host "The k6 results of $RunName are saved; a later step failed:" -ForegroundColor Yellow
+        Write-Host "  $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "  Finish it (read-only, nothing is reset): $Cmd collect $RunName" -ForegroundColor Yellow
+        throw
+    }
+    Write-Host "== The lot is full now: show the board in the UI if you like (README), then $Cmd reset before the next test. End of session: $Cmd cleanup, then $Cmd stop"
 }
 
 function Invoke-Abort {
@@ -870,10 +944,15 @@ switch ($Action) {
     'status' { Invoke-Status }
     'reset' { Invoke-VmReset }
     'run' { Invoke-VmRun }
+    'race' { Invoke-VmRace }
     'attach' { $runName = Resolve-RunName; if (Invoke-Attach $runName) { Invoke-Collect $runName } }
     'collect' { Invoke-Collect (Resolve-RunName) }
     'abort' { Invoke-Abort }
-    'report' { if (-not $Name) { throw 'report needs the NAME of a run.' }; Invoke-VmReport $Name }
+    'report' {
+        if (-not $Name) { throw 'report needs the NAME of a run.' }
+        $reportEnv = Join-Path $ResultsDir "$Name.env.txt"
+        if ((Test-Path $reportEnv) -and (Get-EnvValue $reportEnv 'script') -eq 'race-test.js') { Complete-RaceReport (Join-Path $ResultsDir $Name) } else { Invoke-VmReport $Name }
+    }
     'monitor' { if (-not $Name) { throw 'monitor needs the NAME of a run.' }; Invoke-Monitor }
     'verify' { $file = ''; if ($Name) { $file = Join-Path $ResultsDir "$Name.audit.txt" }; Invoke-Verify $file }
     'cleanup' { Invoke-VmCleanup }

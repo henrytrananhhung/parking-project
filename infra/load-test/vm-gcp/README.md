@@ -39,14 +39,15 @@ stop the test. `attach` reconnects; `collect` fetches the results whenever the l
 
 | File | Purpose |
 |---|---|
-| [vm-load-test.ps1](vm-load-test.ps1) | Everything from the laptop: VM create/start/stop/delete/status/resize, reset, run, attach, collect, abort, report, cleanup |
+| [vm-load-test.ps1](vm-load-test.ps1) | Everything from the laptop: VM create/start/stop/delete/status/resize, reset, run, race, attach, collect, abort, report, cleanup |
 | [vm-helper.sh](vm-helper.sh) | Runs on the VM; sent with every SSH call (nothing installed). One k6 run at a time: the container name `lt-k6` is the lock |
+| [run-race.sh](run-race.sh) | The race's runner inside the k6 container: `gcp/race-test.js`, console to `NAME.txt` (k6's real exit code kept through the pipe) |
 | `results/` | Results of VM runs (git-ignored), same files as `../gcp/results/` plus `NAME.capacity.txt` |
 | `.session/` | Git-ignored: active run, last k6 end time, short-lived staging copies of the tokens |
 
-Reused without changes: `../gcp/run-load-test.ps1` (its functions are loaded read-only for the lot check, service
-info, audit, Cloud Monitoring and report; its `seed`, `reset` and `cleanup` actions run as they are),
-`../gcp/observe.ps1`, `../gcp/sustained-load.js`, `../shared/sustained-load-workload.js`,
+Reused, loaded read-only: `../gcp/run-load-test.ps1` (its functions for the lot check, service info, audit, Cloud
+Monitoring, report, and the race's checks and report; its `seed`, `reset` and `cleanup` actions run as they are),
+`../gcp/observe.ps1`, `../gcp/sustained-load.js`, `../gcp/race-test.js`, `../shared/sustained-load-workload.js`,
 `../gcp/cloud-build/run-k6.sh`. The test users and tokens are the gcp session's (`../gcp/.session/users.json`).
 
 ## Prerequisites (once)
@@ -59,6 +60,8 @@ info, audit, Cloud Monitoring and report; its `seed`, `reset` and `cleanup` acti
    rule `parking-allow-iap-ssh` (tcp:22 from `35.235.240.0/20`). `create` checks the rule and copies its target tags,
    if any. The VM gets an ephemeral external IP for **outbound** traffic only (Docker Hub, `*.run.app`); the VPC has no
    rule that lets anything in except IAP SSH.
+4. For `race` only: read access to Cloud Logging (`roles/logging.viewer`; a project Owner has it). The race report reads
+   Cloud Run's request logs of the race; without it, that one section says "not available" and nothing else changes.
 
 ## Commands (run from the repository root)
 
@@ -103,11 +106,93 @@ no k6 runs on the VM, that its last requests are done (60 s), and that the last 
 | `status` | VM state, machine, k6 on the VM (running / finished / none), run folders left there, this machine's active run, cost note |
 | `reset [-MinInstances N]` | Guards above, then `../gcp/run-load-test.ps1 reset` unchanged |
 | `run NAME [-Rate 1500] [-Duration 180s] [-Vus 2000] [-ConnectSeconds 20] [-OpenSeconds 10]` | Refuses unless the lot is 80/80 free, the VM is idle and no other load test runs (local k6, load-test Cloud Build). Writes `NAME.env.txt`, uploads, starts k6 detached (`PRE_VUS = MAX_VUS = -Vus`), follows it, then `collect` |
+| `race NAME [-RaceUsers 1000] [-RaceAt HH:mm:ss]` | The 8 PM race from the VM ([below](#the-8-pm-race-1000-users-80-spaces)): the same guards, upload and detached k6 as `run`, then `collect` |
 | `attach [NAME]` | Follows a running k6 again (default: the active run); then `collect` |
-| `collect [NAME]` | Downloads the results, deletes the run folder and container on the VM, then audit, Cloud Monitoring wait (4 min after the run), monitoring, report, capacity assessment. Safe to repeat after a failure |
+| `collect [NAME]` | Downloads the results, deletes the run folder and container on the VM, then audit, Cloud Monitoring wait (4 min after the run), monitoring, report, capacity assessment (a race: audit, database and Redis checks, request logs, instances, race report). Safe to repeat after a failure |
 | `abort [NAME] [-Force]` | Stops k6 on the VM and deletes its folder and tokens (asks to type `ABORT`) |
 | `report NAME`, `monitor NAME`, `verify [NAME]` | As in ../gcp, on `vm-gcp/results/` |
 | `cleanup [-Force]` | Guards, VM run folders, local staging, then `../gcp/run-load-test.ps1 cleanup` |
+
+## The 8 PM race (1,000 users, 80 spaces)
+
+Requirement: 1,000 simultaneous users; first come, first served decided by the backend; 80 numbered spaces shown with
+availability and the reserved plate's last 3 characters. `race` runs `../gcp/race-test.js` (the same script as the
+laptop's `../gcp/run-load-test.ps1 race`) from the VM, and writes the same files and report.
+
+**What happens.**
+1. Guards: the lot is 80/80 free, the VM is idle, no other load test runs, the tokens outlive the race.
+2. Users 1-1,000 of the seed take part, one vehicle and $100 each, each plate with its own last 3 characters.
+3. They get ready (one request each to open a connection).
+4. They all reserve a random space at the same moment: 30 s after setup, or at `-RaceAt`.
+5. A racer whose space is taken (409) reads the board and tries a free one, up to 5 attempts.
+6. The board is printed before and after the race.
+
+**`-RaceAt`.** The GCP service runs the demo profile, which keeps the reservation window open all day. The race moment
+therefore *simulates* 8 PM. `-RaceAt 20:00:00` puts it at that Asia/Ho_Chi_Minh clock time; the time must be 2 to 15
+minutes ahead. The real 20:00 rule is proven by `ReservationWindowTest` and `ReservationWindowIT`, not by the race. No
+backend or profile change.
+
+**Before the race (each session):**
+```powershell
+.\infra\load-test\vm-gcp\vm-load-test.ps1 status                    # start the VM if it is TERMINATED
+# Tokens older than 12 h (status / run say so): end the old session, seed a new one
+.\infra\load-test\vm-gcp\vm-load-test.ps1 cleanup                   # type CLEANUP; minimum instances back to 1
+.\infra\load-test\gcp\run-load-test.ps1 seed                        # 5,000 users, unique plate suffixes
+.\infra\load-test\vm-gcp\vm-load-test.ps1 reset -MinInstances 4     # 80/80 free, fresh instances
+# For section B of the report (backend FCFS tests), once per code change, from backend/:
+#   ./gradlew test integrationTest
+```
+
+**The race, then show it, then reset:**
+```powershell
+.\infra\load-test\vm-gcp\vm-load-test.ps1 race race-1000-vm
+# or at a set clock time: .\infra\load-test\vm-gcp\vm-load-test.ps1 race race-1000-2000 -RaceAt 20:00:00
+# Show the result in the UI now (the board of tomorrow: 80 reserved spaces with suffixes), then:
+.\infra\load-test\vm-gcp\vm-load-test.ps1 reset
+```
+`race` follows k6 and then collects on its own; a lost connection does not stop k6 (`attach` / `collect` resume). The
+active-run mark stays until the database and Redis checks have run, so `reset` cannot remove the race's reservations
+first.
+
+**Show it in the UI.** Use the frontend as in [demo-guide.md](../../../docs/presentation/demo-guide.md). Register or log
+in as any viewer: the board of tomorrow shows the 80 numbered spaces, each reserved with its plate's last 3
+characters. The report prints the same board with the same suffixes. Do this before `reset`, which frees the spaces.
+
+**What is verified (`NAME.report.txt`).** The final result is A + B + E. C and D never change it.
+
+| Section | Pass/fail | What |
+|---|---|---|
+| A. Functional correctness | yes | 1,000 took part and were ready before the moment; 80 won; 920 expected business rejections (all answers 409 `SPACE_ALREADY_RESERVED`), reported apart as "lot full" (the last board read showed no free space) and "attempts used up" (5 tries while spaces still showed free: correct rejections, but those racers did not confirm the lot-full state); 0 technical errors; concurrency safety (one winner per space, one space per racer); board before = 80 free, after = 80 reserved with 80 distinct suffixes, each its holder's plate |
+| B. Backend FCFS evidence | yes | The per-space FIFO integration tests (`ConcurrencyControlIT.spaceLockGrantsWaitersInArrivalOrderAcrossInstances`, `ReservationCoordinationIT.waitersAreServedInArrivalOrderUntilOneCanPay` and two more) and the 20:00 window tests, read from the latest local results in `backend/build/test-results/`. Missing: NOT VERIFIED (run the tests) |
+| C. Live race ordering | no (observation) | Cloud Run's request logs (each reserve request tagged by its User-Agent): per space, was it won by the first request Cloud Run received; the spread of the first clicks at Cloud Run; 503s (requests that lost their place in line) |
+| D. Performance | no (informational) | Requests by status, submission spread, completion time, throughput, latency min/avg/p50/p90/p95/p99/max, instances before/during/after |
+| E. Data consistency | yes | Money and booking audit; demo data unchanged; per racer in PostgreSQL ([race-audit.sql](../gcp/race-audit.sql)): racers, one vehicle each, distinct suffixes, 80 reservations all for the day after the race moment, $10 charged exactly once per winner, no loser charged, no loser below $10; the board equals PostgreSQL; the Redis reservation cache contradicts nothing in PostgreSQL |
+
+**First come, first served: what is and is not claimed.**
+- The backend serves requests **for the same space** in the order Redis received their fair-lock requests, across
+  instances. If the first in line cannot pay, the next one gets the space. There is **no order across spaces**: each
+  racer picks a space and the backend decides who wins *that* space.
+- Not ordered: anything before the lock request reaches Redis (network, Cloud Run load balancing and instance queueing,
+  the cache read before the lock), and a request whose wait times out (503: its retry joins the back of the line).
+- 80 winners and 920 rejections show concurrency safety, not ordering. The ordering evidence is section B, which is
+  deterministic.
+- Section C is supporting observation only: Cloud Run's receive time is not the Redis queue order. Cloud Logging does
+  not document whether a request log's timestamp is the receive or the response time; the report decides which reading
+  fits each racer's sequential requests and says so.
+
+**Files** (`results/NAME.*`):
+- `txt`: k6's console;
+- `json`: k6 summary;
+- `env.txt`;
+- `audit.txt`;
+- `race-checks.csv`: database, board and Redis checks;
+- `requests.csv`: one row per reserve request from Cloud Run's request logs;
+- `instances.csv`;
+- `cloud-errors.txt`: only if the logs or Monitoring could not be read;
+- `report.txt`.
+
+`report NAME` rebuilds the report, and fetches the request logs and instance counts if they are still missing. It never
+reruns the database checks: those need the lot as the race left it.
 
 ## Monitoring a run
 
@@ -202,4 +287,49 @@ mock of the API:
   v7 network issues; laptop memory at 92%).
 
 Not verified yet (needs the real VM): IAP SSH and scp through gcloud on Windows, Docker and sudo on Container-Optimized
-OS, and the VM's real capacity: that is what the 500 -> 1,000 -> 1,500 steps measure.
+OS, and the VM's real capacity: that is what the 500 -> 1,000 -> 1,500 steps measure. (Since then the real GCP runs of
+28 Nov worked end to end; see the results.)
+
+## Offline verification of `race` (2026-11-29, no GCP)
+
+**Setup.**
+- The same harness as above.
+- The race ran against the **real local backend** (`bootRun`, docker compose PostgreSQL and Redis) behind a local HTTPS
+  proxy that stands in for Cloud Run's front end and writes a request log.
+- 1,000 users were seeded with the gcp `seed` action.
+- Transport only was replaced in the scratch copy: psql through `docker exec` instead of the bastion tunnel, Redis on
+  localhost, and Cloud Logging and Monitoring answered from the proxy's log and canned instance counts.
+
+**Results.**
+- **`race` from the fake VM, 1,000 racers:**
+  - 1,000 took part, 80 won, 920 rejected as lot full, 0 technical errors;
+  - boards before (80 free) and after (80 reserved, 80 distinct suffixes);
+  - audit consistent; every `race-audit.sql` check and the board and Redis comparisons PASS;
+  - request-log analysis and instance counts in the report; VM folder, container and tokens deleted.
+- **The same race with every SSH call crashing and losing its last line:** completed the same way.
+- **Laptop `gcp/run-load-test.ps1 race` with `-RaceUsers 300 -RaceAt` (2.5 minutes ahead):** the race moment was exactly
+  the requested clock time; 80 won, 220 rejected; same checks and report.
+- **Negative tests:** each was caught as FAIL. Injected faults:
+  - a loser charged;
+  - a winner charged twice;
+  - a racer reservation for another date;
+  - a loser below $10;
+  - two racers sharing a suffix;
+  - a board cell different from PostgreSQL;
+  - a wrong and an extra Redis cache entry.
+
+  Database changes ran in a rolled-back transaction; Redis was restored.
+- **Refusals:** lot not empty, `-RaceAt` badly formatted or too soon, `-RaceUsers` above the seeded users.
+- **Sustained `run` after the shared-start refactor:** unchanged; `start` gets the same variables as before.
+
+**Backend.** `ReservationCoordinationIT.waitersAreServedInArrivalOrderUntilOneCanPay` (new) and the whole unit and
+integration suites pass.
+
+**Seen only offline, not expected on GCP.** The local proxy closed idle connections after 5 s (Google's front end keeps
+them about 10 minutes), and the laptop backend answered some requests after k6's 30-s timeout. The report showed both
+as retries and requests without an answer, as it should.
+
+**Not verified offline:**
+- Cloud Run's real request-log fields: that the User-Agent is logged, and what the timestamp means. The report checks
+  the timestamp reading on each racer's own sequence of requests.
+- Reading Cloud Logging with your account (`roles/logging.viewer`).

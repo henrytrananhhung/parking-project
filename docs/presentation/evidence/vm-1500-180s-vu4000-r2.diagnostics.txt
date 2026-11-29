@@ -1,0 +1,52 @@
+﻿== vm-1500-180s-vu4000-r2 (GCP Cloud Run): sustained-load.js, RATE=1500/s, DURATION=180s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00022-ffr cpu=2 memory=2Gi concurrency=200 min=4 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261128-034341 tokens_expire=2026-11-28T15:43:46.000Z; git 350e535 + uncommitted changes; k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64) on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)
+load generator: k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)
+connection initialization (not measured): 4,389 requests (GET /api/wallet), 0 failed, p95 23 ms; dropped 0
+measured window: 1500/s for 180 s
+  iterations: target 270,000; started 269,938; dropped 0 (k6 counted 0 in all, 0 of them in the connect phase); scheduling discrepancy 62 (neither started nor dropped by k6)
+  throughput: 1,499.6 requests/s completed within the 180 s window (269924 requests); 1,499.7 iterations/s started
+  drain: 14 window requests completed after the window (counted for the window); k6 http_reqs over the whole run: 1,368.8/s
+  requests: sent 269,938; answered 269,938 = success 81,017 (2xx) + expected business rejections 188,908 (409) + capacity 13 (503/429) + unexpected HTTP 0; no response 0 (timeout or network error)
+  endpoint        sent   success  business  capacity   failure   no resp
+  reserve      189,041       121   188,908        12         0         0
+  spaces        54,025    54,025         0         0         0         0
+  deposit       26,872    26,871         0         1         0         0
+  VUs: pre-allocated 4000, max 4000; peak active 3,847; "Insufficient VUs" warnings 0
+latency (ms)                          p95      p99      max      med
+  name:reserve                           24    2,289    7,298        9
+  name:reserve,phase:open             3,523    4,807    7,298    1,230
+  name:reserve,phase:steady              11       16      397        9
+  name:spaces                            22    1,972    3,236        9
+  name:spaces,phase:open              2,207    2,282    2,500      740
+  name:spaces,phase:steady               11       16    3,236        9
+  name:deposit                           43    2,887    5,036       16
+  name:deposit,phase:open             3,883    4,368    5,036    1,519
+  name:deposit,phase:steady              20       31      186       16
+business rejections: 188908 (SPACE_ALREADY_RESERVED=186001, VEHICLE_ALREADY_RESERVED=2907, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=13 (503=13 429=0), unexpected=0; http_req_failed{stage:window}=4.81592069289985E-05
+time series of the run per stage (5-s intervals; NAME.timeseries.csv has every interval):
+  stage              secs   http/s   sent/s  dropped   success  business capacity   unexp.  no resp  VUs max    avg ms
+  connect              20      221        0        0         0         0        0        0        0        5         -
+  open                 10    1,383    1,365        0     4,122     9,503       13        0        0    3,292     1,533
+  steady              170    1,500    1,500        0    76,547   178,530        0        0        0       21        10
+  drain            no samples
+  (sums of 5-s samples aligned to window-start: approximate, and without what finished after k6's last sample; the request
+   totals above are exact. An interval spanning two stages counts in the stage of its midpoint; avg ms = mean of interval averages)
+  window arrival rate (sent/s per 5-s interval, target 1500): min 1,229.8 (interval ending 174.1 s after the window opened), max 1,560.2, mean 1,492.9
+load generator (window): k6 CPU 0.73 cores avg, 1.03 peak (of 4 logical CPUs: 26% peak); machine CPU 20% avg, 26% peak
+load generator (window): k6 memory peak 2,348 MB; machine memory peak 18%
+load generator (window): network in 18.4/26.0, out 6.5/7.3 Mbit/s (avg/peak); TCP established peak 4,009, retransmitted 0.01%/0.03% of segments sent (avg/peak), connection failures 0, resets 0
+load generator (window): OK (CPU and memory below 90%, network below 80% of the link, retransmissions below 1%)
+k6 dashboard (latency percentiles over time): vm-gcp/results/vm-1500-180s-vu4000-r2.dashboard.html
+thresholds crossed:
+  http_req_duration{name:deposit}  p(99)<2000
+  http_req_duration{name:reserve}  p(99)<2000
+benchmark: FAILED (k6 exit code 99: thresholds crossed, listed above)
+seed batch 20261128-034341: 5000 users; 2026-11-29: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-29
+k6 exit code: 99 (thresholds crossed)
+infrastructure and autoscaling details: vm-gcp/results/vm-1500-180s-vu4000-r2.monitoring.txt; database audit: vm-gcp/results/vm-1500-180s-vu4000-r2.audit.txt; k6 log: vm-gcp/results/vm-1500-180s-vu4000-r2.k6.log

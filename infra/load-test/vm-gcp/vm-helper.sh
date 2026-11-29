@@ -11,7 +11,8 @@
 #   status                                         key=value lines: container state, run, exit code, times, run folders
 #   warm                                           sudo check, network tuning, k6 image (pulled once)
 #   prepare NAME                                   refuses if a k6 container or ~/lt/NAME exists; creates ~/lt (700)
-#   start NAME RATE DURATION VUS OPEN CONNECT URL  starts k6 detached (PRE_VUS = MAX_VUS = VUS)
+#   start NAME RUNNER KEY=VALUE...                 starts k6 detached: sh RUNNER (run-k6.sh: the sustained test,
+#                                                  run-race.sh: the race) with each KEY=VALUE in its environment
 #   logs [TAIL]                                    follows k6's console output until the container stops
 #   finish NAME                                    after the download: removes the container and ~/lt/NAME
 #   abort NAME                                     stops k6; removes the container, ~/lt/NAME and every users.json
@@ -84,18 +85,28 @@ prepare)
   ;;
 start)
   need_name
+  R=${3:-}
+  case "$R" in run-k6.sh|run-race.sh) ;; *) echo "ERROR: bad runner '$R'"; exit 2 ;; esac
+  shift 3
+  envs=
+  for kv in "$@"; do
+    # Upper-case key; a value without spaces or shell characters (numbers, durations, the https URL).
+    case "$kv" in [A-Z]*=*) ;; *) echo "ERROR: bad variable '$kv'"; exit 2 ;; esac
+    case "$kv" in *[!A-Za-z0-9_=:/.,-]*) echo "ERROR: bad variable '$kv'"; exit 2 ;; esac
+    envs="$envs -e $kv"
+  done
   d=$LT/$N
-  if [ ! -f "$d/users.json" ] || [ ! -f "$d/run-k6.sh" ]; then rm -rf "$d"; echo "ERROR: $d was incomplete (upload failed?) and was deleted"; exit 4; fi
+  if [ ! -f "$d/users.json" ] || [ ! -f "$d/$R" ]; then rm -rf "$d"; echo "ERROR: $d was incomplete (upload failed?) and was deleted"; exit 4; fi
   chmod -R go-rwx "$d" && mkdir -p "$d/results" && chmod 700 "$d/results" && chmod 600 "$d/users.json"
   tune
   image
   # k6 runs as this SSH user (it owns ~/lt/NAME), with the VM's network. users.json is deleted when k6 exits.
-  # LT_DOCKER_OPTS is unquoted on purpose: zero or more options (offline tests only).
+  # $envs and LT_DOCKER_OPTS are unquoted on purpose: zero or more options (values checked above; LT_DOCKER_OPTS:
+  # offline tests only).
   if ! sudo docker run -d --name "$C" --label "lt.run=$N" --network "$NET" --ulimit nofile=65536:65536 \
       --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$d:/workspace" -w /workspace \
-      -e NAME="$N" -e RATE="$3" -e DURATION="$4" -e PRE_VUS="$5" -e MAX_VUS="$5" -e OPEN_SECONDS="$6" \
-      -e CONNECT_SECONDS="$7" -e BASE_URL="$8" ${LT_DOCKER_OPTS:-} \
-      --entrypoint sh "$IMG" -c 'sh run-k6.sh; rm -f /workspace/users.json' >/dev/null; then
+      -e NAME="$N" $envs ${LT_DOCKER_OPTS:-} \
+      --entrypoint sh "$IMG" -c "sh $R; rm -f /workspace/users.json" >/dev/null; then
     rm -rf "$d"; echo "ERROR: docker run failed (the run folder and its tokens were deleted)"; exit 6
   fi
   echo "started $N"

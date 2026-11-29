@@ -4,10 +4,10 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
 
 ## 2–3 days before
 
-- [ ] **Rehearse the whole talk with a timer**, demos and screen switches included, using [speaking-script.md](speaking-script.md). Planned: 28 minutes + ~1.5 minutes of switching. Cut words, not slides, if you run long (slides 14 and 17: headlines only).
-- [ ] **Confirm with the organizer whether questions are inside or after the 30 minutes.** The plan assumes after; if inside, drop the Demo 3 Memorystore and Secret Manager steps and say only the headlines on slides 6 and 7.
-- [ ] Open `parking-presentation.pptx` in PowerPoint: fonts are Arial and Calibri, speaker notes are on every slide, and Presenter View works on your screen setup. Keep `parking-presentation.pdf` as a backup.
-- [ ] **GCP: clean up the load-test data** left by the last runs (5,000 `gcplt-…` users; 80 reservations for 2026-11-29). The command also clears the Redis cache and replaces the instances; it asks for confirmation (or pass `-Force`):
+- [ ] **Rehearse the whole talk with a timer**, demos and screen switches included, using [speaking-script.md](speaking-script.md). Target: 23 minutes excluding Q&A (planned 21:15 of slides and demos + ~1:30 of switching); slide times are guidance. If you run behind, shorten slides 5, 12, 16 and 17 (each note says how) and keep slides 6–8, 10, 13 and 14 complete.
+- [ ] **Confirm the slot with the organizer.** The plan is 23 minutes plus Q&A. If the slot is shorter, also drop the optional Demo 3 steps (Memorystore, Secret Manager).
+- [ ] Open `parking-presentation.pptx` in PowerPoint: fonts are Arial and Calibri, speaker notes are on every slide as short sections (TARGET TIME, OPENING, KEY POINTS, EMPHASIZE, TRANSITION, then IF ASKED, which is not part of the main talk; demo slides add preparation, commands and fallback), and Presenter View works on your screen setup. Set the notes font size with the A+ / A− buttons in Presenter View. Keep `parking-presentation.pdf` as a backup.
+- [ ] **GCP: clean up the load-test data** left by the last runs (5,000 `gcplt-…` users of batch 20261129-073917; 80 reservations for 2026-11-30). The command also sets the minimum instances back to 1, clears the Redis cache and replaces the instances; it asks for confirmation (or pass `-Force`). After it, the live service runs at min 1, so the console will not show "min 3": the slides say "min 3 in the benchmark".
   ```powershell
   .\infra\load-test\gcp\run-load-test.ps1 cleanup
   ```
@@ -16,16 +16,22 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
   gcloud run services describe parking-reservation --region asia-southeast1 --project parking-project-demo-2026 --format "value(spec.template.spec.containers[0].env)"
   ```
   If it shows only `gcp`, decide whether to redeploy with `-Profiles gcp,demo` (README → Deployment) well before the talk, or use the Demo 1 local fallback.
-- [ ] **Rehearse Demo 1 on the live URL** with fresh plates; note which spaces you will use.
+- [ ] **Rehearse Demo 1 on the live URL** with fresh plates; note which spaces you will use. If you rehearse the local fallback, free the spaces afterwards with `.\infra\operations\reset-local-reservations.ps1` (local only, `bootRun` stopped; demo-guide.md, Demo 1 fallback).
 - [ ] **Rehearse Demo 2** end to end (setup, race, audit, reset). Expect about 65 s for the race.
-- [ ] **Rehearse Demo 3** and **take screenshots** of each console view (Cloud Run metrics with 4 → 7 → 4, revision settings, Cloud SQL insights, Memorystore, Secret Manager list). These are your fallback.
-- [ ] Re-read [mentor-qa.md](mentor-qa.md); practise the five hardest answers out loud (fail-closed Redis, race latency, why the load generator matters, why not SERIALIZABLE, how much AI wrote).
+- [ ] **GCP: decide what happens to the load-test VM `lt-k6`** (n2-standard-4, about $0.24 per hour while running, about $175 per month if left on). Stopped, only its disk is billed and it still appears in the Demo 3 VM list, but without an external IP (a stopped VM releases its ephemeral IP). Deleting asks you to type `DELETE`:
+  ```powershell
+  .\infra\load-test\vm-gcp\vm-load-test.ps1 status
+  .\infra\load-test\vm-gcp\vm-load-test.ps1 stop
+  .\infra\load-test\vm-gcp\vm-load-test.ps1 delete
+  ```
+- [ ] **Rehearse Demo 3** and **take screenshots** of each console view (Cloud Run metrics with 3 → 5 → 3 on 29 Nov 14:52–14:55, revision settings, Cloud SQL insights, the Compute Engine VM list, Memorystore, Secret Manager list). These are your fallback.
+- [ ] Re-read [mentor-qa.md](mentor-qa.md); practise the five hardest answers out loud (fail-closed Redis, what FCFS guarantees, why min 3 / max 10, "is 1,500 TPS real?", how much AI wrote).
 
 ## The day before
 
-- [ ] Re-run the tests: `cd backend; .\gradlew.bat test integrationTest` (Docker running). Last run: 2026-11-28, 79 + 75, 0 failures.
+- [ ] Re-run the tests: `cd backend; .\gradlew.bat test integrationTest` (Docker running). Last runs: unit tests 2026-11-28, integration tests 2026-11-29; 80 + 81, 0 failures.
 - [ ] Pull the images so nothing downloads during the talk: `docker pull postgres:17-alpine`, `docker pull redis:7.2-alpine`, `docker pull grafana/k6:1.3.0`.
-- [ ] Check that the Demo 3 graphs still load (Cloud Monitoring keeps them for about 6 weeks after 2026-11-28).
+- [ ] Check that the Demo 3 graphs still load (Cloud Monitoring keeps them for about 6 weeks after 2026-11-29).
 - [ ] Plan for a wired network connection if possible; have a phone hotspot as a backup.
 - [ ] Copy the PDF and the `evidence/` folder to a USB stick.
 
@@ -35,7 +41,8 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
 - [ ] Stop any app on port 8080. **Demo 2 setup:** throwaway PostgreSQL and Redis, then `bootRun` with the three environment variables (demo-guide.md; the third sets 10 permits as on GCP). Wait for `Started ParkingReservationApplication`.
 - [ ] Terminal 3 at the repo root, large font, race command typed and **not** sent; audit command ready in the history or a text file.
 - [ ] **Demo 1 windows:** Window A (normal) on the live URL, logged out; Window B (private) logged in as `demo2`, board loaded; `demo2` holds no reservation for tomorrow.
-- [ ] **Demo 3 tabs** open with the time range 2026-11-28 10:45–11:05 (UTC+7) already set; you're signed in to the right Google account.
+- [ ] **Demo 3 tabs** open with the time range 2026-11-29 14:48–15:00 (UTC+7) already set; you're signed in to the right Google account.
+- [ ] **Fallback files open in a background window:** evidence/demo2-rehearsal-k6.txt, evidence/demo2-rehearsal-audit.txt, evidence/vm-1500-180s-min3.monitoring.txt and your Demo 3 screenshots.
 - [ ] Notifications off (Slack, Teams, email, Windows); browser bookmarks bar and other tabs hidden; no password manager pop-ups on screen.
 - [ ] Presenter View on the laptop, slides on the projector; demo-guide.md open on the laptop screen.
 - [ ] **Put the demo windows on the projector display** (Window A and B side by side, Terminal 3, the Console tabs). With an extended display they open on the laptop by default, and the full-screen slideshow can hide them. Practise the six switches (slide → demo → slide) until each takes under 15 seconds; Alt+Tab, then Esc / F5 in PowerPoint.
@@ -55,9 +62,10 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
 ## After the talk
 
 - [ ] Stop Demo 2: Ctrl+C in the app terminal, then `docker stop parking-demo-pg parking-demo-redis`.
-- [ ] **GCP: lower the minimum instances to save cost** (min 4 adds ~$110/month by the deck's estimate), unless more tests are planned:
+- [ ] **GCP: check the minimum instances is back to 1** (`cleanup` does this; min 3 adds ~$73/month by the deck's estimate). Only if you raised it again for the demo:
   ```powershell
   gcloud run services update parking-reservation --region asia-southeast1 --project parking-project-demo-2026 --min 1
   ```
+- [ ] **GCP: delete the load-test VM** if you only stopped it for Demo 3 and no more runs are planned: `.\infra\load-test\vm-gcp\vm-load-test.ps1 delete`.
 - [ ] Note the questions you could not answer well and add them to mentor-qa.md.
 - [ ] The Demo 1 account and its reservation stay on the live system. Remove them only if you want to; it is synthetic data.
