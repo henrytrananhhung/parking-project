@@ -3,12 +3,12 @@ package com.parking.service;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.parking.config.ReservationPriceProperties;
 import com.parking.dto.response.ReservationResponse;
 import com.parking.entity.ReservationEntity;
 import com.parking.entity.VehicleEntity;
@@ -45,13 +45,13 @@ public class ReservationBookingService {
 
     public ReservationBookingService(ReservationRepository reservations, VehicleRepository vehicles,
             WalletRepository wallets, WalletTransactionRepository ledger, ApplicationEventPublisher events,
-            @Value("${parking.reservation.price-cents}") long priceCents) {
+            ReservationPriceProperties price) {
         this.reservations = reservations;
         this.vehicles = vehicles;
         this.wallets = wallets;
         this.ledger = ledger;
         this.events = events;
-        this.priceCents = priceCents;
+        this.priceCents = price.priceCents();
     }
 
     /**

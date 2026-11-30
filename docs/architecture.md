@@ -56,7 +56,7 @@ Runtime identity: parking-run-sa (cloudsql.client, secretAccessor on 2 secrets, 
 | `POST /api/auth/register`, `POST /api/auth/login` | Public; return `{token, username}` |
 | `GET/POST /api/vehicles` | List / register plates |
 | `GET /api/wallet`, `POST /api/wallet/deposits` | Balance (cents) / deposit `{amount}` in dollars; requires header `Idempotency-Key: <uuid>` (reuse it when retrying) |
-| `GET /api/spaces` | Target date, window open, opening time, timezone, 80 spaces `{id, reserved, plateSuffix, mine}` |
+| `GET /api/spaces` | Target date, window open, opening time, timezone, reservation price `priceCents`, 80 spaces `{id, reserved, plateSuffix, mine}` |
 | `POST /api/reservations`, `GET /api/reservations/me` | Reserve `{spaceId, vehicleId}` / own reservations |
 | `GET /actuator/health` | Public; app + DB status (no details) |
 

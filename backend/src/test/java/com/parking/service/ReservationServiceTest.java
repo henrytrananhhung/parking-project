@@ -16,6 +16,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -39,6 +40,8 @@ import com.parking.concurrency.ReservationStateCache.SpaceHolder;
 import com.parking.concurrency.ReservationStateCache.VehicleOwner;
 import com.parking.concurrency.ReservationStateCache.VehicleReservation;
 import com.parking.concurrency.SpaceLocks;
+import com.parking.config.ReservationPriceProperties;
+import com.parking.dto.response.DashboardResponse;
 import com.parking.dto.response.ReservationResponse;
 import com.parking.entity.AbstractEntity;
 import com.parking.entity.ParkingSpaceEntity;
@@ -53,6 +56,7 @@ import com.parking.repository.ReservationRepository;
 import com.parking.repository.VehicleRepository;
 import com.parking.repository.WalletRepository;
 import com.parking.repository.WalletTransactionRepository;
+import com.parking.repository.projection.SpaceOccupancy;
 import com.parking.repository.projection.VehicleDayStatus;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -107,9 +111,9 @@ class ReservationServiceTest {
     private ReservationService serviceAt(Instant now) {
         ReservationWindow window = new ReservationWindow(Clock.fixed(now, ZoneOffset.UTC), "20:00", "Asia/Ho_Chi_Minh");
         ReservationBookingService booking = new ReservationBookingService(reservations, vehicles, wallets, ledger,
-                events, PRICE);
+                events, new ReservationPriceProperties(PRICE));
         return new ReservationService(booking, reservations, vehicles, window, stateCache, spaceLocks, dbPermits,
-                new SimpleMeterRegistry());
+                new ReservationPriceProperties(PRICE), new SimpleMeterRegistry());
     }
 
     private void ownsVehicle() {
@@ -286,8 +290,8 @@ class ReservationServiceTest {
         when(reservations.insertIfFree(999, VEHICLE, USER, TOMORROW, PRICE)).thenThrow(new DataIntegrityViolationException(
                 "insert or update on table \"reservations\" violates foreign key constraint \"reservations_space_id_fkey\""));
 
-        assertThatThrownBy(() -> new ReservationBookingService(reservations, vehicles, wallets, ledger, events, PRICE)
-                .book(USER, VEHICLE, 999, TOMORROW))
+        assertThatThrownBy(() -> new ReservationBookingService(reservations, vehicles, wallets, ledger, events,
+                new ReservationPriceProperties(PRICE)).book(USER, VEHICLE, 999, TOMORROW))
                 .extracting(ReservationServiceTest::codeOf).isEqualTo(ErrorCode.SPACE_NOT_FOUND);
         assertNothingCharged();
     }
@@ -309,11 +313,22 @@ class ReservationServiceTest {
         when(wallets.debitIfSufficient(USER, PRICE)).thenReturn(0);
 
         assertThatThrownBy(() -> serviceAt(OPEN_INSTANT).reserve(USER, VEHICLE, SPACE))
+                .hasMessage("Insufficient balance.")
                 .extracting(ReservationServiceTest::codeOf).isEqualTo(ErrorCode.INSUFFICIENT_BALANCE);
         // The inserted reservation row is removed by the transaction rollback (verified in integration tests).
         verify(ledger, never()).save(any());
         verify(events, never()).publishEvent(any());
         verify(stateCache, never()).recordConfirmed(any(), anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void dashboardShowsTheConfiguredPriceWithTheSpaces() {
+        when(stateCache.occupancy(TOMORROW)).thenReturn(List.of(new SpaceOccupancy(1L, null, null)));
+
+        DashboardResponse board = serviceAt(OPEN_INSTANT).dashboard(USER);
+
+        assertThat(board.priceCents()).isEqualTo(PRICE);
+        assertThat(board.spaces()).singleElement().satisfies(s -> assertThat(s.reserved()).isFalse());
     }
 
     @Test

@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.parking.config.WalletProperties;
 import com.parking.exception.BusinessException;
 import com.parking.exception.ErrorCode;
 import com.parking.repository.WalletRepository;
@@ -39,7 +40,7 @@ class WalletServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new WalletService(wallets, ledger, 100_000L); // max $1,000 per deposit
+        service = new WalletService(wallets, ledger, new WalletProperties(100_000L)); // max $1,000 per deposit
     }
 
     private static ErrorCode codeOf(Throwable e) {

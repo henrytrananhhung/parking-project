@@ -18,6 +18,7 @@ import com.parking.concurrency.ReservationStateCache.Facts;
 import com.parking.concurrency.ReservationStateCache.VehicleOwner;
 import com.parking.concurrency.ReservationStateCache.VehicleReservation;
 import com.parking.concurrency.SpaceLocks;
+import com.parking.config.ReservationPriceProperties;
 import com.parking.dto.response.DashboardResponse;
 import com.parking.dto.response.MyReservationResponse;
 import com.parking.dto.response.ReservationResponse;
@@ -52,13 +53,14 @@ public class ReservationService {
     private final ReservationStateCache stateCache;
     private final SpaceLocks spaceLocks;
     private final DbPermits dbPermits;
+    private final long priceCents;
     private final Counter answeredFromCache;
     private final Counter answeredByDatabaseRead;
     private final Counter reservationTransactions;
 
     public ReservationService(ReservationBookingService booking, ReservationRepository reservations,
             VehicleRepository vehicles, ReservationWindow window, ReservationStateCache stateCache,
-            SpaceLocks spaceLocks, DbPermits dbPermits, MeterRegistry meters) {
+            SpaceLocks spaceLocks, DbPermits dbPermits, ReservationPriceProperties price, MeterRegistry meters) {
         this.booking = booking;
         this.reservations = reservations;
         this.vehicles = vehicles;
@@ -66,6 +68,7 @@ public class ReservationService {
         this.stateCache = stateCache;
         this.spaceLocks = spaceLocks;
         this.dbPermits = dbPermits;
+        this.priceCents = price.priceCents();
         this.answeredFromCache = resolutions(meters, "cache");
         this.answeredByDatabaseRead = resolutions(meters, "database_read");
         this.reservationTransactions = resolutions(meters, "transaction");
@@ -250,7 +253,8 @@ public class ReservationService {
         List<SpaceStatusResponse> spaces = stateCache.occupancy(date).stream()
                 .map(row -> ReservationMapper.toSpaceStatus(row, userId))
                 .toList();
-        return new DashboardResponse(date, window.isOpen(), window.openTime().toString(), window.zone().getId(), spaces);
+        return new DashboardResponse(date, window.isOpen(), window.openTime().toString(), window.zone().getId(),
+                priceCents, spaces);
     }
 
     @Transactional(readOnly = true)

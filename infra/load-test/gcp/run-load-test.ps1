@@ -1961,7 +1961,11 @@ function Invoke-RaceDbChecks([string]$Out) {
     $tag = $null
     if ("$(Get-EnvValue "$Out.env.txt" 'users')" -match 'batch=(\S+)') { $tag = $Matches[1] }
     if (-not $tag) { throw "$(Split-Path $Out -Leaf).env.txt names no seed batch." }
-    $vars = @{ tag = $tag; racers = $racers; race_date = $info.Date; race_at = $info.RaceAtUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ') }
+    # The requirement's price ($10 per space per day), deliberately not read from the service: race-audit.sql checks
+    # every winner was charged exactly this, so a wrongly configured price fails the race.
+    $requiredPriceCents = 1000
+    $vars = @{ tag = $tag; racers = $racers; race_date = $info.Date; race_at = $info.RaceAtUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+        price_cents = $requiredPriceCents }
     Write-Host '== Race checks in PostgreSQL and Redis (race-audit.sql, race-holders.sql, the reservation cache; read-only)'
     Open-Tunnel -WithRedis
     try {

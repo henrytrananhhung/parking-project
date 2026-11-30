@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.parking.config.WalletProperties;
 import com.parking.entity.WalletTransactionEntity;
 import com.parking.exception.BusinessException;
 import com.parking.exception.ErrorCode;
@@ -21,11 +21,10 @@ public class WalletService {
     private final WalletTransactionRepository ledger;
     private final long maxDepositCents;
 
-    public WalletService(WalletRepository wallets, WalletTransactionRepository ledger,
-            @Value("${parking.wallet.max-deposit-cents}") long maxDepositCents) {
+    public WalletService(WalletRepository wallets, WalletTransactionRepository ledger, WalletProperties properties) {
         this.wallets = wallets;
         this.ledger = ledger;
-        this.maxDepositCents = maxDepositCents;
+        this.maxDepositCents = properties.maxDepositCents();
     }
 
     @Transactional(readOnly = true)

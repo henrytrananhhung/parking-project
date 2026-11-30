@@ -20,7 +20,12 @@
       />
       <button type="submit" class="primary" [disabled]="busy()">Deposit</button>
     </form>
-    <p class="hint">Up to $1,000 per deposit. A reservation costs $10 per day.</p>
+    <p class="hint">
+      Up to $1,000 per deposit.
+      @if (price(); as p) {
+        A reservation costs {{ p }} per day.
+      }
+    </p>
   </section>
 
   <section class="card">

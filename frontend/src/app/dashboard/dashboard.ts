@@ -31,6 +31,11 @@ export class DashboardPage {
   private pendingDeposit: { amount: number; key: string } | null = null;
 
   protected readonly availableCount = computed(() => this.board()?.spaces.filter((s) => !s.reserved).length ?? 0);
+  /** The reservation price from the server, e.g. "$10.00"; null until known (no board yet, or an older server). */
+  protected readonly price = computed(() => {
+    const cents = this.board()?.priceCents;
+    return typeof cents === 'number' ? dollars(cents) : null;
+  });
   protected readonly dollars = dollars;
 
   constructor() {
@@ -104,7 +109,8 @@ export class DashboardPage {
       this.fail('Register a vehicle first.');
       return;
     }
-    if (!confirm(`Reserve space ${space.id} on ${board.date} for ${vehicle.plate}? $10.00 will be deducted.`)) {
+    const charge = this.price() ?? 'The reservation price';
+    if (!confirm(`Reserve space ${space.id} on ${board.date} for ${vehicle.plate}? ${charge} will be deducted.`)) {
       return;
     }
     this.run(this.api.reserve(space.id, vehicle.id), (r) => {

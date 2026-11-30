@@ -204,8 +204,9 @@ class ApiHttpIT extends IntegrationTestSupport {
                 .satisfies(r -> assertThat(r).containsOnlyKeys("id", "spaceId", "date", "plate", "priceCents"));
 
         Map<String, Object> board = get("/api/spaces", token).getBody();
-        assertThat(board).containsOnlyKeys("date", "open", "opensAt", "timezone", "spaces")
-                .containsEntry("date", reservation.get("date")).containsEntry("open", true);
+        assertThat(board).containsOnlyKeys("date", "open", "opensAt", "timezone", "priceCents", "spaces")
+                .containsEntry("date", reservation.get("date")).containsEntry("open", true)
+                .containsEntry("priceCents", 1000);
         List<Map<String, Object>> spaces = (List<Map<String, Object>>) board.get("spaces");
         assertThat(spaces).hasSize(80)
                 .allSatisfy(s -> assertThat(s).containsOnlyKeys("id", "reserved", "plateSuffix", "mine"));
@@ -225,6 +226,20 @@ class ApiHttpIT extends IntegrationTestSupport {
         assertThat(response.getBody()).containsKeys("title", "status", "detail", "code")
                 .containsEntry("code", "INVALID_PLATE").containsEntry("title", "INVALID_PLATE")
                 .containsEntry("status", 400);
+    }
+
+    @Test
+    void insufficientBalanceIs409WithAGenericMessageAndChargesNothing() {
+        String token = register("short");
+        deposit(token, 5, UUID.randomUUID().toString());
+        Driver driver = new Driver(token, post("/api/vehicles", token, Map.of("plate", "SHORT01"), null).getBody().get("id"));
+
+        ResponseEntity<Map<String, Object>> response = reserve(driver, 12);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getBody()).containsEntry("code", "INSUFFICIENT_BALANCE")
+                .containsEntry("detail", "Insufficient balance.");
+        assertThat(balanceOf(token)).isEqualTo(500L);
     }
 
     private List<Map<String, Object>> getList(String path, String token) {

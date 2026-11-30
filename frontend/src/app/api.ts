@@ -28,6 +28,8 @@ export interface Dashboard {
   open: boolean;
   opensAt: string;
   timezone: string;
+  /** Optional: a server revision older than this field omits it (only while a deploy is rolling out). */
+  priceCents?: number;
   spaces: SpaceStatus[];
 }
 

@@ -21,6 +21,11 @@ param([Parameter(Mandatory = $true)][string]$BaseUrl)
 $ErrorActionPreference = 'Stop'
 $BaseUrl = $BaseUrl.TrimEnd('/')
 $script:failures = 0
+# The requirement's price ($10 per space per day), deliberately not read from the service: the checks below compare the
+# service's price and the amount charged with it, so a wrongly configured price fails the smoke test.
+$RequiredPriceCents = 1000
+$depositCents = 1500                                     # the $15 deposit below
+$afterChargeCents = $depositCents - $RequiredPriceCents  # $5 left: not enough for a second reservation
 
 # HttpClient (not Invoke-WebRequest): identical on Windows PowerShell 5.1 and PowerShell 7,
 # returns 4xx bodies (application/problem+json) without throwing.
@@ -120,6 +125,7 @@ Test-Check 'deposit retried with the same key -> applied once (1500)' ($depRetry
 # --- Dashboard ---
 $dash = Invoke-Api GET '/api/spaces' -Token $token
 Test-Check 'dashboard lists 80 spaces' ($dash.Status -eq 200 -and @($dash.Body.spaces).Count -eq 80)
+Test-Check "dashboard price = required price ($RequiredPriceCents cents)" ($dash.Body.priceCents -eq $RequiredPriceCents) "priceCents=$($dash.Body.priceCents)"
 Write-Host "  target date $($dash.Body.date), window open=$($dash.Body.open) (opens $($dash.Body.opensAt) $($dash.Body.timezone))"
 $free = @($dash.Body.spaces | Where-Object { -not $_.reserved } | Sort-Object id -Descending)
 
@@ -136,25 +142,25 @@ if (-not $dash.Body.open) {
 
     $ok = Invoke-Api POST '/api/reservations' @{ spaceId = $s1; vehicleId = $v1.Body.id } $token
     Test-Check "V1 reserves S1 -> 201" ($ok.Status -eq 201 -and $ok.Body.spaceId -eq $s1) "status=$($ok.Status) code=$($ok.Body.code)"
-    Test-Check 'exactly $10 deducted (1500 -> 500)' ((Get-Balance $token) -eq 500)
+    Test-Check "charged the required price once ($depositCents -> $afterChargeCents cents)" ($ok.Body.priceCents -eq $RequiredPriceCents -and (Get-Balance $token) -eq $afterChargeCents) "priceCents=$($ok.Body.priceCents)"
     $s1View = Get-Space $token $s1
     Test-Check 'S1 shows reserved, mine, last 3 plate chars' ($s1View.reserved -and $s1View.mine -and $s1View.plateSuffix -eq $plate1.Substring($plate1.Length - 3))
 
     $retry = Invoke-Api POST '/api/reservations' @{ spaceId = $s1; vehicleId = $v1.Body.id } $token
     Test-Check 'V1 -> S1 again (retry): same reservation' ($retry.Status -eq 201 -and $retry.Body.id -eq $ok.Body.id) "status=$($retry.Status) code=$($retry.Body.code)"
-    Test-Check '  not charged twice' ((Get-Balance $token) -eq 500)
+    Test-Check '  not charged twice' ((Get-Balance $token) -eq $afterChargeCents)
 
     $e1 = Invoke-Api POST '/api/reservations' @{ spaceId = $s1; vehicleId = $v2.Body.id } $token
     Test-Check 'V2 -> S1: SPACE_ALREADY_RESERVED' ($e1.Status -eq 409 -and $e1.Body.code -eq 'SPACE_ALREADY_RESERVED') "code=$($e1.Body.code)"
-    Test-Check '  balance unchanged' ((Get-Balance $token) -eq 500)
+    Test-Check '  balance unchanged' ((Get-Balance $token) -eq $afterChargeCents)
 
     $e2 = Invoke-Api POST '/api/reservations' @{ spaceId = $s2; vehicleId = $v1.Body.id } $token
     Test-Check 'V1 -> S2: VEHICLE_ALREADY_RESERVED' ($e2.Status -eq 409 -and $e2.Body.code -eq 'VEHICLE_ALREADY_RESERVED') "code=$($e2.Body.code)"
-    Test-Check '  balance unchanged, S2 still free' ((Get-Balance $token) -eq 500 -and -not (Get-Space $token $s2).reserved)
+    Test-Check '  balance unchanged, S2 still free' ((Get-Balance $token) -eq $afterChargeCents -and -not (Get-Space $token $s2).reserved)
 
     $e3 = Invoke-Api POST '/api/reservations' @{ spaceId = $s2; vehicleId = $v2.Body.id } $token
     Test-Check 'V2 -> S2: INSUFFICIENT_BALANCE' ($e3.Status -eq 409 -and $e3.Body.code -eq 'INSUFFICIENT_BALANCE') "code=$($e3.Body.code)"
-    Test-Check '  balance unchanged, S2 still free (rolled back)' ((Get-Balance $token) -eq 500 -and -not (Get-Space $token $s2).reserved)
+    Test-Check '  balance unchanged, S2 still free (rolled back)' ((Get-Balance $token) -eq $afterChargeCents -and -not (Get-Space $token $s2).reserved)
 
     $mine = @((Invoke-Api GET '/api/reservations/me' -Token $token).Body)
     Test-Check 'my reservations: exactly one, on S1' ($mine.Count -eq 1 -and $mine[0].spaceId -eq $s1)

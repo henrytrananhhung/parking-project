@@ -1,8 +1,13 @@
 package com.parking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +18,10 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -22,9 +31,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * V4 on a database that already holds data written under the earlier schema versions: nothing is lost or changed,
- * and the new keys, constraints and identity are in place. Runs Flyway directly on its own container, step by step
- * (V2, data, V3, data, V4), independent of the Spring context.
+ * V4 and V5 on a database that already holds data written under the earlier schema versions: nothing is lost or
+ * changed, and the new keys, constraints and identity are in place. Runs Flyway directly on its own container, step by
+ * step (V2, data, V3, data, V4, V5), independent of the Spring context.
  */
 class MigrationIT {
 
@@ -46,6 +55,7 @@ class MigrationIT {
     private static JdbcClient jdbc;
     private static Map<String, String> beforeV4;
     private static Map<String, String> afterV4;
+    private static Map<String, String> afterV5;
 
     @BeforeAll
     static void migrateADatabaseThatAlreadyHoldsData() {
@@ -83,6 +93,8 @@ class MigrationIT {
         beforeV4 = snapshot();
         migrateTo("4");
         afterV4 = snapshot();
+        migrateTo("5");
+        afterV5 = snapshot();
     }
 
     @AfterAll
@@ -97,6 +109,7 @@ class MigrationIT {
         assertThat(beforeV4.get("reservations")).startsWith("82:");
         assertThat(beforeV4.get("wallet_transactions")).startsWith("86:");
         assertThat(afterV4).isEqualTo(beforeV4);
+        assertThat(afterV5).isEqualTo(beforeV4);
     }
 
     @Test
@@ -159,6 +172,66 @@ class MigrationIT {
     }
 
     @Test
+    void moneyColumnsAreNotNullAndCarryTheSignChecks() {
+        assertThat(column("reservations", "price_cents")).startsWith("bigint NO ");
+        assertThat(column("wallet_transactions", "amount_cents")).startsWith("bigint NO ");
+        assertThat(column("wallet_transactions", "type")).startsWith("character varying NO ");
+        assertThat(constraints("reservations")).contains("ck_reservations_price_positive CHECK ((price_cents > 0))");
+        assertThat(constraints("wallet_transactions"))
+                .anySatisfy(c -> assertThat(c).startsWith("ck_wallet_transactions_amount_sign CHECK"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1000 })
+    void reservationPriceMustBePositive(int priceCents) {
+        assertThatThrownBy(() -> execute("INSERT INTO reservations (space_id, vehicle_id, user_id, reservation_date,"
+                + " price_cents) SELECT 2, id, user_id, DATE '2026-03-01', " + priceCents
+                + " FROM vehicles WHERE plate = 'ALICE01'"))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_reservations_price_positive");
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "DEPOSIT, 0", "DEPOSIT, -500", "RESERVATION, 0", "RESERVATION, 1000" })
+    void ledgerAmountMustHaveTheSignOfItsType(String type, int amountCents) {
+        assertThatThrownBy(() -> execute(ledgerEntry(type, amountCents)))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("ck_wallet_transactions_amount_sign");
+    }
+
+    @Test
+    void validAmountsAreStillAccepted() {
+        new TransactionTemplate(new DataSourceTransactionManager(dataSource)).executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            assertThatCode(() -> execute(
+                    reservation("ALICE01", 2, "2026-03-01"),
+                    ledgerEntry("DEPOSIT", 1),
+                    ledgerEntry("RESERVATION", -1000))).doesNotThrowAnyException();
+        });
+    }
+
+    /**
+     * Rollback compatibility: the previous Cloud Run revision (whose jar has V1-V4 only) runs Flyway at startup
+     * against a database already at V5. With Flyway's defaults (Spring Boot sets no other), an applied migration the
+     * jar does not know is ignored, so validation passes and nothing is migrated: that revision still starts.
+     */
+    @Test
+    void thePreviousRevisionStillStartsOnAV5Database(@TempDir Path previousJar) throws IOException {
+        for (String script : List.of("V1__schema.sql", "V2__seed_parking_spaces.sql", "V3__deposit_idempotency_key.sql",
+                "V4__entity_id_and_version.sql")) {
+            try (InputStream in = MigrationIT.class.getResourceAsStream("/db/migration/" + script)) {
+                Files.copy(in, previousJar.resolve(script));
+            }
+        }
+        Flyway previous = Flyway.configure().dataSource(dataSource)
+                .locations("filesystem:" + previousJar.toAbsolutePath().toString().replace('\\', '/')).load();
+
+        assertThatCode(previous::validate).doesNotThrowAnyException();
+        assertThat(previous.migrate().migrationsExecuted).isZero();
+        assertThat(previous.info().current().getVersion().getVersion()).isEqualTo("5");
+    }
+
+    @Test
     void nextGeneratedSpaceIdContinuesAfterTheSeededSpaces() {
         Long next = new TransactionTemplate(new DataSourceTransactionManager(dataSource)).execute(status -> {
             status.setRollbackOnly();
@@ -180,6 +253,13 @@ class MigrationIT {
     private static String reservation(String plate, int spaceId, String date) {
         return "INSERT INTO reservations (space_id, vehicle_id, user_id, reservation_date, price_cents) SELECT "
                 + spaceId + ", id, user_id, DATE '" + date + "', 1000 FROM vehicles WHERE plate = '" + plate + "'";
+    }
+
+    /** One ledger row for alice; deposits carry an idempotency key (V3 requires one on new deposits). */
+    private static String ledgerEntry(String type, int amountCents) {
+        return "INSERT INTO wallet_transactions (user_id, type, amount_cents, idempotency_key) SELECT id, '" + type
+                + "', " + amountCents + ", " + ("DEPOSIT".equals(type) ? "gen_random_uuid()" : "NULL")
+                + " FROM users WHERE username = 'alice'";
     }
 
     private static String charges(String date) {

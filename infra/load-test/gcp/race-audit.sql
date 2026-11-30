@@ -6,7 +6,9 @@
 --   race_at    the race moment (ISO, UTC); charges and reservations since 30 s before it (clock differences between the
 --              generator and the service) belong to the race. Nobody reserves in the 30 s before it: the racers only
 --              get ready (GET /api/wallet), and the lot was checked empty.
--- One row per check: item | actual | expected (the script compares the two). Money in cents: $10 = 1000. Charges are
+--   price_cents the price the requirement sets ($10 per space per day = 1000), passed by the script and deliberately
+--              not read from the service: a wrongly configured price must fail these checks.
+-- One row per check: item | actual | expected (the script compares the two). Money in cents. Charges are
 -- RESERVATION ledger rows; deposits (the seed's, possibly seconds before the race) are not charges.
 WITH params AS (
     SELECT :'race_date'::date AS d, (:'race_at')::timestamptz - interval '30 seconds' AS since, (:racers)::int AS n
@@ -47,11 +49,12 @@ UNION ALL
 SELECT 'racer reservations for another date made since the race', count(*)::text, '0'
 FROM reservations r, params p WHERE r.user_id IN (SELECT id FROM racer) AND r.reservation_date <> p.d AND r.created_at >= p.since
 UNION ALL
-SELECT 'winners charged exactly once, $10, for their reservation', count(*)::text, (SELECT count(*) FROM winner)::text
+SELECT 'winners charged exactly once, $' || to_char((:price_cents)::bigint / 100.0, 'FM999999990.00')
+           || ', for their reservation', count(*)::text, (SELECT count(*) FROM winner)::text
 FROM winner w
 WHERE (SELECT count(*) FROM wallet_transactions t WHERE t.reservation_id = w.reservation_id) = 1
   AND EXISTS (SELECT 1 FROM wallet_transactions t WHERE t.reservation_id = w.reservation_id AND t.user_id = w.user_id
-              AND t.type = 'RESERVATION' AND t.amount_cents = -1000)
+              AND t.type = 'RESERVATION' AND t.amount_cents = -(:price_cents)::bigint)
 UNION ALL
 SELECT 'winners with another charge since the race', count(DISTINCT t.user_id)::text, '0'
 FROM new_ledger t JOIN winner w ON w.user_id = t.user_id
@@ -60,5 +63,5 @@ UNION ALL
 SELECT 'losers charged since the race', count(DISTINCT t.user_id)::text, '0'
 FROM new_ledger t WHERE t.user_id IN (SELECT user_id FROM loser) AND t.type = 'RESERVATION'
 UNION ALL
-SELECT 'losers with a balance below $10', count(*)::text, '0'
-FROM wallets w WHERE w.user_id IN (SELECT user_id FROM loser) AND w.balance_cents < 1000;
+SELECT 'losers with a balance below $' || to_char((:price_cents)::bigint / 100.0, 'FM999999990.00'), count(*)::text, '0'
+FROM wallets w WHERE w.user_id IN (SELECT user_id FROM loser) AND w.balance_cents < (:price_cents)::bigint;
