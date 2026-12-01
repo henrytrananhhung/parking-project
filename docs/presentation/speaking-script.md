@@ -1,5 +1,7 @@
 # Speaking script
 
+> **Out of date for the 2 Dec talk.** The final speaking notes, demo commands and checkpoints are the speaker notes in `parking-presentation.pptx` (Presenter View), updated on 1 Dec: 18 main slides, appendix on slides 19–47. This file still shows the 30 Nov version (13 main slides).
+
 > Generated from `build/notes.js` by `build/build-deck.js`; the same notes are in the PowerPoint speaker notes (Presenter View).
 > Edit `build/notes.js` and rebuild, so the two never drift apart.
 

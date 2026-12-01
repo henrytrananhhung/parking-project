@@ -2,7 +2,7 @@
 
 **Video:** [01-functional-demo.mp4](01-functional-demo.mp4) · 2:18 · 1920×1080 · H.264 · silent, with on-screen captions.
 
-**Where it fits:** slide 5, *Live Demo 1: Application Functionality*. Play it full screen and speak over it, or keep it as the fallback for the live demo. It runs 18 s longer than the 2:00 slot; if you are behind, skip the lines marked *(optional)*.
+**Where it fits:** slide 8, *Demo 1: Application Functionality*. Play it full screen and speak over it; the local app is the backup. It runs 18 s longer than the 2:00 slot; if you are behind, skip the lines marked *(optional)*.
 
 **What the audience sees:** the real application (production Angular build and Spring Boot backend) on a local, isolated environment with synthetic data. Captions are in the left margin. The **simulated business clock** is in the right margin: it shows the time the backend reads (Asia/Ho_Chi_Minh, UTC+07:00). The operating system clock is never changed.
 
@@ -33,7 +33,7 @@ About 245 spoken words at 130 words per minute, so you have room to pause. Times
 | 1:48 | "This vehicle already has a reservation for that date." Balance still $10.00 | "No. It is one space per vehicle per day, and again there is no charge." |
 | 1:54 | **13 · Another driver.** Log out → `demo.driver2` logs in; balance **$50.00** | "Finally, a second driver logs in. This driver has fifty dollars and a car." |
 | 2:03 | Space 15 is red **…345** (zoom); the cursor shows *not allowed*; the click does nothing | "For this driver, space 15 is red and disabled. First come, first served." |
-| 2:10 | End card: the five rules | "That is the product and its rules. Now, why is eight o'clock the hard part?" → **next slide (6)** |
+| 2:10 | End card: the five rules | "That is the product and its rules. Now, why is eight o'clock the hard part?" → **next slide (9)** |
 
 *(optional)* If you have time at 0:45, add: "The API checks the same rule, so a script cannot book early."
 
@@ -43,7 +43,7 @@ About 245 spoken words at 130 words per minute, so you have room to pause. Times
 - **"Is the confirmation dialog real?"** The app uses the browser's own `confirm()` dialog. A page recording cannot capture native browser dialogs, so the recorder draws it again on screen with the exact text the app produced, and then accepts the real dialog.
 - **"Why press F5 at 8 PM?"** The board also refreshes by itself every 15 seconds. The refresh in the video only avoids that wait.
 - **"Is the before-8-PM check only in the browser?"** No. The browser shows the message because the server sends `open: false` with the board. A direct API call before 20:00 gets HTTP 409 `RESERVATION_CLOSED`. The integration test `ReservationWindowIT` covers this; the video does not show it.
-- **"What if two drivers click space 15 at the same moment?"** The database and the Redis lock make sure only one of them wins. That is the next part of the talk (slides 6–8) and Demo 2.
+- **"What if two drivers click space 15 at the same moment?"** The database and the Redis lock make sure only one of them wins. That is the next part of the talk (slides 9–11) and Demo 2.
 - **"Is this the deployed app?"** No. It is the same code and the production UI build, running on my laptop with throwaway PostgreSQL 17 and Redis 7.2 containers. Demo 3 shows Google Cloud.
 
 ## Record it again

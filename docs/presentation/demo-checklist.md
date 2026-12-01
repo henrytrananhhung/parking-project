@@ -1,5 +1,7 @@
 # Demo and rehearsal checklist
 
+> **Superseded for the 2 Dec talk.** Use the speaker notes of `parking-presentation.pptx`: the GCP preparation (status, start, seed, reset -MinInstances 3, preflight) and the after-talk cleanup are on slides 12 and 18. The checklist below belongs to the older demo plan and slide numbers.
+
 Tick these off before the presentation. Commands marked **GCP** change or read the live project: run them yourself (they are not part of the talk). Details for each demo: [demo-guide.md](demo-guide.md).
 
 ## 2–3 days before

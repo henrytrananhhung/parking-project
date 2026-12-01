@@ -1,5 +1,7 @@
 # Demo guide
 
+> **Superseded for the 2 Dec talk.** The final demo plan is in the speaker notes of `parking-presentation.pptx`: Demo 1 = Video 01 (slide 8); Demo 2 = live GCP race + Video 02 (slide 12); Demo 3 = reset and `run-prepared` on GCP + Video 03 (slide 13), with exact commands, checkpoints and fallbacks. The guide below describes the older plan (Cloud Run click demo, laptop race, Console tour).
+
 Three live demos for the probation presentation: what to show, the exact commands, what you should see, what to say, and what to do if something breaks. Prepare everything with [demo-checklist.md](demo-checklist.md) first.
 
 Each demo has its own dark **live demo slide** (slides 5, 9 and 12), which stays on the projector until you switch to the demo. The speaker notes of that slide (Presenter View) carry the same sequence in short form: preparation, the opening to say on the slide, the switch, steps, commands, what to say while it runs, expected result, fallback, when to return to PowerPoint and the transition to the next slide.

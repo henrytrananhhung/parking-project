@@ -4,7 +4,7 @@
 
 **What it is:** a new live run on Google Cloud, recorded on **1 December 2026** at 09:08–09:14 Asia/Ho_Chi_Minh, named `race-1000-video02`. It is not the historical `race-1000-vm` from 29 November. Every number on screen comes from this run's own files, listed under [The facts of this run](#the-facts-of-this-run).
 
-**Where it fits:** after the concurrency slides (6–8), in place of the live laptop race (Demo 2, slide 9), or as its fallback. Speak at about 130 words per minute. Each "Say" line fits its scene.
+**Where it fits:** Live Demo 2 (slide 12, after the concurrency slides 9–11): played while today's live race runs on GCP, and its fallback. Speak at about 130 words per minute. Each "Say" line fits its scene.
 
 ## Timeline
 
@@ -110,7 +110,7 @@
 ## If asked
 
 - **"Is this really first come, first served?"** It is per space. Requests for the same space are served in the order Redis received their fair-lock requests, across instances. If the first in line cannot pay, the next one gets the space. The integration tests prove this deterministically. There is no order across spaces, and nothing is ordered before a request reaches the lock (network, load balancing). The request-log figure (55 of 80) is an observation, not a proof.
-- **"Why 1.7 seconds per click?"** The 1,000 requests all arrived inside 41 ms. The report does not break that time down. By design, requests for a space wait in line for its lock, and reservations share a global budget of 10 permits, so they queue rather than fail. The result: 0 errors, 0 retries.
+- **"Why 1.7 seconds per click?"** The 1,000 requests all arrived inside 41 ms. The report does not break that time down. By design, requests for a space wait in line for its lock, and reservations share a global budget of 10 permits, so they queue rather than fail. The result: 0 errors, 0 busy (503) retries.
 - **"Why 8 instances after the race?"** The race was over in 3.7 seconds, inside one Monitoring minute. The 3 minimum instances handled it, and Cloud Run added instances only in the following minute.
 - **"Why is it not at 8 PM?"** The demo profile keeps booking open on GCP, so a race can be recorded any time. The 20:00 rule is the same code, shown in Video 01 and covered by tests.
 - **"Is the terminal real?"** It is the run's own output, replayed from its timestamped log at real speed. Waits are fast-forwarded and labelled. Upload progress, SSH notices, the k6 summary and the report printout are collapsed into labelled lines; the report is shown next. The full log is in `raw/race-1000-video02/race.terminal.log`.

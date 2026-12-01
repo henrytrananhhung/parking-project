@@ -1,5 +1,7 @@
 # Mentor Q&A preparation
 
+> **Slide numbers below are from the 30 Nov deck.** In the final deck (1 Dec) the main talk has 18 slides and the appendix is A1–F5 = slides 20–47 (index on slide 19). The backup Q&A in the speaker notes uses the new numbers and the corrected wording (for example p99 ≤ 1.32 s, "no booking transaction" rather than "no SQL").
+
 Likely questions with short answers. Each answer points to the main slide (1–13; live demos on 5, 9 and 12), the appendix slide (A1–F5 = slides 15–42; index on slide 14) or the document that supports it; the shortest versions are also in the PowerPoint notes under "IF ASKED". Answer in two or three sentences first; offer the detail only if asked.
 
 ## Architecture and design

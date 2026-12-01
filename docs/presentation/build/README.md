@@ -1,5 +1,7 @@
 # Rebuilding the presentation
 
+> **Do not run `build.sh` before porting the hand edits.** `parking-presentation.pptx` is no longer the output of this generator. It was edited in PowerPoint on 30 Nov (new slide 5, Demo 3 moved), then on 1 Dec by a script (four new main slides copied from existing ones, 18 main slides plus the appendix on 19–47, new demo slide text, corrected figures, rewritten speaker notes). A rebuild would discard all of that. `notes.js`, `build-deck.js` and `evidence.json` still describe the 30 Nov version (for example, `evidence.json` still has 1,492 in `minutes[3].rps` and the old test dates).
+
 The deck is generated, so content and numbers stay traceable:
 
 | File | Role |
