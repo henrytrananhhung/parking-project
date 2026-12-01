@@ -1,0 +1,9 @@
+{
+  "step": "verify",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 verify",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T03:07:13.342525+00:00",
+  "ended": "2026-12-01T03:07:27.512039+00:00",
+  "exitCode": 0,
+  "seconds": 14.2
+}

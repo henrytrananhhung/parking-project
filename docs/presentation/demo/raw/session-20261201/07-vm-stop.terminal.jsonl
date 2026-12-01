@@ -1,0 +1,5 @@
+{"t": 1796095643.362, "line": "== Stopping lt-k6"}
+{"t": 1796095645.194, "line": "  Stopping instance(s) lt-k6..."}
+{"t": 1796095661.817, "line": "  ..................................................................................done."}
+{"t": 1796095661.857, "line": "  Updated [https://compute.googleapis.com/compute/v1/projects/parking-project-demo-2026/zones/asia-southeast1-c/instances/lt-k6]."}
+{"t": 1796095662.024, "line": "== lt-k6 stopped: no vCPU or memory charge; its 20 GB disk is still billed (about $2-3 a month). End of the project: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 delete"}

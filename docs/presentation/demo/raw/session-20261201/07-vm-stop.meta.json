@@ -1,0 +1,9 @@
+{
+  "step": "07-vm-stop",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 stop -Force",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T03:27:20.771613+00:00",
+  "ended": "2026-12-01T03:27:42.038725+00:00",
+  "exitCode": 0,
+  "seconds": 21.3
+}

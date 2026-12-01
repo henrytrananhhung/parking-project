@@ -1,0 +1,31 @@
+{"t": 1796093119.753, "line": "== gcloud: account <account hidden>, project parking-project-demo-2026"}
+{"t": 1796093119.86, "line": "== k6: k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)"}
+{"t": 1796093119.96, "line": "== psql: C:\\Program Files\\PostgreSQL\\19\\bin\\psql.exe"}
+{"t": 1796093122.239, "line": "== Cloud Run parking-reservation"}
+{"t": 1796093122.243, "line": "    https://parking-reservation-b34av3twqa-as.a.run.app, revision parking-reservation-00035-8s6, profiles gcp,demo"}
+{"t": 1796093122.249, "line": "    2 vCPU, 2Gi, concurrency 200, instances min 3 max 10 (revision level: /10), CPU throttling true"}
+{"t": 1796093122.251, "line": "    M3 deployed (REDIS_ADDRESS set): True; DB_POOL_SIZE=10, permits=10"}
+{"t": 1796093124.145, "line": "== Cloud SQL parking-db: tier=db-custom-2-7680 flags=max_connections=300"}
+{"t": 1796093126.136, "line": "== Memorystore parking-redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction"}
+{"t": 1796093126.137, "line": "== Cloud Build for run -InGcp (asia-southeast1, bucket gs://parking-project-demo-2026-loadtest)"}
+{"t": 1796093145.208, "line": "    build service account: <account hidden>"}
+{"t": 1796093145.211, "line": "    ready: the account can read the staged source and upload the results (project and bucket IAM)"}
+{"t": 1796093145.211, "line": "== Through the bastion (read-only)"}
+{"t": 1796093148.843, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379"}
+{"t": 1796093158.417, "line": ""}
+{"t": 1796093158.417, "line": "item                                       value"}
+{"t": 1796093158.417, "line": "----                                       -----"}
+{"t": 1796093158.417, "line": "load-test users                            5000 "}
+{"t": 1796093158.417, "line": "load-test vehicles                         5000 "}
+{"t": 1796093158.417, "line": "load-test ledger rows                      5000 "}
+{"t": 1796093158.417, "line": "load-test reservations                     none "}
+{"t": 1796093158.418, "line": "all reservations for tomorrow (2026-12-02) 0    "}
+{"t": 1796093158.418, "line": "other users                                9    "}
+{"t": 1796093158.418, "line": "other vehicles                             12   "}
+{"t": 1796093158.418, "line": "other reservations                         0    "}
+{"t": 1796093158.418, "line": "other ledger rows                          9    "}
+{"t": 1796093158.418, "line": "other balances (cents)                     90000"}
+{"t": 1796093160.254, "line": "  redis: PING -> +PONG"}
+{"t": 1796093160.463, "line": "== Load-test users (D:\\parking-project\\infra\\load-test\\gcp\\.session\\users.json)"}
+{"t": 1796093160.559, "line": "    batch 20261201-020131: 5000 users on https://parking-reservation-b34av3twqa-as.a.run.app; tokens valid for 11.3 more hours"}
+{"t": 1796093161.277, "line": "== Lot ready: 2026-12-02: 80/80 spaces free, reservation window open: True"}

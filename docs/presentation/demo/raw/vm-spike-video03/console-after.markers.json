@@ -1,0 +1,57 @@
+{
+  "markers": [
+    {
+      "at": 0.25,
+      "label": "top"
+    },
+    {
+      "at": 5.44,
+      "label": "requests"
+    },
+    {
+      "at": 11.15,
+      "label": "latency"
+    },
+    {
+      "at": 15.87,
+      "label": "instances"
+    },
+    {
+      "at": 22.97,
+      "label": "concurrency"
+    },
+    {
+      "at": 27.11,
+      "label": "cpu"
+    },
+    {
+      "at": 31.84,
+      "label": "memory"
+    },
+    {
+      "at": 36.02,
+      "label": "sql"
+    },
+    {
+      "at": 40.73,
+      "label": "sqlcpu"
+    },
+    {
+      "at": 44.92,
+      "label": "redis"
+    },
+    {
+      "at": 49.13,
+      "label": "redisclients"
+    }
+  ],
+  "captured": "2026-12-01T03:18:28.263783+00:00",
+  "url": "https://console.cloud.google.com/monitoring/dashboards/builder/e0d2af4a-98d4-43a0-9917-30af64ea532c;startTime=2026-12-01T02:54:00Z;endTime=2026-12-01T03:07:00Z;filters=type:rlabel,key:service_name,val:parking-reservation%2Btype:rlabel,key:revision_name,val:parking-reservation-00035-8s6%2Btype:rlabel,key:database_id%2Btype:rlabel,key:instance_id?project=parking-project-demo-2026",
+  "start": "2026-12-01T02:54:00Z",
+  "end": "2026-12-01T03:07:00Z",
+  "rangeShown": "9:54\u202fAM - 10:07\u202fAM",
+  "revisionChip": "revision_name: parking-reservation-00035-8s6",
+  "revision": "parking-reservation-00035-8s6",
+  "revisionFilterSet": true,
+  "seconds": 53.46824049949646
+}

@@ -1,0 +1,9 @@
+{
+  "step": "run-prepared",
+  "command": "infra/load-test/vm-gcp/vm-spike-test.ps1 run-prepared vm-spike-video03",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T02:58:19.107814+00:00",
+  "ended": "2026-12-01T03:06:49.984554+00:00",
+  "exitCode": 0,
+  "seconds": 510.9
+}

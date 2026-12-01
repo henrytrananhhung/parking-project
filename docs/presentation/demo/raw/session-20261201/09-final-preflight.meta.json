@@ -1,0 +1,9 @@
+{
+  "step": "09-final-preflight",
+  "command": "infra/load-test/gcp/run-load-test.ps1 preflight",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T03:27:53.388395+00:00",
+  "ended": "2026-12-01T03:28:32.753657+00:00",
+  "exitCode": 0,
+  "seconds": 39.4
+}

@@ -5,12 +5,12 @@ How the two technical demo videos are captured from real runs on Google Cloud an
 | Video | Story | Output | Script |
 |---|---|---|---|
 | 02 | Board before → race configuration → 1,000-user race → results and FCFS evidence → board after → database audit | `02-concurrency-demo.mp4` | [record-02-concurrency-demo.ps1](record-02-concurrency-demo.ps1) |
-| 03 | Cloud Run configuration → instances before → spike configuration → 1,500 req/s × 180 s → results → Cloud Monitoring → database audit | `03-performance-demo.mp4` | [record-03-performance-demo.ps1](record-03-performance-demo.ps1) |
+| 03 | Cloud Run configuration → instances before → prepared spike configuration → 20 s read-only preparation (not measured) → 1,500 req/s × 180 s → results → Cloud Monitoring → database audit | `03-performance-demo.mp4` | [record-03-performance-demo.ps1](record-03-performance-demo.ps1) |
 
 ## What is real and what is added
 
 - **Every number on screen comes from the run's own files.** That includes the terminal output, the report, the audit, the k6 dashboard export, the live app and the GCP Console. If a required file is missing, the render stops; nothing is filled in.
-- **The tests are the existing ones, unchanged.** The race is `vm-load-test.ps1 race`. The spike is `vm-spike-test.ps1 run`: the 70/20/10 workload at 1,500 requests/s for 180 s with 4,000 VUs. The audit is `booking-audit.sql`, run through `verify`. No new load-testing framework is used.
+- **The tests are the existing ones, unchanged.** The race is `vm-load-test.ps1 race`. The spike is `vm-spike-test.ps1 run-prepared`: its built-in 20 s read-only preparation (200/s, 50 VUs, GET /api/spaces and GET /api/wallet, a separate k6 process, reported in section P and never counted), then the measured 70/20/10 workload at 1,500 requests/s for 180 s with 4,000 VUs. Not `run`. The audit is `booking-audit.sql`, run through `verify`. No new load-testing framework is used.
 - **The terminal is replayed, not screen-recorded.** [tools/capture_run.py](tools/capture_run.py) runs the existing command in a child PowerShell and stores every output line with its timestamp. The video replays those lines in a terminal panel at their real spacing. Waits longer than 1.5 s are compressed to about 1 s and labelled `⏩ FAST-FORWARD xN`. The header always shows the real elapsed run time.
 - **Live clips** are captured with Playwright at 1464×1080. A 456-pixel caption column is added beside them, in the same style as Video 01.
   - The app is opened as a seeded load-test user: the token is injected, nothing is typed, and only GET requests are made.
@@ -50,12 +50,14 @@ How the two technical demo videos are captured from real runs on Google Cloud an
 .\infra\load-test\vm-gcp\vm-spike-test.ps1 reset -MinInstances 3 # removes the race's reservations (refunded), clears their Redis cache,
                                                                  # NEW REVISION (same image and settings, env stamp only) to replace the instances
 
-# 4. Video 03
+# 4. Video 03 (record-03 reset = the reset of step 3, with its output kept in raw\vm-spike-video03\)
 .\docs\presentation\demo\record-03-performance-demo.ps1 login          # once: sign in to Google in the Chrome window, then close it
 .\docs\presentation\demo\record-03-performance-demo.ps1 preflight      # GCP read
-.\docs\presentation\demo\record-03-performance-demo.ps1 console-before # GCP read: the dashboard, last hour (instances now)
-.\docs\presentation\demo\record-03-performance-demo.ps1 spike          # GCP COST: 180 s at 1,500/s + collect (~6 min)
-.\docs\presentation\demo\record-03-performance-demo.ps1 console-after  # GCP read: waits until 6 min after the run, then the dashboard
+.\docs\presentation\demo\record-03-performance-demo.ps1 console-before # GCP read: the dashboard, last 20 min, the revision to be tested
+.\docs\presentation\demo\record-03-performance-demo.ps1 run-prepared   # GCP COST: vm-spike-test.ps1 run-prepared NAME: 20 s preparation,
+                                                                       # 180 s at 1,500/s, then collect (~6 min)
+.\docs\presentation\demo\record-03-performance-demo.ps1 console-after  # GCP read: polls the Monitoring API until every recorded panel
+                                                                       # has points to the end of the range, then the dashboard
 .\docs\presentation\demo\record-03-performance-demo.ps1 verify         # GCP read
 .\docs\presentation\demo\record-03-performance-demo.ps1 evidence       # local
 
@@ -72,13 +74,13 @@ Remove-Item -Recurse .\docs\presentation\demo\.work\chrome-gcp    # forget the r
 Notes:
 - **Before the reset in step 3, every Video 02 step must be done.** The reset frees the lot, after which the board and the audit can no longer show the race's result. `reset` itself refuses until the race was audited.
 - **Why the reset creates a revision.** Each instance keeps a sold-out date in memory (`ReservationStateCache`), and only new instances forget it. This is the existing benchmark procedure, not something added for the videos.
-- **Minimum instances.** The spike's guard requires exactly 3 (`vm-spike-test.ps1 run` checks it). The README's race used 4. These videos use 3 for both, so the scaling setting does not change between the two tests.
+- **Minimum instances.** The spike's guard requires exactly 3 (`vm-spike-test.ps1 run-prepared` checks it). The README's race used 4. These videos use 3 for both, so the scaling setting does not change between the two tests.
 - **The race moment simulates 8 PM.** The GCP service runs the `demo` profile, which keeps the booking window open all day. The 20:00 rule itself is shown in Video 01 and proven by `ReservationWindowTest` and `ReservationWindowIT`.
 
 ## Estimated cost of one session (estimate, not a quote)
 
 - **Load-test VM:** n2-standard-4 for about 1.5 h, about $0.40.
-- **Cloud Run:** 3 minimum instances for about 1.5 h, plus the spike's extra instances and about 300,000 requests: roughly $1. That assumes CPU stays allocated, as in the last recorded configuration.
+- **Cloud Run:** 3 minimum instances for about 1.5 h, plus the spike's extra instances and about 300,000 requests: roughly $1. On 1 Dec CPU throttling is on (CPU only while serving requests), which costs less than that estimate.
 - **Cloud SQL and Memorystore** run anyway.
 - **Total extra:** about **$1–2**.
 
@@ -89,7 +91,8 @@ Notes:
   - `*.mp4` / `.png` / `.markers.json`: the live clips, without captions;
   - `*.board.json`: the API's answer for the board;
   - `results/`: copies of the run's own result files (report, audit, k6 log including dropped iterations and warnings, Monitoring CSV, k6 dashboard export).
-- The originals stay in `infra/load-test/vm-gcp/results/` and `results/spike/`.
+- The originals stay in `infra/load-test/vm-gcp/results/` and `results/prepared-spike/`.
+- `raw/vm-spike-video03/monitoring-ready.json`: the Cloud Monitoring API check made before the Console was recorded (each panel's latest point and the minute it had to reach).
 - `.work/render/NAME/`: the render's intermediate segments (scratch).
 - `02-concurrency-demo.mp4`, `03-performance-demo.mp4`: 1920×1080, H.264 High, 30 fps, BT.709, no audio.
 

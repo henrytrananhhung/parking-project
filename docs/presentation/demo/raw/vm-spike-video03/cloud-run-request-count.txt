@@ -1,0 +1,36 @@
+Cloud Run request counts for the Video 03 run (vm-spike-video03): where the 12 client-side timeouts went
+=========================================================================================================
+
+Query (read-only, Cloud Monitoring API timeSeries.list, made on 2026-12-01 after the session cleanup, about 03:45 UTC):
+  filter      resource.type="cloud_run_revision" AND resource.labels.service_name="parking-reservation"
+              AND resource.labels.revision_name="parking-reservation-00035-8s6"
+              AND metric.type="run.googleapis.com/request_count"
+  interval    2026-12-01T02:50:00Z - 2026-12-01T03:20:00Z
+  aggregation alignmentPeriod 60s, perSeriesAligner ALIGN_DELTA, crossSeriesReducer REDUCE_SUM, groupBy metric.labels.response_code
+The query output itself was not saved; cloud-run-request-count.csv holds its non-zero points, copied from the output as it
+was printed in the session (every other minute from 02:51 to 03:20 was 0). This file was written at 2026-12-01T04:03Z.
+
+Totals by response code (Cloud Run):  200 = 84,591   201 = 118   409 = 187,691   total = 272,400
+
+Everything the run sent to this revision (results/vm-spike-video03.report.txt):
+  measured run, sent (section C)                         268,394   (includes the 12 that k6 reported as "request timeout")
+  preparation, sent (section P)                            4,001
+  preparation setup + teardown reads (section P)               2
+  measured run k6 setup + teardown (section B)                 2
+  lot check from the operator's machine (section B)            1
+  total                                                  272,400   = Cloud Run's total: all 12 timed-out requests were received
+
+Answers k6 received vs answers Cloud Run sent:
+  201  k6: 117 (reserve success, section C)      Cloud Run: 118      difference 1
+  409  k6: 187,680 (business rejections, F)      Cloud Run: 187,691  difference 11
+  200  k6: 53,637 spaces + 26,948 deposits + 4,001 + 2 + 2 + 1 = 84,591   Cloud Run: 84,591   difference 0
+  The 12 timed-out reservation requests (k6 log: 12 x "Request Failed: Post .../api/reservations: request timeout", k6's
+  30 s request timeout) were answered by Cloud Run: 11 x 409 and 1 x 201. This is a reconciliation of totals, not a
+  match of individual requests.
+
+Cloud Run request logs, same revision (read-only gcloud logging read, same session):
+  - 02:59:30-03:03:30 UTC, every endpoint: 0 requests with latency >= 5 s; 0 requests with a status other than 200, 201, 409.
+  - 02:59:34-02:59:38 UTC, POST /api/reservations: 1,546 requests (1,466 x 409, 80 x 201), slowest 4.779 s.
+
+Not established: where the roughly 30 s were lost (on the way to Cloud Run or on the way back to the VM). The exact cause
+of the response delay is unconfirmed.

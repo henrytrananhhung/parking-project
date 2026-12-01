@@ -6,7 +6,7 @@
   console-login  opens Chrome with the recorder's own profile (docs/presentation/demo/.work/chrome-gcp, git-ignored)
                  for a one-time Google sign-in. Delete that folder after the recordings to forget the session.
   console        records a GCP Console page with that profile: the custom monitoring dashboard (time range from the
-                 URL, optional revision filter) or any other Console URL. The account avatar is masked.
+                 URL, revision filter set in the URL and read back from the page) or any other Console URL. The account avatar is masked.
 
 Every capture writes RAW/LABEL.mp4 (the clip), RAW/LABEL.markers.json (scene markers for the captions), RAW/LABEL.png
 (last frame as a still) and, for the board, RAW/LABEL.board.json (the API's answer, read with the same token).
@@ -31,6 +31,18 @@ USERS_FILE = REPO / "infra" / "load-test" / "gcp" / ".session" / "users.json"
 CHROME_PROFILE = DEMO / ".work" / "chrome-gcp"
 DASHBOARD = ("https://console.cloud.google.com/monitoring/dashboards/custom/e0d2af4a-98d4-43a0-9917-30af64ea532c"
              "?project=parking-project-demo-2026")
+# The Console's own URL form of the same dashboard: time range and pinned filters as matrix parameters (observed on
+# 2026-12-01: the Console rewrites DASHBOARD&startTime=..&endTime=.. into this form). The revision filter is set here
+# instead of clicking the filter chip; the capture then reads the chip and the time range back from the page.
+BUILDER = "https://console.cloud.google.com/monitoring/dashboards/builder/e0d2af4a-98d4-43a0-9917-30af64ea532c"
+
+
+def dashboard_url(start: str, end: str, revision: str) -> str:
+    rev = f",val:{revision}" if revision else ""
+    filters = ("type:rlabel,key:service_name,val:parking-reservation%2Btype:rlabel,key:revision_name" + rev +
+               "%2Btype:rlabel,key:database_id%2Btype:rlabel,key:instance_id")
+    times = f";startTime={start};endTime={end}" if start and end else ""
+    return f"{BUILDER}{times};filters={filters}?project=parking-project-demo-2026"
 
 
 def jwt_username(token: str) -> str:
@@ -147,6 +159,9 @@ async def chrome(p, headless: bool = False):
         str(CHROME_PROFILE), channel="chrome", headless=headless,
         viewport={"width": LIVE_WIDTH, "height": HEIGHT}, device_scale_factor=1, locale="en-US",
         timezone_id="Asia/Ho_Chi_Minh", ignore_default_args=["--enable-automation"],
+        # The Console enforces Trusted Types; the overlay's highlight ring (Video 01's overlay.js, unchanged) sets
+        # innerHTML. bypass_csp only affects this local browser.
+        bypass_csp=True,
         args=["--disable-blink-features=AutomationControlled", f"--window-size={LIVE_WIDTH + 40},{HEIGHT + 160}"])
 
 
@@ -165,20 +180,55 @@ async def console_login(args) -> int:
 
 MASK_JS = r"""
 (selectors) => {
-  for (const sel of selectors) {
-    for (const el of document.querySelectorAll(sel)) {
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) continue;
-      const m = document.createElement('div');
-      Object.assign(m.style, { position: 'fixed', left: r.x - 4 + 'px', top: r.y - 4 + 'px', width: r.width + 8 + 'px',
-        height: r.height + 8 + 'px', background: '#dadce0', borderRadius: '50%', zIndex: 2147483001, pointerEvents: 'none' });
-      m.className = 'rec-mask';
-      document.body.appendChild(m);
-    }
+  // The account avatar sits inside a shadow root in the current Console: search the document and every shadow root,
+  // for the given selectors and for profile images (googleusercontent).
+  const roots = [document];
+  for (let i = 0; i < roots.length; i++) for (const el of roots[i].querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+  const found = new Set();
+  for (const root of roots) {
+    for (const sel of selectors) for (const el of root.querySelectorAll(sel)) found.add(el);
+    for (const img of root.querySelectorAll('img')) if (/googleusercontent/.test(img.src || '')) found.add(img);
   }
+  let n = 0;
+  for (const el of found) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const m = document.createElement('div');
+    Object.assign(m.style, { position: 'fixed', left: r.x - 4 + 'px', top: r.y - 4 + 'px', width: r.width + 8 + 'px',
+      height: r.height + 8 + 'px', background: '#dadce0', borderRadius: '50%', zIndex: 2147483001, pointerEvents: 'none' });
+    m.className = 'rec-mask';
+    document.body.appendChild(m);
+    n++;
+  }
+  return n;
 }
 """
-ACCOUNT = ['a[aria-label^="Google Account"]', '[aria-label^="Google Account:"]', 'img.gb_P', 'a.gb_B']
+ACCOUNT = ['a[aria-label^="Google Account"]', '[aria-label^="Google Account:"]', '[aria-label*="Google Account"]',
+           'img.gb_P', 'a.gb_B']
+
+# Billing details (free-trial credit banner) are not part of the demo: hidden in the local page before recording.
+HIDE_BANNER_JS = r"""
+() => {
+  const leaf = [...document.querySelectorAll('*')].find((e) => e.childElementCount === 0 && /^Free trial status/.test(e.textContent.trim()));
+  if (!leaf) return false;
+  let el = leaf;
+  while (el.parentElement && el.parentElement.getBoundingClientRect().height < 90 && el.parentElement !== document.body) el = el.parentElement;
+  el.style.display = 'none';
+  return true;
+}
+"""
+
+# What the page shows as applied: the time-range button and the revision_name filter chip.
+APPLIED_JS = r"""
+(revision) => {
+  const texts = [...document.querySelectorAll('*')].filter((e) => e.childElementCount === 0).map((e) => e.textContent.trim());
+  const range = texts.find((t) => /^\d{1,2}:\d{2}\s?[AP]M\s?[-–]\s?(\w{3} \d{1,2}, )?\d{1,2}:\d{2}\s?[AP]M$/.test(t)) ||
+                texts.find((t) => /\d{1,2}:\d{2}\s?[AP]M\s?[-–]/.test(t) && t.length < 60) || '';
+  const chip = [...document.querySelectorAll('*')].map((e) => e.textContent.replace(/\s+/g, ' ').trim())
+      .filter((t) => t.startsWith('revision_name:') && t.length < 80).sort((a, b) => a.length - b.length)[0] || '';
+  return { range, revisionChip: chip, revisionApplied: !!revision && chip.includes(revision) };
+}
+"""
 
 TILE_JS = r"""
 (title) => {
@@ -200,9 +250,7 @@ async def console(args) -> int:
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     plan = json.loads(Path(args.plan_file).read_text(encoding="utf-8-sig")) if args.plan_file else []
-    url = args.url or DASHBOARD
-    if args.start and args.end:
-        url += f"&startTime={args.start}&endTime={args.end}"
+    url = args.url or dashboard_url(args.start, args.end, args.revision)
     async with async_playwright() as p:
         context = await chrome(p, headless=args.headless)
         await context.add_init_script(OVERLAY)
@@ -214,12 +262,22 @@ async def console(args) -> int:
             return 2
         await page.wait_for_load_state("domcontentloaded")
         await asyncio.sleep(args.settle)
-        await page.evaluate(MASK_JS, ACCOUNT)
-        ok = False
-        if args.revision:
-            ok = await set_revision_filter(page, args.revision)
-            print(f"[console] revision filter {args.revision}: {'set' if ok else 'NOT set (left at all revisions)'}")
-            await asyncio.sleep(6)
+        banner = await page.evaluate(HIDE_BANNER_JS)
+        await asyncio.sleep(1.0)
+        masked = await page.evaluate(MASK_JS, ACCOUNT)
+        if not masked:
+            print("[console] account avatar NOT found: nothing recorded")
+            await context.close()
+            return 4
+        applied = await page.evaluate(APPLIED_JS, args.revision)
+        ok = bool(applied["revisionApplied"])
+        print(f"[console] time range shown: {applied['range'] or 'NOT FOUND'}; revision chip: "
+              f"{applied['revisionChip'] or 'NOT FOUND'}; billing banner hidden: {banner}; masks: {masked}")
+        if args.revision and not ok:
+            print("[console] the revision filter is NOT applied: nothing recorded")
+            await page.screenshot(path=str(out / f"{args.label}.filter-failed.png"))
+            await context.close()
+            return 3
         started = time.time()
         clip_path = out / f"{args.label}.mp4"
         async with Clip(page, clip_path, LIVE_WIDTH, HEIGHT) as clip:
@@ -242,26 +300,10 @@ async def console(args) -> int:
         await context.close()
     save_markers(out / f"{args.label}.markers.json", clip.markers, {
         "captured": datetime.fromtimestamp(started, timezone.utc).isoformat(), "url": url,
+        "start": args.start, "end": args.end, "rangeShown": applied["range"], "revisionChip": applied["revisionChip"],
         "revision": args.revision or "", "revisionFilterSet": ok, "seconds": clip.total})
     print(f"[console] {clip_path} ({clip.total:.1f} s)")
     return 0
-
-
-async def set_revision_filter(page, revision: str) -> bool:
-    """Best effort: open the pinned revision_name filter, choose the revision. Returns whether it took effect."""
-    try:
-        chip = page.get_by_text("revision_name", exact=False).first
-        await chip.click(timeout=5000)
-        await asyncio.sleep(1.0)
-        option = page.get_by_text(revision, exact=True).first
-        await option.click(timeout=5000)
-        await asyncio.sleep(0.8)
-        await page.keyboard.press("Escape")
-        return await page.get_by_text(revision, exact=False).count() > 0
-    except Exception as error:  # the Console's markup is not ours: report, never fail the capture
-        print(f"[console] revision filter: {type(error).__name__}: {str(error)[:120]}")
-        await page.keyboard.press("Escape")
-        return False
 
 
 def main() -> int:

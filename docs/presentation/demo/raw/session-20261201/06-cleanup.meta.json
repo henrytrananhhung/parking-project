@@ -1,0 +1,9 @@
+{
+  "step": "06-cleanup",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 cleanup -Force",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T03:25:50.781555+00:00",
+  "ended": "2026-12-01T03:27:15.100711+00:00",
+  "exitCode": 0,
+  "seconds": 84.3
+}

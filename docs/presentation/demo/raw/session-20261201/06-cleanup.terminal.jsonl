@@ -1,0 +1,53 @@
+{"t": 1796095568.508, "line": "== lt-k6: run folders and the k6 container removed"}
+{"t": 1796095568.512, "line": "== gcp/run-load-test.ps1 cleanup -Force (every load-test user, reservation and token; minimum instances back to 1)"}
+{"t": 1796095568.91, "line": "== Cleanup (end of session): minimum instances back to 1; removes ALL load-test users (gcplt-*) and their vehicles,"}
+{"t": 1796095568.911, "line": "   wallets, ledger rows and reservations; clears the Redis cache of their dates and replaces the instances."}
+{"t": 1796095568.912, "line": "   Demo, teammate and smoke-test data are never selected (strict username pattern, cleanup-test-data.sql)."}
+{"t": 1796095576.935, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379"}
+{"t": 1796095589.12, "line": ""}
+{"t": 1796095589.121, "line": "item                                       value        "}
+{"t": 1796095589.121, "line": "----                                       -----        "}
+{"t": 1796095589.121, "line": "load-test users                            5000         "}
+{"t": 1796095589.121, "line": "load-test vehicles                         5000         "}
+{"t": 1796095589.121, "line": "load-test ledger rows                      32028        "}
+{"t": 1796095589.121, "line": "load-test reservations                     2026-12-02=80"}
+{"t": 1796095589.121, "line": "all reservations for tomorrow (2026-12-02) 80           "}
+{"t": 1796095589.121, "line": "other users                                9            "}
+{"t": 1796095589.122, "line": "other vehicles                             12           "}
+{"t": 1796095589.122, "line": "other reservations                         0            "}
+{"t": 1796095589.122, "line": "other ledger rows                          9            "}
+{"t": 1796095589.122, "line": "other balances (cents)                     90000"}
+{"t": 1796095589.122, "line": "  minimum instances back to 1"}
+{"t": 1796095591.262, "line": "Updating..."}
+{"t": 1796095593.073, "line": "Done."}
+{"t": 1796095593.075, "line": "Service [parking-reservation] has been updated."}
+{"t": 1796095595.147, "line": ""}
+{"t": 1796095595.147, "line": "users_removed reservations_removed vehicles_removed wallets_removed ledger_rows_removed reservation_dates"}
+{"t": 1796095595.147, "line": "------------- -------------------- ---------------- --------------- ------------------- -----------------"}
+{"t": 1796095595.148, "line": "5000          80                   5000             5000            32028               2026-12-02"}
+{"t": 1796095597.199, "line": "  redis: DEL parking:reservations:2026-12-02 -> :1"}
+{"t": 1796095597.204, "line": "  new revision of parking-reservation (same image and settings, LOADTEST_RESET=20261201032637) to replace the instances"}
+{"t": 1796095599.724, "line": "Deploying..."}
+{"t": 1796095621.027, "line": "Creating Revision.............................................................................................................................................................................................................done"}
+{"t": 1796095621.027, "line": "Routing traffic.....done"}
+{"t": 1796095621.673, "line": "Done."}
+{"t": 1796095622.761, "line": "Service [parking-reservation] revision [parking-reservation-00036-5bq] has been deployed and is serving 100 percent of traffic."}
+{"t": 1796095622.762, "line": "Service URL: https://parking-reservation-866340516434.asia-southeast1.run.app"}
+{"t": 1796095631.518, "line": "  uploaded files: none left under gs://parking-project-demo-2026-loadtest/loadtest"}
+{"t": 1796095632.698, "line": ""}
+{"t": 1796095632.698, "line": "item                                       value"}
+{"t": 1796095632.698, "line": "----                                       -----"}
+{"t": 1796095632.698, "line": "load-test users                            0    "}
+{"t": 1796095632.698, "line": "load-test vehicles                         0    "}
+{"t": 1796095632.698, "line": "load-test ledger rows                      0    "}
+{"t": 1796095632.699, "line": "load-test reservations                     none "}
+{"t": 1796095632.699, "line": "all reservations for tomorrow (2026-12-02) 0    "}
+{"t": 1796095632.699, "line": "other users                                9    "}
+{"t": 1796095632.699, "line": "other vehicles                             12   "}
+{"t": 1796095632.699, "line": "other reservations                         0    "}
+{"t": 1796095632.699, "line": "other ledger rows                          9    "}
+{"t": 1796095632.699, "line": "other balances (cents)                     90000"}
+{"t": 1796095632.711, "line": "demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}
+{"t": 1796095634.777, "line": "== Load-test token after cleanup: GET /api/wallet -> 404, GET /api/spaces -> 200"}
+{"t": 1796095634.778, "line": "   NOT revoked: until it expires (2026-12-01T14:01:37.000Z) a load-test token still reads the lot board; anything that needs its user fails (the rows are gone)."}
+{"t": 1796095635.084, "line": "   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 stop"}
