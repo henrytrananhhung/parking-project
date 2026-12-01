@@ -1,17 +1,17 @@
 # Mentor Q&A preparation
 
-Likely questions with short answers. Each answer points to the slide, backup slide (19–30) or document that supports it; the shortest versions are also in the PowerPoint notes under "IF ASKED". Answer in two or three sentences first; offer the detail only if asked.
+Likely questions with short answers. Each answer points to the main slide (1–13; live demos on 5, 9 and 12), the appendix slide (A1–F5 = slides 15–42; index on slide 14) or the document that supports it; the shortest versions are also in the PowerPoint notes under "IF ASKED". Answer in two or three sentences first; offer the detail only if asked.
 
 ## Architecture and design
 
 **1. Why one container for the Angular app and the API?**
 One URL, no CORS setup, one deploy command (decision 1). The static files are tiny compared with the API load. If the frontend grew, I'd move it to Cloud Storage + Cloud CDN and keep the API on Cloud Run.
 
-**2. Why Cloud Run and not GKE?**
-The workload is one stateless HTTP service with a daily spike. Cloud Run gives HTTPS, autoscaling, revisions and rollback without running a cluster. The limits I hit were quotas (20 vCPUs, 10 instances with Direct VPC egress), not missing features.
+**2. Why Cloud Run and not GKE or Compute Engine?**
+Cloud Run was required by the brief, and it also fits: the workload is one stateless HTTP service with a daily spike, and Cloud Run gives HTTPS, autoscaling, revisions and rollback without running a cluster. GKE would add a cluster to operate; on Compute Engine I would build autoscaling and rollouts myself. That is my reasoning; I did not prototype either. The limits I hit were quotas (20 vCPUs, 10 instances with Direct VPC egress), not missing features (slide 11, appendix A1, slide 15).
 
 **3. If PostgreSQL already prevents double booking, why add Redis at all?**
-For fairness and to protect the database. Without coordination, who wins depends on luck, and every instance sends its whole burst to PostgreSQL. With Redis, each space has a FIFO queue across instances, and a global semaphore caps booking transactions at 10 whatever the instance count. Other database work (deposits, board reads, the occasional lookup before a lot sells out) still scales with instances × pool, which is why the connection budget matters. Correctness still comes only from PostgreSQL (slides 7–8, backup "One reservation request, step by step").
+For fairness and to protect the database. Without coordination, who wins depends on luck, and every instance sends its whole burst to PostgreSQL. With Redis, each space has a FIFO queue across instances, and a global semaphore caps booking transactions at 10 whatever the instance count. Other database work (deposits, board reads, the occasional lookup before a lot sells out) still scales with instances × pool, which is why the connection budget matters. Correctness still comes only from PostgreSQL (slides 7–8; appendix A3, slide 17).
 
 **4. Why not just `SELECT … FOR UPDATE` or SERIALIZABLE isolation?**
 They would also prevent double booking, but they don't give FIFO order, and SERIALIZABLE turns contention into retries. The unique constraints plus `INSERT … ON CONFLICT DO NOTHING` and a conditional `UPDATE` are correct at READ COMMITTED with no retries and no explicit row locks. `ON CONFLICT` waits for an in-flight conflicting transaction, so a conflict always means a committed booking.
@@ -20,18 +20,18 @@ They would also prevent double booking, but they don't give FIFO order, and SERI
 In PostgreSQL a unique violation aborts the whole transaction, so the follow-up lookup (is this a retry of my own booking?) couldn't run in it. `ON CONFLICT` keeps the transaction usable and doesn't fill the logs with errors (decisions 14 and 23).
 
 **6. Is it really first come, first served?**
-Per space, yes: requests are served in the order Redis receives their lock requests, across all instances. Four integration tests prove it (passed 29 Nov): FIFO across instances, waiters served in arrival order until one can pay, the next in line gets the space when the holder cannot pay, and waiters behind a booking are answered without a transaction. Before the lock request reaches Redis there is no guarantee: network paths, the load balancer, cold starts and each instance's clock at 20:00. There is also no global order across different spaces. This is written down in docs/architecture.md, "Ordering guarantees" (backup "First come, first served: what is guaranteed"). If asked about the GCP race: 41 of 80 spaces went to the first request Cloud Run received, and the other winners were received a median of 2 ms later; that is an observation, not proof either way, because request logs cannot show the Redis queue order.
+Per space, yes: requests are served in the order Redis receives their lock requests, across all instances. Four integration tests prove it (passed 29 Nov): FIFO across instances, waiters served in arrival order until one can pay, the next in line gets the space when the holder cannot pay, and waiters behind a booking are answered without a transaction. Before the lock request reaches Redis there is no guarantee: network paths, the load balancer, cold starts and each instance's clock at 20:00. There is also no global order across different spaces. This is written down in docs/architecture.md, "Ordering guarantees" (appendix B4, slide 22). If asked about the GCP race: 41 of 80 spaces went to the first request Cloud Run received, and the other winners were received a median of 2 ms later; that is an observation, not proof either way, because request logs cannot show the Redis queue order.
 
 ## Reliability and consistency
 
 **7. What happens if Redis goes down at 8 PM?**
-Bookings fail closed: they answer 503 with `Retry-After: 1` and never reach PostgreSQL uncoordinated. Deposits, login and the board keep working. That trades availability for fairness, and it's a real risk because Memorystore Basic has no replica. Two improvements: Memorystore Standard tier (automatic failover), or a configurable fallback to database-only competition, which is still correct but not FIFO (decision 28, backup "When things go wrong").
+Bookings fail closed: they answer 503 with `Retry-After: 1` and never reach PostgreSQL uncoordinated. Deposits, login and the board keep working. That trades availability for fairness, and it's a real risk because Memorystore Basic has no replica. Two improvements: Memorystore Standard tier (automatic failover), or a configurable fallback to database-only competition, which is still correct but not FIFO (decision 28; appendix B5, slide 23).
 
 **8. What if a lock lease expires while the holder is still working?**
 The next request may enter. PostgreSQL then serializes the two, so the result stays correct; only the strict order is lost for that moment. Expired leases are counted in a metric, and the scenario has an integration test.
 
 **9. How do you prevent double charges when a client retries after a timeout?**
-A reservation is identified by vehicle + date: an identical retry returns the original reservation with 201 and charges nothing. Deposits have no natural key, so the client must send an `Idempotency-Key` UUID; the ledger has `UNIQUE (user_id, idempotency_key)`, and the same key with a different amount is rejected with 422 (backup "Safe retries and double clicks"). In the benchmark, 111 HTTP 201 answers came back for 80 reservations: the extra ones were safe repeats, and the audit found no extra charge.
+A reservation is identified by vehicle + date: an identical retry returns the original reservation with 201 and charges nothing. Deposits have no natural key, so the client must send an `Idempotency-Key` UUID; the ledger has `UNIQUE (user_id, idempotency_key)`, and the same key with a different amount is rejected with 422 (appendix B3, slide 21). In the benchmark, 111 HTTP 201 answers came back for 80 reservations: the extra ones were safe repeats, and the audit found no extra charge.
 
 **10. How do you know the money is right after a load test?**
 A SQL audit runs after every load test and after every integration test. It checks five rules: every balance equals its ledger total; every booking was charged exactly once at its price; no charge without a booking; no space booked twice; no vehicle with two spaces. The benchmark, the GCP race, the local runs and both Demo 2 rehearsals all had 0 violations; the race adds 13 checks of its own (winners charged $10 once, losers never, board and Redis match PostgreSQL). Honest caveat: rules 4 and 5 are guaranteed by the unique constraints themselves; rules 1–3 (balances, charges) are the stronger evidence.
@@ -42,7 +42,7 @@ Each instance checks its own clock (NTP-synchronized) in Asia/Ho_Chi_Minh before
 ## GCP, security and cost
 
 **12. How is the network secured?**
-Only Cloud Run accepts traffic from the internet. Cloud SQL and Memorystore have private IPs only, reached through Direct VPC egress (private ranges) and Private Services Access. Cloud SQL accepts encrypted connections only, through the Java connector. The VPC lets nothing in except IAP SSH: the admin bastion has no external IP, and the load-test VM `lt-k6` has an ephemeral external IP for outbound traffic only (slide 11).
+Only Cloud Run accepts traffic from the internet. Cloud SQL and Memorystore have private IPs only, reached through Direct VPC egress (private ranges) and Private Services Access. Cloud SQL accepts encrypted connections only, through the Java connector. The VPC lets nothing in except IAP SSH: the admin bastion has no external IP, and the load-test VM `lt-k6` has an ephemeral external IP for outbound traffic only (appendix A2, slide 16).
 
 **13. Why is Redis not using TLS?**
 It's on a private network with AUTH, and the Redis client config had no TLS settings yet (decision 35). The Memorystore TLS mode is fixed at creation, but recreating it is cheap because Redis holds only disposable coordination state. Enabling in-transit encryption is on the list.
@@ -57,7 +57,7 @@ There is one service that both issues and verifies tokens, so a symmetric key in
 From the local load tests: the best configuration (5 instances × 2 CPU, pool 10, permits 10) reached 1,223 req/s with a consistent audit, and I used it as the starting point. On GCP the same settings carried the 1,500 req/s benchmark with every k6 threshold passed, Cloud SQL at 22% CPU and 42 of 300 connections, so I kept them. The connection budget is 10 instances × 10 × 2 + 10 = 210 ≤ 300, and the deploy script refuses anything larger. Pool must be at least the permit count, because one instance may hold every permit.
 
 **17. What does it cost?**
-At November 2026 list prices, about $225 per month standing: Cloud SQL ~$138, Memorystore ~$47, Cloud Run at min 1 ~$37. A load-test hour adds ~$2–3 for Cloud Run, plus about $0.24 per hour for the load-test VM while it runs. Running min 3 when idle, as in the benchmark, adds about $73 per month by my estimate (2 extra instances × ~$36), so it goes back to 1 after tests, or is raised only around 20:00. These are list-price estimates from docs/m3-gcp-setup.md and the VM runbook, not the billing report (backup "Cost at list prices").
+At November 2026 list prices, about $225 per month standing: Cloud SQL ~$138, Memorystore ~$47, Cloud Run at min 1 ~$37. A load-test hour adds ~$2–3 for Cloud Run, plus about $0.24 per hour for the load-test VM while it runs. Running min 3 when idle, as in the benchmark, adds about $73 per month by my estimate (2 extra instances × ~$36), so it goes back to 1 after tests, or is raised only around 20:00. These are list-price estimates from docs/m3-gcp-setup.md and the VM runbook, not the billing report (appendix E4, slide 37).
 
 **18. Why no high availability?**
 Cost and scope: a zonal Cloud SQL and Basic Memorystore were enough for the probation scope. For production I'd add Cloud SQL HA (regional), Memorystore Standard, automated backups with point-in-time recovery, and alerts.
@@ -68,7 +68,7 @@ Cost and scope: a zonal Cloud SQL and Basic Memorystore were enough for the prob
 Max 10 is the regional quota for Cloud Run with Direct VPC egress in this project (10 instances, 20 vCPUs); the database connection budget (210 of 300) would only bind at 15. Min 3 is what the benchmark ran with: the three running instances carried the opening while Cloud Run added two more (in that minute CPU p99 63%, 125 of 200 requests per instance), and three carried the steady 1,500 req/s at a server p95 of 10 ms. Each extra idle instance costs about $36 a month at list prices, so outside the 20:00 window the minimum goes back to 1.
 
 **20. How does Cloud Run decide to add instances?**
-On its own signals, mainly CPU utilization and the number of requests in progress per instance; it aims at about 60% of each. In the benchmark the scale-up minute shows CPU p99 63% and concurrency p99 125 of 200 (62%), so both are consistent with the scale-up; one-minute monitoring data cannot show the exact trigger (backup "The benchmark, minute by minute").
+On its own signals, mainly CPU utilization and the number of requests in progress per instance; it aims at about 60% of each. In the benchmark the scale-up minute shows CPU p99 63% and concurrency p99 125 of 200 (62%), so both are consistent with the scale-up; one-minute monitoring data cannot show the exact trigger (appendix D4, slide 32).
 
 **21. How do you know the database can handle the workload?**
 Three things. The benchmark: Cloud SQL peaked at 22% CPU, 42 of 300 connections and 317 transactions per second while Cloud Run scaled 3 → 5 → 3. The design: booking transactions are capped at 10 by the global permits however many instances run, and "already taken" answers come from the cache without SQL. The budget: every instance's pool counts against `max_connections`, and the deploy script refuses a configuration above 300.
@@ -82,7 +82,7 @@ Not in the benchmark: with request-based billing, the running instances took the
 ## Performance results
 
 **24. Did you meet the 1,500 requests per second target?**
-Yes. The benchmark run `vm-1500-180s-min3` (29 Nov, k6 on a VM in the same region) averaged 1,499.4 req/s for 180 seconds, 99.96% of the target, and passed every k6 threshold (exit code 0): 0 dropped, 0 unanswered, 0 HTTP 503. p95 / p99: reservation 25 / 1,225 ms, spaces 21 / 1,129 ms, deposit 46 / 1,320 ms, all under the 1 s / 2 s limits. The audit found 0 violations (slide 14, backup "The benchmark, minute by minute").
+Yes. The benchmark run `vm-1500-180s-min3` (29 Nov, k6 on a VM in the same region) averaged 1,499.4 req/s for 180 seconds, 99.96% of the target, and passed every k6 threshold (exit code 0): 0 dropped, 0 unanswered, 0 HTTP 503. p95 / p99: reservation 25 / 1,225 ms, spaces 21 / 1,129 ms, deposit 46 / 1,320 ms, all under the 1 s / 2 s limits. The audit found 0 violations (slide 10; appendix D3, slide 31, and D4, slide 32).
 
 **25. What exactly did k6 check?**
 Ten limits, all passed: started iterations ≥ 99% of 270,000 (269,914 started); dropped ≤ 270 (0); failures = 0; failed-request rate < 1% (0); and p95 < 1 s and p99 < 2 s for each of the three endpoints. Business rejections (409 "already taken") are expected answers, not failures; 503 and 429 would count as failures. The other thresholds in the k6 summary only record counts.
@@ -91,13 +91,13 @@ Ten limits, all passed: started iterations ≥ 99% of 270,000 (269,914 started);
 Yes, and it is the 8 PM scenario: the lot sells out within seconds, but people keep clicking, and every click must get a correct answer quickly. In the benchmark, 189,030 booking requests made 80 bookings; the rest were correct "already taken" answers, mostly from the cache without SQL, which is the point of the design. The other 30% were real work: board reads (20%) and deposits (10%, each a database write); Cloud SQL ran up to 317 transactions per second. The audit checked every booking and balance afterwards.
 
 **27. Where did the load generator run, and why?**
-On a Compute Engine VM, `lt-k6` (n2-standard-4), in the same region as Cloud Run, driven from my laptop over IAP SSH. A load generator next to the service measures the service, not one person's internet connection. I tried Cloud Build first (`run-load-test.ps1 -InGcp`), but this project may only use its default 2-vCPU machine there, which tops out near 500 req/s. The VM's capacity report for the benchmark: CPU peak 53%, memory 17%, 0.01% TCP retransmits, 0 connection failures, so it was not the bottleneck (backup "How the GCP load tests work").
+On a Compute Engine VM, `lt-k6` (n2-standard-4), in the same region as Cloud Run, driven from my laptop over IAP SSH. A load generator next to the service measures the service, not one person's internet connection. I tried Cloud Build first (`run-load-test.ps1 -InGcp`), but this project may only use its default 2-vCPU machine there, which tops out near 500 req/s. The VM's capacity report for the benchmark: CPU peak 53%, memory 17%, 0.01% TCP retransmits, 0 connection failures, so it was not the bottleneck (appendix D2, slide 30).
 
 **28. Is a load test from a VM in the same region fair? Real users are on the internet.**
 It measures the system, not one person's connection: from the VM, the client-side numbers match what Cloud Run measured (steady booking p95 13 ms at the client, 10 ms at the server). A real user adds their own network time on top, which no backend change can remove.
 
 **29. How did the 1,000-user race go on GCP?**
-It passed (`race-1000-vm`, 29 Nov, k6 on the same VM, Cloud Run min 4). 1,000 racers were ready before the race moment and sent their first clicks within 30 ms. 80 won, 920 got a clean "lot full" answer, and there were no technical errors in the final outcomes (four "busy" 503 answers were retried successfully). The board showed 80 of 80 spaces with 80 different plate suffixes, matching PostgreSQL; the audit found 0 violations, and no Redis entry contradicted PostgreSQL. The last racer had a final answer after 5.4 s. The opening was simulated with the demo profile; the 20:00 rule has its own tests (slide 10).
+It passed (`race-1000-vm`, 29 Nov, k6 on the same VM, Cloud Run min 4). 1,000 racers were ready before the race moment and sent their first clicks within 30 ms. 80 won, 920 got a clean "lot full" answer, and there were no technical errors in the final outcomes (four "busy" 503 answers were retried successfully). The board showed 80 of 80 spaces with 80 different plate suffixes, matching PostgreSQL; the audit found 0 violations, and no Redis entry contradicted PostgreSQL. The last racer had a final answer after 5.4 s. The opening was simulated with the demo profile; the 20:00 rule has its own tests (slide 10; appendix D5, slide 33).
 
 **30. Is the server or the network the bottleneck?**
 Nothing limited the benchmark. Cloud Run CPU p99 peaked at 63% in the opening minute and stayed at or below 51% afterwards; concurrency p99 peaked at 125 of 200 per instance; Cloud SQL at 22% CPU and 42 of 300 connections; Redis was almost idle with 0 rejected connections; the load generator stayed below 55% CPU. The capacity report rates the load generator, network, virtual users and backend all as OK.
@@ -108,7 +108,7 @@ At about 55, 110, 150 and 180 seconds the 5-second sample drops to about 1,220�
 ## Testing
 
 **32. How do you test concurrency?**
-Integration tests run against real PostgreSQL 17 and Redis 7.2 in Testcontainers: a 150-user race, 100 users on one space over real HTTP, FIFO order across instances and the handoff to the next in line, the global permit budget, 300 waiters on one space, Redis down, an exhausted pool and expired leases. A money and booking audit runs after every test. Total: 80 unit + 81 integration tests, 0 failures (unit run 28 Nov, integration run 29 Nov); the deploy script runs both before every deploy (backup "161 automated tests, 0 failures").
+Integration tests run against real PostgreSQL 17 and Redis 7.2 in Testcontainers: a 150-user race, 100 users on one space over real HTTP, FIFO order across instances and the handoff to the next in line, the global permit budget, 300 waiters on one space, Redis down, an exhausted pool and expired leases. A money and booking audit runs after every test. Total: 80 unit + 81 integration tests, 0 failures (unit run 28 Nov, integration run 29 Nov, both re-run on 30 Nov on `develop` with the same result); the deploy script runs both before every deploy (appendix D1, slide 29).
 
 **33. Why no frontend tests?**
 A deliberate scope decision: all rules are enforced by the backend and covered there; the UI is a thin client. With more time I'd add a few Playwright end-to-end tests for the main flow.
@@ -151,4 +151,21 @@ Rotating the HS256 key logs everyone out (all tokens become invalid), so it shou
 Yes: Basic tier has no replica and restarts empty after maintenance. Bookings would fail closed during the restart. Set the maintenance window away from 20:00 (Asia/Ho_Chi_Minh) or move to Standard tier.
 
 **45. Each instance has its own memory cache. Can two instances disagree?**
-They can know different amounts, never different facts. Memory only holds what can never change: the space ids, which user owns a vehicle, and a sold-out day's 80 bookings (once every space is taken, the unique constraint means no booking can be added). Everything else is asked from the shared Redis hash or PostgreSQL, and a missing entry is treated as unknown, never as "free". The weak spot is a manual delete in the database: then Redis must be flushed and the instances restarted, as the README runbook says (backup "Three places an answer can come from").
+They can know different amounts, never different facts. Memory only holds what can never change: the space ids, which user owns a vehicle, and a sold-out day's 80 bookings (once every space is taken, the unique constraint means no booking can be added). Everything else is asked from the shared Redis hash or PostgreSQL, and a missing entry is treated as unknown, never as "free". The weak spot is a manual delete in the database: then Redis must be flushed and the instances restarted, as the README runbook says (appendix C4, slide 27).
+
+## Technology choices, alternatives and configuration
+
+**46. Why Java 21 and Spring Boot?**
+The brief allowed any language, so this was my choice. The work is transactions, security and SQL: Spring gives declarative transactions, a ready JWT resource server and JPA, all well tested. Java 21 virtual threads make waiting cheap: a request that waits for a space lock, a permit or a connection does not hold an operating-system thread, which matters with 200 concurrent requests per instance. Other stacks were not evaluated (slide 4; appendix A1, slide 15).
+
+**47. Why not JVM locks, or just HikariCP?**
+A JVM lock (`synchronized`, `ReentrantLock`) only orders requests inside one instance. With 3–10 Cloud Run instances, two requests for the same space on different instances would still race: PostgreSQL keeps the result correct, but first come, first served is lost. HikariCP limits connections per instance, so the total database load grows with every new instance (10 × 10 = 100 at max), and a pool knows nothing about arrival order. The Redis fair lock gives one queue per space across instances, and the global semaphore keeps booking transactions at 10 whatever the instance count; HikariCP stays as the hard limit inside each instance (slide 8; appendix C2, slide 25, and C3, slide 26).
+
+**48. Which alternatives did you actually try, and which are only reasoning?**
+Tried or measured, and recorded: separate semaphores for deposits and reads (removed, decision 27); a 3 s lock wait (53% "busy" answers locally, now 10 s, decision 30); one Redisson retry (left waiters asleep, now 3); `TransactionTemplate` (replaced by `@Transactional` beans, decision 37); Cloud Build as the load generator (tops out near 500 req/s, replaced by a VM); the first deploy at max 12 (hit the quota, now 10). Reasoning only, not built: `SELECT … FOR UPDATE` or SERIALIZABLE, GKE or Compute Engine for the app, Cloud Storage + CDN for the frontend. Not evaluated: other languages, MySQL (appendix A1, slide 15, and C5, slide 28).
+
+**49. Which configuration is live right now?**
+I don't quote it on the slides, because the minimum instance count changes between sessions. Appendix E1 (slide 34) keeps the sources apart: the code default (`application.yaml`: pool 10, permits 4), the deploy default (`deploy-cloud-run.ps1`: min 1 / max 10, pool 10, permits 10), the benchmark (min 3) and the race (min 4). Before the talk I check the live service with `gcloud run services describe` (demo-checklist.md).
+
+**50. Is 1,500 TPS the number of bookings?**
+No: it is HTTP requests per second (70% booking attempts, 20% board reads, 10% deposits). The benchmark answered 269,898 requests; 189,030 were booking attempts, and they made exactly 80 bookings, because the lot has 80 spaces. Every other attempt got the correct "already taken" answer (slide 10; see also question 26).

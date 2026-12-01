@@ -16,6 +16,8 @@ infra/
     setup-foundation.sh                    one-time GCP foundation (network, Cloud SQL, secrets, KMS, service account, ...)
     setup-redis-and-cloud-sql.ps1          one-time upgrade: Cloud SQL tier + Memorystore Redis, one step per call
     deploy-cloud-run.ps1                   tests locally, then builds the image on Cloud Build and deploys a revision
+    monitoring/                            Cloud Monitoring dashboard (server-side metrics); commands: its README.md
+      parking-dashboard.json                 the dashboard definition, created and updated with gcloud
   operations/                            checks and manual fixes on a running environment
     smoke-test.ps1                         end-to-end business check through the API (local or Cloud Run)
     smoke-test-cleanup.sql                 deletes the smoke-test accounts you list

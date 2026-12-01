@@ -4,10 +4,11 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
 
 ## 2–3 days before
 
-- [ ] **Rehearse the whole talk with a timer**, demos and screen switches included, using [speaking-script.md](speaking-script.md). Target: 23 minutes excluding Q&A (planned 21:15 of slides and demos + ~1:30 of switching); slide times are guidance. If you run behind, shorten slides 5, 12, 16 and 17 (each note says how) and keep slides 6–8, 10, 13 and 14 complete.
-- [ ] **Confirm the slot with the organizer.** The plan is 23 minutes plus Q&A. If the slot is shorter, also drop the optional Demo 3 steps (Memorystore, Secret Manager).
-- [ ] Open `parking-presentation.pptx` in PowerPoint: fonts are Arial and Calibri, speaker notes are on every slide as short sections (TARGET TIME, OPENING, KEY POINTS, EMPHASIZE, TRANSITION, then IF ASKED, which is not part of the main talk; demo slides add preparation, commands and fallback), and Presenter View works on your screen setup. Set the notes font size with the A+ / A− buttons in Presenter View. Keep `parking-presentation.pdf` as a backup.
-- [ ] **GCP: clean up the load-test data** left by the last runs (5,000 `gcplt-…` users of batch 20261129-073917; 80 reservations for 2026-11-30). The command also sets the minimum instances back to 1, clears the Redis cache and replaces the instances; it asks for confirmation (or pass `-Force`). After it, the live service runs at min 1, so the console will not show "min 3": the slides say "min 3 in the benchmark".
+- [ ] **Rehearse the whole talk with a timer**, demos and screen switches included, using [speaking-script.md](speaking-script.md). Target: about 23 minutes including the three demos and switching, excluding Q&A (planned 15:25 on the 10 content slides + 6:10 on the 3 live demo slides + ~1:00 for six switches ≈ 22:35); times are guidance. If you run behind, shorten slide 3, Demo 1 (slide 5), the cost part of slide 11, Demo 3 (slide 12) and the AI part of slide 13; each note says how. Keep slides 6, 7, 8 and 10 complete.
+- [ ] **Confirm the slot with the organizer.** The plan is about 23 minutes plus Q&A. If the slot is shorter, also drop Demo 1 step 6 and the optional Demo 3 steps (Memorystore, Secret Manager).
+- [ ] Open `parking-presentation.pptx` in PowerPoint: fonts are Arial and Calibri, and Presenter View works on your screen setup. The deck has 13 main slides (10 content slides and the 3 live demo slides 5, 9 and 12), then the appendix index (slide 14) and the appendix (slides 15–42). Speaker notes are on every slide as short sections. Content slides: TARGET TIME, OPENING, KEY POINTS, RATIONALE AND TRADE-OFFS, TRANSITION, then IF ASKED (not part of the main talk). Live demo slides: TARGET TIME, PREPARE BEFORE THE TALK, OPENING, SWITCH, DEMO SEQUENCE, COMMANDS, WHILE IT RUNS, EXPECTED RESULT, FALLBACK, BACK TO POWERPOINT, TRANSITION, IF ASKED. Set the notes font size with the A+ / A− buttons in Presenter View. Keep `parking-presentation.pdf` as a backup.
+- [ ] **Practise the appendix navigation:** on slide 13, click "Appendix index" (or type 14 and Enter); click an entry to open it; "◂ Appendix index" (bottom right of every appendix slide) brings you back; type 13 and Enter to return to the conclusion.
+- [ ] **GCP: clean up the load-test data** left by the last runs (5,000 `gcplt-…` users of batch 20261129-073917; 80 reservations for 2026-11-30). The command also sets the minimum instances back to 1, clears the Redis cache and replaces the instances; it asks for confirmation (or pass `-Force`). After it, the live service runs at min 1, so the console will not show "min 3": the slides label the configurations separately (deploy default min 1, benchmark min 3, race min 4; appendix E1, slide 34) and never quote the live value.
   ```powershell
   .\infra\load-test\gcp\run-load-test.ps1 cleanup
   ```
@@ -25,11 +26,11 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
   .\infra\load-test\vm-gcp\vm-load-test.ps1 delete
   ```
 - [ ] **Rehearse Demo 3** and **take screenshots** of each console view (Cloud Run metrics with 3 → 5 → 3 on 29 Nov 14:52–14:55, revision settings, Cloud SQL insights, the Compute Engine VM list, Memorystore, Secret Manager list). These are your fallback.
-- [ ] Re-read [mentor-qa.md](mentor-qa.md); practise the five hardest answers out loud (fail-closed Redis, what FCFS guarantees, why min 3 / max 10, "is 1,500 TPS real?", how much AI wrote).
+- [ ] Re-read [mentor-qa.md](mentor-qa.md); practise the hardest answers out loud (why not JVM locks or HikariCP alone, fail-closed Redis, what FCFS guarantees, why min 3 / max 10, "is 1,500 TPS real?", which alternatives you really tried, how much AI wrote).
 
 ## The day before
 
-- [ ] Re-run the tests: `cd backend; .\gradlew.bat test integrationTest` (Docker running). Last runs: unit tests 2026-11-28, integration tests 2026-11-29; 80 + 81, 0 failures.
+- [ ] Re-run the tests: `cd backend; .\gradlew.bat test integrationTest` (Docker running). Recorded runs: unit tests 2026-11-28, integration tests 2026-11-29; re-run on 2026-11-30 on `develop`: 80 + 81, 0 failures.
 - [ ] Pull the images so nothing downloads during the talk: `docker pull postgres:17-alpine`, `docker pull redis:7.2-alpine`, `docker pull grafana/k6:1.3.0`.
 - [ ] Check that the Demo 3 graphs still load (Cloud Monitoring keeps them for about 6 weeks after 2026-11-29).
 - [ ] Plan for a wired network connection if possible; have a phone hotspot as a backup.
@@ -45,7 +46,7 @@ Tick these off before the presentation. Commands marked **GCP** change or read t
 - [ ] **Fallback files open in a background window:** evidence/demo2-rehearsal-k6.txt, evidence/demo2-rehearsal-audit.txt, evidence/vm-1500-180s-min3.monitoring.txt and your Demo 3 screenshots.
 - [ ] Notifications off (Slack, Teams, email, Windows); browser bookmarks bar and other tabs hidden; no password manager pop-ups on screen.
 - [ ] Presenter View on the laptop, slides on the projector; demo-guide.md open on the laptop screen.
-- [ ] **Put the demo windows on the projector display** (Window A and B side by side, Terminal 3, the Console tabs). With an extended display they open on the laptop by default, and the full-screen slideshow can hide them. Practise the six switches (slide → demo → slide) until each takes under 15 seconds; Alt+Tab, then Esc / F5 in PowerPoint.
+- [ ] **Put the demo windows on the projector display** (Window A and B side by side, Terminal 3, the Console tabs). With an extended display they open on the laptop by default, and the full-screen slideshow can hide them. Practise the six switches (demo slide 5 → Demo 1 → back to slide 5, then → slide 6; the same on slides 9 and 12) until each takes about 10 seconds; Alt+Tab, then Esc / F5 in PowerPoint. Each live demo slide stays on the projector until you switch, and is still there when you come back.
 
 ## 5 minutes before
 

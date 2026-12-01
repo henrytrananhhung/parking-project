@@ -1,0 +1,9 @@
+{
+  "step": "03-seed",
+  "command": "infra/load-test/gcp/run-load-test.ps1 seed",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T02:01:17.940236+00:00",
+  "ended": "2026-12-01T02:04:55.541292+00:00",
+  "exitCode": 0,
+  "seconds": 217.6
+}

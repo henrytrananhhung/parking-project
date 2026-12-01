@@ -60,6 +60,8 @@ application-secret*.properties
 infra/load-test/gcp/.session/
 # Load-test results (local and GCP runs): generated, can be large.
 infra/load-test/*/results/
+# Video recording scratch (venv, frontend build, frames, logs, run summary): docs/presentation/demo/record-*.ps1.
+docs/presentation/demo/.work/
 # Smoke-test accounts of each run (real usernames, for infra/operations/smoke-test-cleanup.sql).
 infra/operations/smoke-test-accounts.log
 .terraform/

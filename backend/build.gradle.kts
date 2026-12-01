@@ -70,3 +70,13 @@ testing {
 // Give integration tests the same compile/runtime classpath as the application itself.
 configurations["integrationTestImplementation"].extendsFrom(configurations.implementation.get())
 configurations["integrationTestRuntimeOnly"].extendsFrom(configurations.runtimeOnly.get())
+
+// Presentation Video 01 only: the real app with throwaway Testcontainers PostgreSQL/Redis and a simulated business
+// clock (src/integrationTest/java/com/parking/recording). Test code, never in bootJar. Requires Docker.
+// Driven by docs/presentation/demo/record-01-functional-demo.ps1.
+tasks.register<JavaExec>("bootRecordingRun") {
+	group = "application"
+	description = "Runs the app for the Video 01 recording: throwaway containers, simulated business clock."
+	classpath = sourceSets["integrationTest"].runtimeClasspath
+	mainClass = "com.parking.recording.FunctionalDemoRecordingApplication"
+}

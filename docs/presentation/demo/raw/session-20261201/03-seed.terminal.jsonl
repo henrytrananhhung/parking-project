@@ -1,0 +1,11 @@
+{"t": 1796090482.471, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432"}
+{"t": 1796090491.572, "line": "== Seeding 5000 users (batch 20261201-020131, 50 in parallel) on https://parking-reservation-b34av3twqa-as.a.run.app"}
+{"t": 1796090491.573, "line": "   registration runs BCrypt + Cloud KMS per user: more instances seed faster (--min 8)"}
+{"t": 1796090562.065, "line": "time=\"2026-12-01T09:02:42+07:00\" level=info msg=\"seeded 1000/5000 users (70 s)\" source=console"}
+{"t": 1796090601.262, "line": "time=\"2026-12-01T09:03:21+07:00\" level=info msg=\"seeded 2000/5000 users (110 s)\" source=console"}
+{"t": 1796090637.233, "line": "time=\"2026-12-01T09:03:57+07:00\" level=info msg=\"seeded 3000/5000 users (146 s)\" source=console"}
+{"t": 1796090665.978, "line": "time=\"2026-12-01T09:04:25+07:00\" level=info msg=\"seeded 4000/5000 users (174 s)\" source=console"}
+{"t": 1796090693.943, "line": "time=\"2026-12-01T09:04:53+07:00\" level=info msg=\"seeded 5000/5000 users (202 s)\" source=console"}
+{"t": 1796090694.032, "line": "seeded 5000 users, batch 20261201-020131; tokens valid until 2026-12-01T14:01:37.000Z"}
+{"t": 1796090694.793, "line": "== Seeded 5000 users; tokens valid until 2026-12-01T14:01:37.000Z."}
+{"t": 1796090695.522, "line": "== Lot ready: 2026-12-02: 80/80 spaces free, reservation window open: True"}

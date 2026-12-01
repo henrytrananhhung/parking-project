@@ -1,0 +1,27 @@
+{"t": 1796090425.857, "line": "== Starting lt-k6 (n2-standard-4)"}
+{"t": 1796090428.041, "line": "  Starting instance(s) lt-k6..."}
+{"t": 1796090438.343, "line": "  ...................................................done."}
+{"t": 1796090439.469, "line": "  Updated [https://compute.googleapis.com/compute/v1/projects/parking-project-demo-2026/zones/asia-southeast1-c/instances/lt-k6]."}
+{"t": 1796090439.47, "line": "  Instance internal IP is 10.10.0.3"}
+{"t": 1796090439.47, "line": "  Instance external IP is 136.85.25.3"}
+{"t": 1796090439.659, "line": "== Preparing lt-k6 over IAP SSH: sudo, network tuning, grafana/k6:2.4.0"}
+{"t": 1796090443.267, "line": "  Existing host keys found in C:\\Users\\win11\\.ssh\\google_compute_known_hosts"}
+{"t": 1796090443.271, "line": "  Using private SSH key [C:\\Users\\win11\\.ssh\\google_compute_engine] to log in."}
+{"t": 1796090445.994, "line": "  FATAL ERROR: Remote side unexpectedly closed network connection"}
+{"t": 1796090445.997, "line": "  System.Management.Automation.RemoteException"}
+{"t": 1796090445.998, "line": "  Recommendation: To check for possible causes of SSH connectivity issues and get"}
+{"t": 1796090445.999, "line": "  recommendations, rerun the ssh command with the --troubleshoot option."}
+{"t": 1796090446.0, "line": "  System.Management.Automation.RemoteException"}
+{"t": 1796090446.0, "line": "  gcloud compute ssh lt-k6 --project=parking-project-demo-2026 --zone=asia-southeast1-c --troubleshoot"}
+{"t": 1796090446.001, "line": "  System.Management.Automation.RemoteException"}
+{"t": 1796090446.001, "line": "  Or, to investigate an IAP tunneling issue:"}
+{"t": 1796090446.002, "line": "  System.Management.Automation.RemoteException"}
+{"t": 1796090446.002, "line": "  gcloud compute ssh lt-k6 --project=parking-project-demo-2026 --zone=asia-southeast1-c --troubleshoot --tunnel-through-iap"}
+{"t": 1796090446.003, "line": "  System.Management.Automation.RemoteException"}
+{"t": 1796090446.076, "line": "  ERROR: (gcloud.compute.ssh) [C:\\Program Files (x86)\\Google\\Cloud SDK\\google-cloud-sdk\\bin\\sdk\\plink.exe] exited with return code [1]."}
+{"t": 1796090446.222, "line": "  not reachable yet (exit code 1; the VM may still be booting): retrying in 15 s"}
+{"t": 1796090464.893, "line": "  Existing host keys found in C:\\Users\\win11\\.ssh\\google_compute_known_hosts"}
+{"t": 1796090464.893, "line": "  Using private SSH key [C:\\Users\\win11\\.ssh\\google_compute_engine] to log in."}
+{"t": 1796090468.991, "line": "ready: k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64); 4 vCPUs, 15999 MB memory"}
+{"t": 1796090469.277, "line": "== lt-k6 is ready for load tests"}
+{"t": 1796090471.005, "line": "   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 stop"}

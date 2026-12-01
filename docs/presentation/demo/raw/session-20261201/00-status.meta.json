@@ -1,0 +1,9 @@
+{
+  "step": "00-status",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 status",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T01:59:19.355386+00:00",
+  "ended": "2026-12-01T01:59:22.074571+00:00",
+  "exitCode": 0,
+  "seconds": 2.7
+}

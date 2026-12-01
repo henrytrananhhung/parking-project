@@ -1,0 +1,293 @@
+{"t": 1796090925.2, "line": "== Lot ready: 2026-12-02: 80/80 spaces free, reservation window open: True"}
+{"t": 1796090929.149, "line": "== Race: race-1000-video02 on https://parking-reservation-b34av3twqa-as.a.run.app; Cloud Run parking-reservation-00034-klc (min 3, max 10); k6 on lt-k6 (n2-standard-4)"}
+{"t": 1796090929.151, "line": "== Race: 1000 users reserve at the same moment, about 30 s after k6 starts (they get ready first)"}
+{"t": 1796090936.467, "line": "== Uploading the k6 scripts and the load-test tokens to lt-k6:~/lt/race-1000-video02 (IAP SSH, folder mode 700)"}
+{"t": 1796090943.998, "line": "  "}
+{"t": 1796090943.999, "line": "  race-test.js              | 4 kB |   4.0 kB/s | ETA: 00:00:04 |  19%"}
+{"t": 1796090944.0, "line": "  race-test.js              | 20 kB |  20.8 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796090944.402, "line": "  "}
+{"t": 1796090944.403, "line": "  run-race.sh               | 1 kB |   1.6 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796090945.019, "line": "  "}
+{"t": 1796090945.021, "line": "  sustained-load-workload.j | 4 kB |   4.0 kB/s | ETA: 00:00:02 |  26%"}
+{"t": 1796090945.024, "line": "  sustained-load-workload.j | 14 kB |  15.0 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796090945.444, "line": "  "}
+{"t": 1796090946.005, "line": "  users.json                | 4 kB |   4.0 kB/s | ETA: 00:04:54 |   0%"}
+{"t": 1796090946.057, "line": "  users.json                | 920 kB | 920.0 kB/s | ETA: 00:00:00 |  77%"}
+{"t": 1796090946.058, "line": "  users.json                | 1181 kB | 1181.8 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796090961.006, "line": "== k6 started on lt-k6, detached: closing this window or losing Wi-Fi does not stop it"}
+{"t": 1796090961.008, "line": "== Following k6 on lt-k6 (run race-1000-video02). Ctrl+C only stops following; reconnect: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 attach race-1000-video02"}
+{"t": 1796090972.259, "line": "  Existing host keys found in C:\\Users\\win11\\.ssh\\google_compute_known_hosts"}
+{"t": 1796090972.26, "line": "  Using private SSH key [C:\\Users\\win11\\.ssh\\google_compute_engine] to log in."}
+{"t": 1796090975.124, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: 1000 racers (seed batch 20261201-020131, users 1-1000) for 2026-12-02; 80/80 spaces free; race moment 2026-12-01T02:09:44.824Z\" source=console"}
+{"t": 1796090975.124, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board before the race (2026-12-02): 0/80 reserved\" source=console"}
+{"t": 1796090975.125, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 01 free | 02 free | 03 free | 04 free | 05 free | 06 free | 07 free | 08 free | 09 free | 10 free\" source=console"}
+{"t": 1796090975.126, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 11 free | 12 free | 13 free | 14 free | 15 free | 16 free | 17 free | 18 free | 19 free | 20 free\" source=console"}
+{"t": 1796090975.126, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 21 free | 22 free | 23 free | 24 free | 25 free | 26 free | 27 free | 28 free | 29 free | 30 free\" source=console"}
+{"t": 1796090975.127, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 31 free | 32 free | 33 free | 34 free | 35 free | 36 free | 37 free | 38 free | 39 free | 40 free\" source=console"}
+{"t": 1796090975.127, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 41 free | 42 free | 43 free | 44 free | 45 free | 46 free | 47 free | 48 free | 49 free | 50 free\" source=console"}
+{"t": 1796090975.128, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 51 free | 52 free | 53 free | 54 free | 55 free | 56 free | 57 free | 58 free | 59 free | 60 free\" source=console"}
+{"t": 1796090975.128, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 61 free | 62 free | 63 free | 64 free | 65 free | 66 free | 67 free | 68 free | 69 free | 70 free\" source=console"}
+{"t": 1796090975.128, "line": "time=\"2026-12-01T02:09:14Z\" level=info msg=\"race: board | 71 free | 72 free | 73 free | 74 free | 75 free | 76 free | 77 free | 78 free | 79 free | 80 free\" source=console"}
+{"t": 1796090991.097, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board after the race (2026-12-02): 80/80 reserved; 80 racers hold a space, on 80 different spaces\" source=console"}
+{"t": 1796090991.098, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 01 0LU | 02 00J | 03 0CQ | 04 0H2 | 05 0P8 | 06 08N | 07 0PS | 08 09C | 09 03E | 10 0KI\" source=console"}
+{"t": 1796090991.1, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 11 0F3 | 12 07L | 13 03G | 14 041 | 15 020 | 16 00Y | 17 0I8 | 18 050 | 19 002 | 20 05H\" source=console"}
+{"t": 1796090991.101, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 21 005 | 22 0JZ | 23 00R | 24 0JW | 25 05D | 26 0KW | 27 0H7 | 28 03Q | 29 012 | 30 0AR\" source=console"}
+{"t": 1796090991.103, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 31 022 | 32 0O0 | 33 0MJ | 34 0A1 | 35 09J | 36 039 | 37 03N | 38 0RK | 39 0QJ | 40 0EC\" source=console"}
+{"t": 1796090991.104, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 41 01L | 42 06A | 43 02L | 44 0L6 | 45 0IG | 46 0DL | 47 0D1 | 48 0A8 | 49 0M1 | 50 021\" source=console"}
+{"t": 1796090991.106, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 51 079 | 52 0DI | 53 06V | 54 0BD | 55 09N | 56 0LG | 57 0NA | 58 0BL | 59 0CS | 60 0IQ\" source=console"}
+{"t": 1796090991.107, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 61 0JV | 62 0IZ | 63 0C1 | 64 0O5 | 65 0Q7 | 66 0I3 | 67 0E8 | 68 04D | 69 0AW | 70 08L\" source=console"}
+{"t": 1796090991.109, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: board | 71 00Z | 72 00P | 73 0EA | 74 0BH | 75 0OT | 76 046 | 77 06K | 78 0IC | 79 0MC | 80 02Y\" source=console"}
+{"t": 1796090991.11, "line": "time=\"2026-12-01T02:09:51Z\" level=info msg=\"race: checks OK: spaces 1-80 each once, all reserved, each suffix = last 3 characters of its holder plate (80 different suffixes), one space per racer\" source=console"}
+{"t": 1796090991.111, "line": ""}
+{"t": 1796090991.112, "line": ""}
+{"t": 1796090991.114, "line": "  █ THRESHOLDS "}
+{"t": 1796090991.115, "line": ""}
+{"t": 1796090991.117, "line": "    board_mismatches"}
+{"t": 1796090991.118, "line": "    ✓ 'count==0' count=0"}
+{"t": 1796090991.119, "line": ""}
+{"t": 1796090991.12, "line": "    http_req_duration{name:race_board}"}
+{"t": 1796090991.122, "line": "    ✓ 'max>=0' max=1.66s"}
+{"t": 1796090991.123, "line": ""}
+{"t": 1796090991.124, "line": "    http_req_duration{name:race_reserve,attempt:first}"}
+{"t": 1796090991.126, "line": "    ✓ 'max>=0' max=3.64s"}
+{"t": 1796090991.127, "line": ""}
+{"t": 1796090991.129, "line": "    http_req_duration{name:race_reserve}"}
+{"t": 1796090991.13, "line": "    ✓ 'max>=0' max=3.64s"}
+{"t": 1796090991.131, "line": ""}
+{"t": 1796090991.133, "line": "    http_req_failed{name:race_reserve}"}
+{"t": 1796090991.134, "line": "    ✓ 'rate>=0' rate=0.00%"}
+{"t": 1796090991.135, "line": ""}
+{"t": 1796090991.137, "line": "    http_reqs{name:race_board}"}
+{"t": 1796090991.138, "line": "    ✓ 'count>=0' count=1047"}
+{"t": 1796090991.139, "line": ""}
+{"t": 1796090991.141, "line": "    http_reqs{name:race_reserve,status:0}"}
+{"t": 1796090991.142, "line": "    ✓ 'count>=0' count=0"}
+{"t": 1796090991.143, "line": ""}
+{"t": 1796090991.143, "line": "    http_reqs{name:race_reserve,status:200}"}
+{"t": 1796090991.144, "line": "    ✓ 'count>=0' count=0"}
+{"t": 1796090991.144, "line": ""}
+{"t": 1796090991.145, "line": "    http_reqs{name:race_reserve,status:201}"}
+{"t": 1796090991.146, "line": "    ✓ 'count>=0' count=80"}
+{"t": 1796090991.146, "line": ""}
+{"t": 1796090991.147, "line": "    http_reqs{name:race_reserve,status:409}"}
+{"t": 1796090991.148, "line": "    ✓ 'count>=0' count=1047"}
+{"t": 1796090991.148, "line": ""}
+{"t": 1796090991.149, "line": "    http_reqs{name:race_reserve,status:503}"}
+{"t": 1796090991.149, "line": "    ✓ 'count>=0' count=0"}
+{"t": 1796090991.149, "line": ""}
+{"t": 1796090991.15, "line": "    http_reqs{name:race_reserve}"}
+{"t": 1796090991.15, "line": "    ✓ 'count>=0' count=1127"}
+{"t": 1796090991.151, "line": ""}
+{"t": 1796090991.151, "line": "    late_starters"}
+{"t": 1796090991.152, "line": "    ✓ 'count==0' count=0"}
+{"t": 1796090991.152, "line": ""}
+{"t": 1796090991.153, "line": "    race_attempts_used_up"}
+{"t": 1796090991.154, "line": "    ✓ 'count>=0' count=0"}
+{"t": 1796090991.154, "line": ""}
+{"t": 1796090991.154, "line": "    race_click_offset"}
+{"t": 1796090991.155, "line": "    ✓ 'max>=0' max=35ms"}
+{"t": 1796090991.156, "line": ""}
+{"t": 1796090991.156, "line": "    race_lost"}
+{"t": 1796090991.157, "line": "    ✓ 'count==920' count=920"}
+{"t": 1796090991.157, "line": ""}
+{"t": 1796090991.157, "line": "    race_lot_full"}
+{"t": 1796090991.158, "line": "    ✓ 'count>=0' count=920"}
+{"t": 1796090991.158, "line": ""}
+{"t": 1796090991.159, "line": "    race_participants"}
+{"t": 1796090991.159, "line": "    ✓ 'count==1000' count=1000"}
+{"t": 1796090991.159, "line": ""}
+{"t": 1796090991.16, "line": "    race_time_to_result{outcome:lost}"}
+{"t": 1796090991.16, "line": "    ✓ 'max>=0' max=3.68s"}
+{"t": 1796090991.161, "line": ""}
+{"t": 1796090991.161, "line": "    race_time_to_result{outcome:won}"}
+{"t": 1796090991.162, "line": "    ✓ 'max>=0' max=3.54s"}
+{"t": 1796090991.162, "line": ""}
+{"t": 1796090991.162, "line": "    same_request_retries"}
+{"t": 1796090991.164, "line": "    ✓ 'count>=0' count=0"}
+{"t": 1796090991.165, "line": ""}
+{"t": 1796090991.166, "line": "    space_taken_retries"}
+{"t": 1796090991.168, "line": "    ✓ 'count>=0' count=1047"}
+{"t": 1796090991.169, "line": ""}
+{"t": 1796090991.171, "line": "    spaces_won"}
+{"t": 1796090991.172, "line": "    ✓ 'count==80' count=80"}
+{"t": 1796090991.173, "line": ""}
+{"t": 1796090991.175, "line": "    unexpected_outcomes"}
+{"t": 1796090991.176, "line": "    ✓ 'count==0' count=0"}
+{"t": 1796090991.177, "line": ""}
+{"t": 1796090991.179, "line": ""}
+{"t": 1796090991.18, "line": "  █ TOTAL RESULTS "}
+{"t": 1796090991.181, "line": ""}
+{"t": 1796090991.182, "line": "    CUSTOM"}
+{"t": 1796090991.183, "line": "    board_mismatches........................: 0      0/s"}
+{"t": 1796090991.184, "line": "    late_starters...........................: 0      0/s"}
+{"t": 1796090991.184, "line": "    race_attempts_used_up...................: 0      0/s"}
+{"t": 1796090991.185, "line": "    race_click_offset.......................: min=0s       avg=16.7ms   med=17ms     p(90)=30ms   p(95)=32ms   p(99)=34ms  max=35ms  "}
+{"t": 1796090991.186, "line": "    race_lost...............................: 920    25.010179/s"}
+{"t": 1796090991.187, "line": "    race_lot_full...........................: 920    25.010179/s"}
+{"t": 1796090991.187, "line": "    race_participants.......................: 1000   27.184977/s"}
+{"t": 1796090991.188, "line": "    race_time_to_result.....................: min=477ms    avg=2.81s    med=2.88s    p(90)=3.45s  p(95)=3.46s  p(99)=3.58s max=3.68s "}
+{"t": 1796090991.189, "line": "      { outcome:lost }......................: min=2.16s    avg=2.95s    med=2.97s    p(90)=3.46s  p(95)=3.46s  p(99)=3.58s max=3.68s "}
+{"t": 1796090991.19, "line": "      { outcome:won }.......................: min=477ms    avg=1.16s    med=1.19s    p(90)=1.66s  p(95)=1.86s  p(99)=2.38s max=3.54s "}
+{"t": 1796090991.19, "line": "    same_request_retries....................: 0      0/s"}
+{"t": 1796090991.191, "line": "    space_taken_retries.....................: 1047   28.462671/s"}
+{"t": 1796090991.192, "line": "    spaces_won..............................: 80     2.174798/s"}
+{"t": 1796090991.193, "line": "    unexpected_outcomes.....................: 0      0/s"}
+{"t": 1796090991.194, "line": ""}
+{"t": 1796090991.198, "line": "    HTTP"}
+{"t": 1796090991.199, "line": "    http_req_duration.......................: min=8.09ms   avg=678.03ms med=23.24ms  p(90)=1.84s  p(95)=2.14s  p(99)=3.33s max=3.64s "}
+{"t": 1796090991.2, "line": "      { expected_response:true }............: min=8.09ms   avg=678.03ms med=23.24ms  p(90)=1.84s  p(95)=2.14s  p(99)=3.33s max=3.64s "}
+{"t": 1796090991.2, "line": "      { name:race_board }...................: min=8.09ms   avg=816.56ms med=966.74ms p(90)=1.38s  p(95)=1.48s  p(99)=1.57s max=1.66s "}
+{"t": 1796090991.201, "line": "      { name:race_reserve,attempt:first }...: min=474.14ms avg=1.8s     med=1.74s    p(90)=2.62s  p(95)=3.32s  p(99)=3.54s max=3.64s "}
+{"t": 1796090991.202, "line": "      { name:race_reserve }.................: min=294.68ms avg=1.72s    med=1.66s    p(90)=2.43s  p(95)=3.31s  p(99)=3.54s max=3.64s "}
+{"t": 1796090991.202, "line": "    http_req_failed.........................: 0.00%  0 out of 4176"}
+{"t": 1796090991.203, "line": "      { name:race_reserve }.................: 0.00%  0 out of 1127"}
+{"t": 1796090991.203, "line": "    http_reqs...............................: 4176   113.524462/s"}
+{"t": 1796090991.204, "line": "      { name:race_board }...................: 1047   28.462671/s"}
+{"t": 1796090991.204, "line": "      { name:race_reserve,status:0 }........: 0      0/s"}
+{"t": 1796090991.205, "line": "      { name:race_reserve,status:200 }......: 0      0/s"}
+{"t": 1796090991.206, "line": "      { name:race_reserve,status:201 }......: 80     2.174798/s"}
+{"t": 1796090991.206, "line": "      { name:race_reserve,status:409 }......: 1047   28.462671/s"}
+{"t": 1796090991.207, "line": "      { name:race_reserve,status:503 }......: 0      0/s"}
+{"t": 1796090991.207, "line": "      { name:race_reserve }.................: 1127   30.637469/s"}
+{"t": 1796090991.208, "line": ""}
+{"t": 1796090991.208, "line": "    EXECUTION"}
+{"t": 1796090991.209, "line": "    iteration_duration......................: min=30.38s   avg=32.73s   med=32.8s    p(90)=33.37s p(95)=33.39s p(99)=33.5s max=33.61s"}
+{"t": 1796090991.209, "line": "    iterations..............................: 1000   27.184977/s"}
+{"t": 1796090991.21, "line": "    vus.....................................: 0      min=0         max=1000"}
+{"t": 1796090991.211, "line": "    vus_max.................................: 1000   min=1000      max=1000"}
+{"t": 1796090991.211, "line": ""}
+{"t": 1796090991.212, "line": "    NETWORK"}
+{"t": 1796090991.213, "line": "    data_received...........................: 13 MB  355 kB/s"}
+{"t": 1796090991.213, "line": "    data_sent...............................: 2.7 MB 73 kB/s"}
+{"t": 1796090991.214, "line": ""}
+{"t": 1796090991.214, "line": ""}
+{"t": 1796090991.215, "line": ""}
+{"t": 1796090991.308, "line": "k6 exit code: 0"}
+{"t": 1796090998.839, "line": "== k6 finished on lt-k6 (its exit code comes with the results)"}
+{"t": 1796091007.566, "line": "== Downloading the results of race-1000-video02 from lt-k6"}
+{"t": 1796091014.392, "line": "  "}
+{"t": 1796091014.393, "line": "  race-1000-video02.window. | 0 kB |   0.1 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796091014.901, "line": "  "}
+{"t": 1796091014.902, "line": "  race-1000-video02.txt     | 7 kB |   7.7 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796091015.405, "line": "  "}
+{"t": 1796091015.406, "line": "  race-1000-video02.json    | 8 kB |   9.0 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796091022.821, "line": "  deleted ~/lt/race-1000-video02 and the k6 container on lt-k6"}
+{"t": 1796091024.565, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432"}
+{"t": 1796091035.248, "line": "== database audit: CONSISTENT (0 violations)"}
+{"t": 1796091035.249, "line": "== demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}
+{"t": 1796091035.258, "line": "== Race checks in PostgreSQL and Redis (race-audit.sql, race-holders.sql, the reservation cache; read-only)"}
+{"t": 1796091038.684, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379"}
+{"t": 1796091050.167, "line": "== race checks: PASSED (PostgreSQL per racer, board = PostgreSQL, Redis = PostgreSQL)"}
+{"t": 1796091050.178, "line": "== Waiting 181 s for Cloud Logging and Cloud Monitoring to have the race (Ctrl+C is safe: the report command finishes it later)"}
+{"t": 1796091232.697, "line": "== Cloud Run request logs of the race (Cloud Logging, read-only)"}
+{"t": 1796091236.998, "line": "  1127 request log entries"}
+{"t": 1796091239.514, "line": "PARKING SYSTEM - 8 PM RACE REPORT: race-1000-video02"}
+{"t": 1796091239.515, "line": "=============================================================================="}
+{"t": 1796091239.516, "line": "Setup"}
+{"t": 1796091239.517, "line": "  Cloud Run                     : revision parking-reservation-00034-klc (profiles gcp,demo; min 3, max 10 instances; 200 concurrent requests each)"}
+{"t": 1796091239.519, "line": "  Load generator                : k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c); k6 v2.4.0"}
+{"t": 1796091239.52, "line": "  Racers                        : 1,000: seeded users 1-1000 of 5000 (batch 20261201-020131), one vehicle and $100 each at seeding"}
+{"t": 1796091239.521, "line": "  Race moment                   : 2026-12-01 02:09:44.824 UTC = 09:09:44.824 Asia/Ho_Chi_Minh, a SIMULATED opening (see B)"}
+{"t": 1796091239.522, "line": "  Reservation date              : 2026-12-02, decided by the server (the client never sends a date)"}
+{"t": 1796091239.523, "line": ""}
+{"t": 1796091239.523, "line": "A. Functional correctness (pass/fail)"}
+{"t": 1796091239.525, "line": "  Racers who took part          : 1,000 of 1,000                                                     PASS"}
+{"t": 1796091239.526, "line": "  Ready before the race moment  : 1,000 of 1,000                                                     PASS"}
+{"t": 1796091239.527, "line": "  Spaces won                    : 80 (expected 80)                                                   PASS"}
+{"t": 1796091239.528, "line": "  Expected business rejections  : 920 (expected 920; every answer a 409 SPACE_ALREADY_RESERVED)      PASS"}
+{"t": 1796091239.529, "line": "  Technical errors              : 0 (network errors, timeouts, 5xx, any other answer)                PASS"}
+{"t": 1796091239.53, "line": "  Concurrency safety            : one winner per space, one space per racer (API; database: E)       PASS"}
+{"t": 1796091239.531, "line": "  Board before the race         : 80 numbered spaces, 80 free                                        PASS"}
+{"t": 1796091239.531, "line": "  Board after the race          : 80/80 reserved, 80 distinct suffixes, each = holder plate          PASS"}
+{"t": 1796091239.532, "line": "     lot full                 : 920 (their last board read showed no free space)"}
+{"t": 1796091239.533, "line": "     attempts used up         : 0 (5 attempts, the board still showed free spaces)"}
+{"t": 1796091239.534, "line": "  k6 functional thresholds      : none crossed (k6 exit code 0)"}
+{"t": 1796091239.535, "line": "  The board after the race (space number, then the last 3 characters of the plate):"}
+{"t": 1796091239.536, "line": "    01 0LU | 02 00J | 03 0CQ | 04 0H2 | 05 0P8 | 06 08N | 07 0PS | 08 09C | 09 03E | 10 0KI"}
+{"t": 1796091239.537, "line": "    11 0F3 | 12 07L | 13 03G | 14 041 | 15 020 | 16 00Y | 17 0I8 | 18 050 | 19 002 | 20 05H"}
+{"t": 1796091239.537, "line": "    21 005 | 22 0JZ | 23 00R | 24 0JW | 25 05D | 26 0KW | 27 0H7 | 28 03Q | 29 012 | 30 0AR"}
+{"t": 1796091239.538, "line": "    31 022 | 32 0O0 | 33 0MJ | 34 0A1 | 35 09J | 36 039 | 37 03N | 38 0RK | 39 0QJ | 40 0EC"}
+{"t": 1796091239.538, "line": "    41 01L | 42 06A | 43 02L | 44 0L6 | 45 0IG | 46 0DL | 47 0D1 | 48 0A8 | 49 0M1 | 50 021"}
+{"t": 1796091239.539, "line": "    51 079 | 52 0DI | 53 06V | 54 0BD | 55 09N | 56 0LG | 57 0NA | 58 0BL | 59 0CS | 60 0IQ"}
+{"t": 1796091239.539, "line": "    61 0JV | 62 0IZ | 63 0C1 | 64 0O5 | 65 0Q7 | 66 0I3 | 67 0E8 | 68 04D | 69 0AW | 70 08L"}
+{"t": 1796091239.54, "line": "    71 00Z | 72 00P | 73 0EA | 74 0BH | 75 0OT | 76 046 | 77 06K | 78 0IC | 79 0MC | 80 02Y"}
+{"t": 1796091239.54, "line": "  Result                        : PASS"}
+{"t": 1796091239.54, "line": ""}
+{"t": 1796091239.541, "line": "B. Backend FCFS evidence: integration tests (pass/fail; first come, first served PER SPACE, never a global order)"}
+{"t": 1796091239.541, "line": "  Guarantee (docs/architecture.md, \"Ordering guarantees\"): requests for the same space and date are served in the order"}
+{"t": 1796091239.542, "line": "  Redis received their fair-lock requests, across instances; if the first in line cannot pay, the next one gets the space."}
+{"t": 1796091239.542, "line": "  Spaces are independent: there is no order across spaces. Not ordered: anything before the lock request reaches Redis"}
+{"t": 1796091239.543, "line": "  (network, Cloud Run load balancing and instance queueing, the cache read before the lock), and a request whose wait"}
+{"t": 1796091239.543, "line": "  times out (503: its retry joins the back of the line)."}
+{"t": 1796091239.543, "line": "  Per-space FIFO:"}
+{"t": 1796091239.544, "line": "    ConcurrencyControlIT.spaceLockGrantsWaitersInArrivalOrderAcrossInstances               PASS     2026-12-01 01:23 UTC"}
+{"t": 1796091239.545, "line": "    ReservationCoordinationIT.waitersAreServedInArrivalOrderUntilOneCanPay                 PASS     2026-12-01 01:24 UTC"}
+{"t": 1796091239.545, "line": "    ReservationCoordinationIT.nextInLineGetsTheSpaceWhenTheHolderCannotPay                 PASS     2026-12-01 01:24 UTC"}
+{"t": 1796091239.546, "line": "    ReservationCoordinationIT.waitersBehindASuccessfulReservationAreRejectedWithoutATransaction PASS     2026-12-01 01:24 UTC"}
+{"t": 1796091239.547, "line": "  The 20:00 window rule (not exercised by this race, which simulates the opening):"}
+{"t": 1796091239.547, "line": "    ReservationWindowTest (5 tests)                                                        PASS     2026-11-30 15:21 UTC"}
+{"t": 1796091239.548, "line": "    ReservationWindowIT (3 tests)                                                          PASS     2026-12-01 01:24 UTC"}
+{"t": 1796091239.548, "line": "  Result                        : PASS"}
+{"t": 1796091239.549, "line": ""}
+{"t": 1796091239.549, "line": "C. Live race ordering observations (Cloud Run request logs; informational, no verdict)"}
+{"t": 1796091239.55, "line": "  Reserve requests in the logs  : 1,127 of 1,127 sent by k6"}
+{"t": 1796091239.555, "line": "  Log timestamp read as         : the time Cloud Run received the request: 127 of 127 consecutive request pairs of a racer fit"}
+{"t": 1796091239.555, "line": "  First clicks at Cloud Run     : 1,000 received within 41 ms (5 to 46 ms after the race moment; clocks of generator and Cloud Run differ)"}
+{"t": 1796091239.556, "line": "  Won by the first request      : 55 of 80 spaces were won by the first request Cloud Run received for that space"}
+{"t": 1796091239.556, "line": "                                  other 25: the winner was received 2.9 ms (median) / 10.6 ms (max) after that space's first request;"}
+{"t": 1796091239.557, "line": "                                  39 requests received earlier for those spaces were answered 409"}
+{"t": 1796091239.557, "line": "  Lost their place in line      : 0 reserve answers 503 in the logs (0 seen by k6), each retried"}
+{"t": 1796091239.557, "line": "  Why no verdict: the receive time at Cloud Run is not the order of the Redis fair-lock queue. In between: load balancing"}
+{"t": 1796091239.558, "line": "  across instances, each instance's own queueing and clock, and the cache read before the lock (a request answered from"}
+{"t": 1796091239.558, "line": "  the cache, the space already known taken, never joins the queue). The per-space FIFO itself is evidenced in B."}
+{"t": 1796091239.558, "line": ""}
+{"t": 1796091239.559, "line": "D. Performance metrics (informational only: no latency or throughput threshold)"}
+{"t": 1796091239.559, "line": "  Reserve requests              : 1,127 sent, 1,127 answered: 80 created (201), 0 replayed (200), 1,047 taken (409), 0 busy (503), 0 other; 0 without an answer"}
+{"t": 1796091239.559, "line": "  Board reads during the race   : 1,047"}
+{"t": 1796091239.56, "line": "  Retries                       : 1,047 on a taken space (another space), 0 of the same request (network error or 503)"}
+{"t": 1796091239.56, "line": "  Submission spread (k6)        : first clicks 0.0 to 35.0 ms after the race moment: 35.0 ms between the first and the last"}
+{"t": 1796091239.562, "line": "  Race completion time          : 3.68 s (race moment to the last racer's final answer)"}
+{"t": 1796091239.562, "line": "  Throughput                    : 590 requests/s (reserve requests and board reads / completion time)"}
+{"t": 1796091239.563, "line": "  Failed reserve requests       : 0.00% (network errors, 503 and other non-409 answers, retries included)"}
+{"t": 1796091239.563, "line": "  Latency (ms)                        min     avg     p50     p90     p95     p99     max"}
+{"t": 1796091239.564, "line": "    reserve, first click              474   1,806   1,746   2,626   3,323   3,547   3,649"}
+{"t": 1796091239.565, "line": "    reserve, all attempts             295   1,725   1,668   2,432   3,319   3,546   3,649"}
+{"t": 1796091239.565, "line": "    board read during the race          8     817     967   1,388   1,485   1,577   1,665"}
+{"t": 1796091239.566, "line": "    race moment -> won                477   1,167   1,190   1,663   1,870   2,381   3,545"}
+{"t": 1796091239.567, "line": "    race moment -> lost             2,167   2,959   2,975   3,460   3,469   3,586   3,684"}
+{"t": 1796091239.567, "line": "  Cloud Run instances           : before 3, during 3, after 8 (revision parking-reservation-00034-klc, highest 1-minute value of each period)"}
+{"t": 1796091239.568, "line": "    09:07 3 (before), 09:08 3 (before), 09:09 3 (before), 09:10 3 (during), 09:11 8 (after), 09:12 8 (after), 09:13 8 (after)"}
+{"t": 1796091239.569, "line": "    (1-minute points, local time UTC+07:00, minute end; a race of a few seconds sits inside one minute)"}
+{"t": 1796091239.569, "line": ""}
+{"t": 1796091239.57, "line": "E. Data consistency (pass/fail)"}
+{"t": 1796091239.571, "line": "  Money and booking audit       : CONSISTENT (0 violations)                                          PASS"}
+{"t": 1796091239.572, "line": "  Demo data                     : UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances) PASS"}
+{"t": 1796091239.572, "line": "  PASS   racers (seeded users 1-1000 of batch 20261201-020131): 1000 (expected 1000)"}
+{"t": 1796091239.573, "line": "  PASS   racers without exactly one vehicle: 0 (expected 0)"}
+{"t": 1796091239.573, "line": "  PASS   distinct plate suffixes (last 3 characters) among the racers: 1000 (expected 1000)"}
+{"t": 1796091239.574, "line": "  PASS   reservations for 2026-12-02: 80 (expected 80)"}
+{"t": 1796091239.574, "line": "  PASS   reservations for 2026-12-02 held by racers: 80 (expected 80)"}
+{"t": 1796091239.575, "line": "  PASS   reservation date = the day after the race moment (Asia/Ho_Chi_Minh): 2026-12-02 (expected 2026-12-02)"}
+{"t": 1796091239.576, "line": "  PASS   racer reservations for another date made since the race: 0 (expected 0)"}
+{"t": 1796091239.576, "line": "  PASS   winners charged exactly once, $10, for their reservation: 80 (expected 80)"}
+{"t": 1796091239.576, "line": "  PASS   winners with another charge since the race: 0 (expected 0)"}
+{"t": 1796091239.577, "line": "  PASS   losers charged since the race: 0 (expected 0)"}
+{"t": 1796091239.577, "line": "  PASS   losers with a balance below $10: 0 (expected 0)"}
+{"t": 1796091239.578, "line": "  PASS   spaces whose board entry after the race (suffix or free) matches PostgreSQL: 80 (expected 80)"}
+{"t": 1796091239.578, "line": "  PASS   Redis cache entries contradicting PostgreSQL (wrong or extra): 0 (expected 0)"}
+{"t": 1796091239.579, "line": "  INFO   Redis cache entries present: 160 (expected 160)"}
+{"t": 1796091239.579, "line": "         a missing entry is not an inconsistency: the service then asks PostgreSQL"}
+{"t": 1796091239.579, "line": "  Result                        : PASS"}
+{"t": 1796091239.58, "line": ""}
+{"t": 1796091239.58, "line": "FINAL RACE ASSESSMENT"}
+{"t": 1796091239.581, "line": "--------------------------------------------------"}
+{"t": 1796091239.581, "line": "  A. Functional correctness     : PASS"}
+{"t": 1796091239.582, "line": "  B. Backend FCFS (tests)       : PASS"}
+{"t": 1796091239.582, "line": "  E. Data consistency           : PASS"}
+{"t": 1796091239.583, "line": "  Overall                       : PASS"}
+{"t": 1796091239.583, "line": ""}
+{"t": 1796091239.583, "line": "C (live ordering) and D (performance) are observations: they never change the result. 1,000 racers, 80 winners and"}
+{"t": 1796091239.584, "line": "920 rejections alone do not prove first come, first served: that rests on B, within the limits stated there."}
+{"t": 1796091239.588, "line": ""}
+{"t": 1796091239.588, "line": "Results: vm-gcp/results/race-1000-video02.* (report.txt, race-checks.csv, requests.csv, instances.csv, audit.txt, txt, json)"}
+{"t": 1796091239.589, "line": "== The lot is full now: show the board in the UI if you like (README), then .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 reset before the next test. End of session: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 cleanup, then .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 stop"}

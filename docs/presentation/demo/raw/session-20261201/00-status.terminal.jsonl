@@ -1,0 +1,3 @@
+{"t": 1796090362.041, "line": "== VM lt-k6 (asia-southeast1-c): TERMINATED, n2-standard-4, external IP none, created 2026-11-27T23:07:08.770-08:00"}
+{"t": 1796090362.042, "line": "== This machine: no active run"}
+{"t": 1796090362.059, "line": "   last VM k6 run ended 2026-11-30T13:25:50Z"}

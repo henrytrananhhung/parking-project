@@ -1,22 +1,24 @@
 # Demo guide
 
-Three live demos for the probation presentation: what to show, the exact commands, what you should see, what to say, and what to do if something breaks. Prepare everything with [demo-checklist.md](demo-checklist.md) first. The PowerPoint speaker notes of each demo slide (Presenter View) carry the same sequence in short form: preparation, steps, commands, expected result, what to say while waiting, fallback and when to return to PowerPoint.
+Three live demos for the probation presentation: what to show, the exact commands, what you should see, what to say, and what to do if something breaks. Prepare everything with [demo-checklist.md](demo-checklist.md) first.
+
+Each demo has its own dark **live demo slide** (slides 5, 9 and 12), which stays on the projector until you switch to the demo. The speaker notes of that slide (Presenter View) carry the same sequence in short form: preparation, the opening to say on the slide, the switch, steps, commands, what to say while it runs, expected result, fallback, when to return to PowerPoint and the transition to the next slide.
 
 **Pre-open everything before the talk** so each switch takes seconds: Demo 1 Windows A and B side by side, Demo 2 Terminal 3 with the race command typed, the Demo 3 Console tabs with the time range set, and the fallback files (recorded Demo 2 output, Demo 3 screenshots) in a background window.
 
-| Demo | Slide | Time | Where it runs | Risk |
-|---|---|---|---|---|
-| 1. Reserve a parking space | 4 | ~3 min | Live Cloud Run URL (demo mode) | Network |
-| 2. The 8 PM race: 1,000 users | 9 | ~2.5 min | Your laptop (Docker + bootRun + k6) | Laptop/Docker; latency check may fail |
-| 3. GCP Console | 15 | ~2 min | Browser, GCP Console (read-only) | Login/network |
+| Demo | Demo slide | Then | Time | Where it runs | Risk |
+|---|---|---|---|---|---|
+| 1. Application functionality: reserve a parking space | 5 (after the architecture, slide 4) | slide 6 | ~2 min | Live Cloud Run URL (demo mode) | Network |
+| 2. 1,000 concurrent users: the 8 PM race | 9 (after concurrency, slide 8) | slide 10 | ~2.5 min | Your laptop (Docker + bootRun + k6) | Laptop/Docker; latency check may fail |
+| 3. GCP infrastructure and performance monitoring | 12 (after cloud operations, slide 11) | slide 13 | ~1:40 | Browser, GCP Console (read-only) | Login/network |
 
 Rules for every demo: show, don't change. Never open a secret value, never paste a token or password on screen, and never run a GCP command that writes during the talk.
 
 ---
 
-## Demo 1: Reserve a parking space (~3 min, slide 4)
+## Demo 1: Application functionality, reserve a parking space (~2 min, slide 5)
 
-**Goal:** the audience sees the product and every business rule before any architecture.
+**Goal:** the audience sees the product and its business rules right after the architecture. Keep it short: the talk is about the engineering, so step 6 is optional.
 
 ### Setup (before the talk)
 
@@ -31,22 +33,21 @@ Rules for every demo: show, don't change. Never open a secret value, never paste
 
 | # | Do | You should see | Say |
 |---|---|---|---|
-| 1 | Window A: **Register** a new user, e.g. `probation-1203`. Registering logs you in | Dashboard: balance $0.00, board with 80 green spaces for **tomorrow**, window open | "Demo mode keeps every rule except the opening time." |
-| 2 | Add the first plate from your card, typed in lower case with punctuation, e.g. `51g-1203.01` | Vehicle list shows it normalized: `51G120301` | "Plates are normalized and unique." |
-| 3 | Deposit **15** | Balance **$15.00** | "Deposits use an idempotency key, so a retry never double-credits." |
-| 4 | Pick a space that Window B also shows as free, e.g. **7**. Click it → confirm | "Space 7 reserved for … $10.00 deducted." Balance **$5.00**; space 7 is blue with `…` + last 3 plate characters | "Money is taken in the same transaction as the booking." |
-| 5 | Window B (still shows 7 as free; the board refreshes every 15 s): click **7** → confirm, **within 15 seconds** | Error: **"This parking space is already reserved for that date."** | "The browser can be out of date; the backend decides." |
-| 6 | Window A: click another free space with the same car | **"This vehicle already has a reservation for that date."** Balance still $5.00 | "One space per car per day, enforced by a database constraint." |
-| 7 | Window A: add the second plate, select it, click a free space | **"Insufficient balance. A reservation costs $10."** Balance $5.00; the space stays green | "Failed bookings cost nothing: the transaction rolls back." |
+| 1 | Window A: **Register** a new user, e.g. `probation-1203`. Registering logs you in | Dashboard: balance $0.00, board with 80 green spaces for **tomorrow**, window open | "Here's the board: 80 spaces for tomorrow." |
+| 2 | Add the first plate from your card, typed in lower case with punctuation, e.g. `51g-1203.01`; then deposit **15** | Vehicle list shows it normalized: `51G120301`; balance **$15.00** | "Plates are normalized and unique, and a retried deposit is credited once." |
+| 3 | Pick a space that Window B also shows as free, e.g. **7**. Click it → confirm | "Space 7 reserved for … $10.00 deducted." Balance **$5.00**; space 7 is blue with `…` + last 3 plate characters | "The money is taken in the same transaction as the booking." |
+| 4 | Window B (still shows 7 as free; the board refreshes every 15 s): click **7** → confirm, **within 15 seconds** | Error: **"This parking space is already reserved for that date."** | "The browser can be out of date. The backend decides." |
+| 5 | Window A: click another free space with the same car | **"This vehicle already has a reservation for that date."** Balance still $5.00 | "One space per car per day." |
+| 6 | *Optional, if on time:* Window A: add the second plate, select it, click a free space | **"Insufficient balance. A reservation costs $10."** Balance $5.00; the space stays green | "A failed booking costs nothing: the transaction rolls back." |
 
-Transition: "That's the happy path and the rules. How did I build it? Here is the journey." → slide 5.
+Back to PowerPoint after step 5 (or 6), about 2 minutes in: the slideshow is still on the demo slide, so press → for slide 6. Say: "That's the product and its rules. Now, why is eight o'clock hard?"
 
 ### If something goes wrong
 
 | Problem | Do |
 |---|---|
-| Step 5 shows "vehicle already has a reservation" | `demo2` already booked tomorrow. Say "that's the per-car rule", then repeat step 5 later with a fresh account if time allows. |
-| You missed the 15-second refresh in step 5 | Space 7 is now grey in Window B, which also proves the board updates. Move on. |
+| Step 4 shows "vehicle already has a reservation" | `demo2` already booked tomorrow. Say "that's the per-car rule" and move on. |
+| You missed the 15-second refresh in step 4 | Space 7 is now grey in Window B, which also proves the board updates. Move on. |
 | "Reservations for … open at 20:00" | The live revision is not in demo mode. Use the local fallback below; don't redeploy during the talk. |
 | Live site unreachable or very slow | Local fallback below. |
 
@@ -74,7 +75,7 @@ Then start `bootRun` again (it starts with empty in-memory caches). Never use th
 
 ---
 
-## Demo 2: The 8 PM race, 1,000 users on my laptop (~2.5 min, slide 9)
+## Demo 2: 1,000 concurrent users, the 8 PM race on my laptop (~2.5 min, slide 9)
 
 **Goal:** prove correctness under a real burst: 1,000 users, exactly 80 winners, a clean audit.
 
@@ -105,7 +106,7 @@ Terminal 3 (repo root): type the race command below and leave it unsent. Use a l
 | # | Do | You should see | Say |
 |---|---|---|---|
 | 1 | Terminal 3: run the race (below) | k6 starts 1,000 virtual users; registrations for ~10 s, then a wait until the shared race moment (60 s after start) | "Each driver registers, deposits $10 and adds a car, like people logging in before eight." |
-| 2 | While it runs (~65 s; about 25 s of it is just waiting) | Progress bar | "Then everyone clicks reserve at the same moment, on a random space; losers retry a free one, up to 5 times. Watch three numbers." Filler if it's still waiting: "This wait is the 'before eight o'clock' part: everyone is logged in and ready, and the race moment is shared by all 1,000." |
+| 2 | While it runs (~65 s; about 25 s of it is just waiting) | Progress bar | "Then everyone clicks reserve at the same moment, on a random space; losers retry a free one, up to 5 times. Behind the scenes, every request goes through the layers on the slide: cache, fair lock, permit, database. Watch three numbers." Filler if it's still waiting: "This wait is the 'before eight o'clock' part: everyone is logged in and ready, and the race moment is shared by all 1,000." |
 | 3 | Read the summary: scroll to the custom metrics block (practise this) | `spaces_won ... 80`, `unexpected_outcomes ... 0`, `late_starters ... 0`, the checks with ✓ | "Exactly 80 winners and nothing unexpected." |
 | 4 | Run the audit (below) | Five rules, all **0**; the board summary shows **80 / 80 / 80** | "Same audit SQL as on GCP: no balance errors, no double charges, no double bookings, no car with two spaces." |
 
@@ -139,14 +140,14 @@ To run the race again, repeat the setup: the race refuses to start unless all 80
 |---|---|
 | `refuses to start` / "spaces already reserved" | The database is not fresh: reset as above. |
 | k6 cannot reach `host.docker.internal:8080` | The app is not running or not on 8080; check Terminal 2. |
-| Docker Desktop not running, or the laptop is too slow | Show the recorded output: [evidence/demo2-rehearsal-k6.txt](evidence/demo2-rehearsal-k6.txt) and [evidence/demo2-rehearsal-audit.txt](evidence/demo2-rehearsal-audit.txt), plus slide 10 (the same race on GCP). |
-| Many registration errors (503) | Registration is CPU-heavy (BCrypt + encryption), and a busy laptop can answer some of the 1,000 registrations with 503. Don't rerun live (it needs a reset and doesn't fit in 3 minutes): say so and show the recorded output. |
+| Docker Desktop not running, or the laptop is too slow | Show the recorded output: [evidence/demo2-rehearsal-k6.txt](evidence/demo2-rehearsal-k6.txt) and [evidence/demo2-rehearsal-audit.txt](evidence/demo2-rehearsal-audit.txt); slide 10 then shows the same race on GCP. |
+| Many registration errors (503) | Registration is CPU-heavy (BCrypt + encryption), and a busy laptop can answer some of the 1,000 registrations with 503. Don't rerun live (it needs a reset and doesn't fit in the slot): say so and show the recorded output. |
 
-Transition: "That was my laptop. The same race also ran on Google Cloud." → slide 10.
+Back to PowerPoint after the audit result (about 2:30 in): the slideshow is still on the demo slide, so press → for slide 10. Say: "That was my laptop. Here is the evidence from Google Cloud."
 
 ---
 
-## Demo 3: GCP Console, the benchmark run (~2 min, slide 15)
+## Demo 3: GCP infrastructure and performance monitoring, the benchmark run (~1:40, slide 12)
 
 **Goal:** show the real infrastructure and confirm the report: autoscaling 3 → 5 → 3, database headroom, private networking, the load-test VM.
 
@@ -178,9 +179,9 @@ Tabs in the order you will show them:
 | 5 | Memorystore (optional if time is short) | Basic 1 GB, Redis 7.2, AUTH enabled, private service access; tiny CPU and memory use | "Redis does very little work: a queue, a semaphore and a cache." |
 | 6 | Secret Manager (optional if time is short) | Three secrets: `db-password`, `jwt-signing-key`, `redis-password` (names only) | "Referenced by the deploy; each instance reads them when it starts. Nothing secret is in the code." |
 
-Exact per-minute values to compare with the console: [evidence/vm-1500-180s-min3.monitoring.txt](evidence/vm-1500-180s-min3.monitoring.txt) (its minutes are in UTC: add 7 hours), also on backup slide "The benchmark, minute by minute". Opening minute 14:52–14:53: 1,379 req/s, 5 instances, server p95 72 ms / p99 496 ms, CPU p99 63%, 125 of 200 requests per instance, Cloud SQL 42 connections. Minute 14:53–14:54: 1,500 req/s, 3 instances, server p95 10 ms, Cloud SQL CPU 22%. Minute 14:54–14:55: 1,492 req/s, 3 instances, server p95 10 ms.
+Exact per-minute values to compare with the console: [evidence/vm-1500-180s-min3.monitoring.txt](evidence/vm-1500-180s-min3.monitoring.txt) (its minutes are in UTC: add 7 hours), also on appendix D4 (slide 32), "The benchmark, minute by minute". Opening minute 14:52–14:53: 1,379 req/s, 5 instances, server p95 72 ms / p99 496 ms, CPU p99 63%, 125 of 200 requests per instance, Cloud SQL 42 connections. Minute 14:53–14:54: 1,500 req/s, 3 instances, server p95 10 ms, Cloud SQL CPU 22%. Minute 14:54–14:55: 1,492 req/s, 3 instances, server p95 10 ms.
 
-The current minimum instance count may differ from the benchmark (min 3) if it was lowered after the tests; if asked, say so.
+The current minimum instance count may differ from the benchmark (min 3) if it was lowered after the tests; if asked, say so. The slides never quote the live value: appendix E1 (slide 34) lists the code default, the deploy default and the two recorded runs separately.
 
 ### If something goes wrong
 
@@ -190,4 +191,4 @@ The current minimum instance count may differ from the benchmark (min 3) if it w
 | Graphs empty | Wrong time range or time zone (the run is 07:52–07:55 UTC), or the metrics have expired. Use the evidence file. |
 | `lt-k6` no longer exists | Skip step 4's VM; the run's VM figures are in [evidence/vm-1500-180s-min3.capacity.txt](evidence/vm-1500-180s-min3.capacity.txt). |
 
-Transition: "So the console confirms the report. Finally: how AI fit into this work." → slide 16.
+Back to PowerPoint after tab 4 (about 1:40 in), or after tab 6 if time allows: the slideshow is still on the demo slide, so press → for slide 13. Say: "So the console confirms the report. To finish: what I owned and what I learned."

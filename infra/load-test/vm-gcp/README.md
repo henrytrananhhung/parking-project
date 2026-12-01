@@ -194,6 +194,85 @@ characters. The report prints the same board with the same suffixes. Do this bef
 `report NAME` rebuilds the report, and fetches the request logs and instance counts if they are still missing. It never
 reruns the database checks: those need the lot as the race left it.
 
+## The two VM tests: sustained and spike
+
+| | Sustained test | Spike test |
+|---|---|---|
+| Command | `vm-load-test.ps1 run NAME` | [`vm-spike-test.ps1`](vm-spike-test.ps1) `run NAME` |
+| k6 script, runner on the VM | `../gcp/sustained-load.js`, `../gcp/cloud-build/run-k6.sh` | [`spike-load.js`](spike-load.js), [`run-spike.sh`](run-spike.sh) |
+| Start of the load | 20-s connection initialization (every VU connects with `GET /api/wallet`), then a jump to 1,500/s | 1,500/s from the first second (`constant-arrival-rate`): no warm-up, no connection pre-establishment, no ramp-up |
+| Window clock | set in k6's setup (+20 s) | k6's own scenario start (`exec.scenario.startTime`) |
+| VUs (default) | 2,000 | 4,000 |
+| Verdict | k6 thresholds (exit code 99 when crossed) and the report's assessment | none: numbers only (no thresholds, no PASS/FAIL, no load-generator classification) |
+| Results | `results/NAME.*` | `results/spike/NAME.*` |
+
+Spike test, from the repository root:
+```powershell
+.\infra\load-test\vm-gcp\vm-load-test.ps1 start                       # the VM, as above
+.\infra\load-test\gcp\run-load-test.ps1 seed                          # only if the load-test tokens expired (12 h)
+.\infra\load-test\vm-gcp\vm-spike-test.ps1 reset -MinInstances 3      # = vm-load-test.ps1 reset: 80/80 free, 3 instances ready
+.\infra\load-test\vm-gcp\vm-spike-test.ps1 run vm-spike-1500-180s-min3
+# Console closed or connection lost: vm-spike-test.ps1 attach vm-spike-1500-180s-min3 (or collect / report NAME later)
+.\infra\load-test\vm-gcp\vm-load-test.ps1 cleanup                     # end of session, then stop
+```
+- **Before anything is sent**, `run` checks the guards of `vm-load-test.ps1 run` (new NAME, no active run, seeded
+  users, VM idle, lot 80/80 free). It also checks that Cloud Run keeps exactly 3 minimum instances
+  (`-ExpectMinInstances`) and that Cloud Monitoring shows 3 instances of the serving revision (the reset's own wait).
+- **Requests before the window:** the lot check from the laptop (1 x `GET /api/spaces`) and k6's setup (1 x
+  `GET /api/spaces` from its setup VU, on a connection the load VUs do not use). The report times both (section B).
+- **Report** (`NAME.report.txt`):
+  - throughput = requests completed within the window / 180 s; opening = completed in 0-10 s / 10 s; steady = 10-180 s / 170 s;
+  - first-send offset and actual sending duration, as separate figures;
+  - sent, completed, in flight and failed per second for the first 10 s. `NAME.per-second.csv` has every second, window and drain apart;
+  - k6's 5-s samples, with rates over the measured time (millisecond clock);
+  - latency avg/p50/p95/p99/max per API and phase; connection setup times; errors;
+  - Cloud Run instances, CPU and concurrency (`monitoring.txt`); the database audit; VM numbers for the opening
+    (1-s samples) and the whole run.
+- **When a step cannot complete** (database audit, Cloud Monitoring, a missing file), it is listed with its reason in
+  section J (`NAME.issues.txt`), and everything else is still reported. Repeat `collect NAME` once the cause is fixed.
+- **VM and session actions** (`create`, `start`, `stop`, `delete`, `resize`, `cleanup`) given to `vm-spike-test.ps1`
+  are run by `vm-load-test.ps1`, unchanged. The only change to an existing file: `vm-helper.sh` also accepts the
+  runner `run-spike.sh`.
+
+### Prepared spike: `run-prepared`
+
+The same spike test, after a short read-only preparation of the service. Same checks, VM, VUs, workload and Cloud Run
+settings as `run`; results in `results/prepared-spike/NAME.*`:
+```powershell
+.\infra\load-test\vm-gcp\vm-spike-test.ps1 reset -MinInstances 3
+.\infra\load-test\vm-gcp\vm-spike-test.ps1 run-prepared vm-prepared-spike-1500-180s-min3   # -PrepareSeconds 20 -PrepareRate 200 -PrepareVus 50
+```
+- **Preparation:** 20 s at 200 requests/s with 50 VUs, 50% `GET /api/spaces`, 50% `GET /api/wallet`, seeded
+  load-test users. It runs in its own k6 process (`spike-load.js` with `PREPARE=1`, started by `run-spike.sh`), which
+  ends before the measured k6 process starts. None of its connections is reused, and none of its requests is in the
+  measured figures. The earlier connect phase at 220 GETs/s kept Cloud Run at its minimum (concurrency p99 4/200, CPU
+  p99 3%).
+- **What the two GETs do** (backend code and a local measurement, 2026-11-30):
+  - `GET /api/wallet`: one SELECT in a read-only transaction, no Redis.
+  - `GET /api/spaces`: one Redis read (HGETALL) of the reservation cache `parking:reservations:{date}`. When that
+    cache's `complete` stamp is older than 60 s (`cache-refresh-interval`), one request refreshes it:
+    1. a Redisson reload lock (10-s lease);
+    2. a SELECT of the date's reservations;
+    3. HMSET of the cache hash plus PEXPIREAT. The values are copied from PostgreSQL and never removed.
+
+    Concurrent requests fall back to a SELECT, at most once per second per instance. The laptop's lot check and k6's
+    setup trigger the same refresh before every run, with or without preparation.
+  - Neither GET changes reservations, wallets, the ledger, space locks or reservation permits. Locally, 5 calls of each
+    gave 0 inserts, updates or deletes in every table. The database audit after the run covers the preparation too.
+- **Console:** `== Cloud Run instances ready: 3/3`, `== Preparing test environment (20s)...`,
+  `== Test environment ready` (or `... preparation incomplete ...: continuing`), `== Starting load test: 1,500
+  requests/s for 180s`, `== Measured window: 180s`, then the progress lines.
+- **Report section P** (not measured):
+  - settings and timings, including the gap from the end of the preparation to the measured scenario start;
+  - requests and status classes per endpoint, latency, k6 exit code and log messages;
+  - the lot before and after (from the preparation's own setup and teardown);
+  - the instance count before the preparation;
+  - Cloud Monitoring's 1-minute instance counts for the minutes the preparation overlaps (the most seen in each
+    minute, not second-level).
+
+  An incomplete preparation never stops the measured run: section P says what was missing, section J has the exit
+  code.
+
 ## Monitoring a run
 
 - The console shows the connect phase and, every 10 s, requests/s sent and completed (run-k6.sh's progress; its first

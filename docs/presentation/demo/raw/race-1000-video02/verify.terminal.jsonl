@@ -1,0 +1,26 @@
+{"t": 1796091282.467, "line": "== Money and booking audit (booking-audit.sql, read-only)"}
+{"t": 1796091284.607, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432"}
+{"t": 1796091296.476, "line": ""}
+{"t": 1796091296.476, "line": "rule                                                  violations"}
+{"t": 1796091296.476, "line": "----                                                  ----------"}
+{"t": 1796091296.476, "line": "users whose balance differs from their ledger total   0         "}
+{"t": 1796091296.477, "line": "reservations not charged exactly once at their price  0         "}
+{"t": 1796091296.477, "line": "reservation charges without a reservation             0         "}
+{"t": 1796091296.48, "line": "spaces booked twice on the same date                  0         "}
+{"t": 1796091296.48, "line": "vehicles holding more than one space on the same date 0"}
+{"t": 1796091296.48, "line": "database audit: CONSISTENT (0 violations)"}
+{"t": 1796091296.48, "line": ""}
+{"t": 1796091296.48, "line": ""}
+{"t": 1796091296.48, "line": "item                                       value        "}
+{"t": 1796091296.481, "line": "----                                       -----        "}
+{"t": 1796091296.481, "line": "load-test users                            5000         "}
+{"t": 1796091296.481, "line": "load-test vehicles                         5000         "}
+{"t": 1796091296.481, "line": "load-test ledger rows                      5080         "}
+{"t": 1796091296.482, "line": "load-test reservations                     2026-12-02=80"}
+{"t": 1796091296.482, "line": "all reservations for tomorrow (2026-12-02) 80           "}
+{"t": 1796091296.482, "line": "other users                                9            "}
+{"t": 1796091296.482, "line": "other vehicles                             12           "}
+{"t": 1796091296.482, "line": "other reservations                         0            "}
+{"t": 1796091296.482, "line": "other ledger rows                          9            "}
+{"t": 1796091296.483, "line": "other balances (cents)                     90000"}
+{"t": 1796091296.483, "line": "demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}

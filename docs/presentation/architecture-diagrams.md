@@ -2,7 +2,7 @@
 
 Supporting diagrams for the presentation, from the simplest picture to the details. They are written in Mermaid, so they render on GitHub and in VS Code (Markdown preview with Mermaid support) and can be edited as text. Facts come from the code and from `docs/architecture.md`, `docs/decisions.md` and `docs/m3-gcp-setup.md`.
 
-## 1. The business problem
+## 1. The business problem (slides 3 and 6)
 
 Every evening at 20:00 (Asia/Ho_Chi_Minh), about 1,000 users compete for 80 spaces for the next day. Every rule below must hold during that burst.
 
@@ -16,7 +16,7 @@ flowchart LR
     R3["Too little balance means no booking"] -.-> B
 ```
 
-## 2. High-level architecture (slide 3)
+## 2. High-level architecture (slide 4)
 
 One container serves the Angular app and the REST API. PostgreSQL decides correctness; Redis only coordinates. Each instance also keeps a memory cache of facts that can never change (`ReservationStateCache`): the space ids, vehicle owners and plates (up to 100,000), and, once a date is sold out, all its bookings.
 
@@ -33,7 +33,7 @@ flowchart LR
     API -. "coordination only<br/>queue · permits · cache" .-> R[("Redis 7.2")]
 ```
 
-## 3. Everything on Google Cloud (slide 11)
+## 3. Everything on Google Cloud (appendix A2, slide 16)
 
 The whole system in one picture, with the four paths the slide numbers: (1) a user request, (2) a deploy, (3) a load test, (4) admin. Only Cloud Run is public. Cloud SQL and Memorystore have private IPs only and are reached through Direct VPC egress (private ranges) and Private Services Access. The VPC lets nothing in except IAP SSH (firewall rule `parking-allow-iap-ssh`, tcp:22 from 35.235.240.0/20).
 
@@ -77,7 +77,7 @@ flowchart LR
 
 Runtime identity `parking-run-sa`: `cloudsql.client`, `logging.logWriter`, `monitoring.metricWriter`, `secretAccessor` on the three secrets, `cryptoKeyEncrypterDecrypter` on the one key. The bastion and the firewall rule were created by hand (`infra/gcp/setup-foundation.sh`, header); the load-test VM is created and deleted by `infra/load-test/vm-gcp/vm-load-test.ps1` (no service account, OS Login, Shielded VM).
 
-## 4. Two clicks, one space (slide 6)
+## 4. Two clicks, one space (slide 6; appendix B1, slide 19)
 
 Why a naive read-then-write is wrong: both requests read "free", both write.
 
@@ -95,7 +95,7 @@ sequenceDiagram
     Note over S: space 7 sold twice
 ```
 
-## 5. Layer 1: the reservation transaction (slide 7)
+## 5. Correctness: the reservation transaction (slide 7; appendix B2, slide 20)
 
 One transaction in `ReservationBookingService.book()`. The unique constraints pick the winner; the conditional update protects the balance; any failure rolls everything back.
 
@@ -116,7 +116,7 @@ flowchart TD
 
 Constraints behind it (Flyway V1, V3): `UNIQUE (space_id, reservation_date)`, `UNIQUE (vehicle_id, reservation_date)`, `CHECK (balance_cents >= 0)`, `UNIQUE (user_id, idempotency_key)` for deposits.
 
-## 6. Layer 2: coordination before the transaction (slide 8)
+## 6. Concurrency: coordination before the transaction (slide 8; appendix C1–C3, slides 24–26)
 
 `ReservationService.reserve()` runs outside any transaction (`propagation = NEVER`), so no database connection is held while waiting for Redis. Every wait is bounded; a timeout answers 503 with `Retry-After: 1`.
 
@@ -147,7 +147,7 @@ sequenceDiagram
 
 If Redis is unreachable, reservations fail closed with 503 before touching PostgreSQL; deposits, login, vehicles and the board (which falls back to PostgreSQL at most once per second per instance) keep working.
 
-## 7. Connection budget (slide 13)
+## 7. Connection budget (slide 11; appendix E3, slide 36)
 
 Today the regional quota (max 10 instances) limits scaling first; the connection budget would bind at 15 instances. `deploy-cloud-run.ps1` refuses a deploy when `max instances × pool × 2 + 10 > max_connections`.
 
@@ -160,7 +160,7 @@ flowchart LR
 
 Observed in the benchmark (`vm-1500-180s-min3`): peak 42 connections (in the opening minute), Cloud SQL CPU 22%.
 
-## 8. Deployment pipeline (slide 12)
+## 8. Deployment pipeline (slide 11; appendix E2, slide 35)
 
 ```mermaid
 flowchart LR
@@ -174,7 +174,7 @@ flowchart LR
 
 The script ends after `gcloud run deploy`; the smoke test and any rollback are separate manual steps (README, "Deployment" steps 4–5).
 
-## 9. How the GCP load tests are measured (slide 14)
+## 9. How the GCP load tests are measured (slide 10; appendix D2, slide 30)
 
 The load generator is k6 on a Compute Engine VM in the same region as Cloud Run.
 
@@ -205,7 +205,7 @@ flowchart LR
 
 k6 measures latency on the client, network included; Cloud Run's own server-side latency comes from Cloud Monitoring. From the VM the two agree: in the benchmark (`vm-1500-180s-min3`) the client-side booking p95 was 25 ms overall and 13 ms in the steady phase, and Cloud Run's server p95 was 10 ms in the steady minutes. In the opening minute Cloud Run added two instances (3 → 5): server p95 72 ms and p99 496 ms, CPU p99 63%, concurrency p99 125 of 200 per instance, 0 capacity answers. Every k6 threshold passed (exit code 0). The VM's capacity report: CPU peak 53%, memory 17%, 0.01% TCP retransmits, 0 connection failures, so it was not the bottleneck.
 
-## 10. Architecture evolution (slide 5)
+## 10. Architecture evolution (appendix F3, slide 40)
 
 ```mermaid
 flowchart LR

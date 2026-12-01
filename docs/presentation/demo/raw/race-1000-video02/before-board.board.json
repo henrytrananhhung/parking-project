@@ -1,0 +1,488 @@
+{
+  "date": "2026-12-02",
+  "open": true,
+  "opensAt": "00:00",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "spaces": [
+    {
+      "id": 1,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 2,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 3,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 4,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 5,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 6,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 7,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 8,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 9,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 10,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 11,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 12,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 13,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 14,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 15,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 16,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 17,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 18,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 19,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 20,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 21,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 22,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 23,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 24,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 25,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 26,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 27,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 28,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 29,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 30,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 31,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 32,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 33,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 34,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 35,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 36,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 37,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 38,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 39,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 40,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 41,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 42,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 43,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 44,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 45,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 46,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 47,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 48,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 49,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 50,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 51,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 52,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 53,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 54,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 55,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 56,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 57,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 58,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 59,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 60,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 61,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 62,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 63,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 64,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 65,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 66,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 67,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 68,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 69,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 70,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 71,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 72,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 73,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 74,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 75,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 76,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 77,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 78,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 79,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    },
+    {
+      "id": 80,
+      "reserved": false,
+      "plateSuffix": null,
+      "mine": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"t": 1796092096.906, "line": "== VM lt-k6 (asia-southeast1-c): RUNNING, n2-standard-4, external IP 136.85.25.3 (outbound only), created 2026-11-27T23:07:08.770-08:00"}
+{"t": 1796092105.913, "line": "== k6 on the VM: no k6 container"}
+{"t": 1796092105.918, "line": "   run folders on the VM: none; k6 image: present; sudo: yes; 4 vCPUs, 15999 MB memory"}
+{"t": 1796092105.925, "line": "   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\\infra\\load-test\\vm-gcp\\vm-load-test.ps1 stop"}
+{"t": 1796092105.926, "line": "== This machine: no active run"}
+{"t": 1796092105.929, "line": "   last VM k6 run ended 2026-12-01T02:09:51Z"}

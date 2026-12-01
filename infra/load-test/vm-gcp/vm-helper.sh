@@ -86,7 +86,7 @@ prepare)
 start)
   need_name
   R=${3:-}
-  case "$R" in run-k6.sh|run-race.sh) ;; *) echo "ERROR: bad runner '$R'"; exit 2 ;; esac
+  case "$R" in run-k6.sh|run-race.sh|run-spike.sh) ;; *) echo "ERROR: bad runner '$R'"; exit 2 ;; esac
   shift 3
   envs=
   for kv in "$@"; do

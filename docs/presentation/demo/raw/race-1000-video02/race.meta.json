@@ -1,0 +1,9 @@
+{
+  "step": "race",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 race race-1000-video02 -RaceUsers 1000",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T02:08:29.273752+00:00",
+  "ended": "2026-12-01T02:13:59.610447+00:00",
+  "exitCode": 0,
+  "seconds": 330.3
+}

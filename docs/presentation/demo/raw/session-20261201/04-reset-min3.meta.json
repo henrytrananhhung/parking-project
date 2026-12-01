@@ -1,0 +1,9 @@
+{
+  "step": "04-reset-min3",
+  "command": "infra/load-test/vm-gcp/vm-load-test.ps1 reset -MinInstances 3",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-01T02:05:06.861235+00:00",
+  "ended": "2026-12-01T02:07:57.209305+00:00",
+  "exitCode": 0,
+  "seconds": 170.3
+}

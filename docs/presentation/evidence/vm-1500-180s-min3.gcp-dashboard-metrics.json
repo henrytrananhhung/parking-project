@@ -1,0 +1,2536 @@
+{
+ "about": "Raw Cloud Monitoring API answers for every chart of the dashboard \"Parking reservation - server side\", benchmark vm-1500-180s-min3. timeSeries.list, 1-minute alignment, dashboard filters service_name=parking-reservation and revision_name=parking-reservation-00024-7qs. Point endTime = end of the minute. Exported 2026-11-30 because Cloud Run and Redis metrics are kept only 6 weeks.",
+ "project": "parking-project-demo-2026",
+ "interval": {
+  "startTime": "2026-11-29T07:49:00Z",
+  "endTime": "2026-11-29T07:58:00Z"
+ },
+ "exportedAt": "2026-11-30T10:06:32.760Z",
+ "charts": [
+  {
+   "chart": "Requests/s by response class",
+   "legend": "${metric.labels.response_code_class} ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.revision_name",
+      "metric.labels.response_code_class"
+     ],
+     "perSeriesAligner": "ALIGN_RATE"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "labels": {
+       "response_code_class": "2xx"
+      },
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 44.68333333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 445.51666666666665
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 448.2166666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 431.78333333333336
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 52.849999999999994
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    },
+    {
+     "metric": {
+      "labels": {
+       "response_code_class": "4xx"
+      },
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 103.16666666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 1045.9666666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 1052.2166666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 947.3
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    },
+    {
+     "metric": {
+      "labels": {
+       "response_code_class": "5xx"
+      },
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "HTTP error rate: 5xx = server errors; 4xx includes the expected 409 rejections",
+   "legend": "5xx ${resource.labels.revision_name}",
+   "ratio": {
+    "numerator": {
+     "aggregation": {
+      "alignmentPeriod": "60s",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+       "resource.labels.revision_name"
+      ],
+      "perSeriesAligner": "ALIGN_RATE"
+     },
+     "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\" AND metric.labels.response_code_class=\"5xx\""
+    },
+    "denominator": {
+     "aggregation": {
+      "alignmentPeriod": "60s",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+       "resource.labels.revision_name"
+      ],
+      "perSeriesAligner": "ALIGN_RATE"
+     },
+     "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\""
+    }
+   },
+   "numeratorSeries": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    }
+   ],
+   "denominatorSeries": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 147.85
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 1491.4833333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 1500.4333333333334
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 1379.0833333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 52.849999999999994
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "HTTP error rate: 5xx = server errors; 4xx includes the expected 409 rejections",
+   "legend": "4xx ${resource.labels.revision_name}",
+   "ratio": {
+    "numerator": {
+     "aggregation": {
+      "alignmentPeriod": "60s",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+       "resource.labels.revision_name"
+      ],
+      "perSeriesAligner": "ALIGN_RATE"
+     },
+     "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\" AND metric.labels.response_code_class=\"4xx\""
+    },
+    "denominator": {
+     "aggregation": {
+      "alignmentPeriod": "60s",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+       "resource.labels.revision_name"
+      ],
+      "perSeriesAligner": "ALIGN_RATE"
+     },
+     "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_count\""
+    }
+   },
+   "numeratorSeries": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 103.16666666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 1045.9666666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 1052.2166666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 947.3
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    }
+   ],
+   "denominatorSeries": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 147.85
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 1491.4833333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 1500.4333333333334
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 1379.0833333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 52.849999999999994
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Server latency p95 / p99 (all endpoints merged)",
+   "legend": "p95 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_95",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_latencies\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_latencies\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_latencies"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 9.589724624487939
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 9.60670659359286
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 9.622275851981863
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 71.75975084528429
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 9.854268891069676
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Server latency p95 / p99 (all endpoints merged)",
+   "legend": "p99 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_latencies\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/request_latencies\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/request_latencies"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 9.993502503413747
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 10.33941780821918
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 10.745412844036696
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 495.7853689233368
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 87.61649259003525
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Instances (active + idle, most in the minute)",
+   "legend": "${metric.labels.state} ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.revision_name",
+      "metric.labels.state"
+     ],
+     "perSeriesAligner": "ALIGN_MAX"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/instance_count\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/instance_count\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "labels": {
+       "state": "active"
+      },
+      "type": "run.googleapis.com/container/instance_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "INT64",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "int64Value": "5"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "int64Value": "1"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      }
+     ]
+    },
+    {
+     "metric": {
+      "labels": {
+       "state": "idle"
+      },
+      "type": "run.googleapis.com/container/instance_count"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "INT64",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "int64Value": "2"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "int64Value": "3"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Concurrent requests per instance (p50 / p99 across instances)",
+   "legend": "p50 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_50",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/max_request_concurrencies\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/max_request_concurrencies\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/container/max_request_concurrencies"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.5
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.5
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 1
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 1
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 2
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 2
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.75
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.5
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Concurrent requests per instance (p50 / p99 across instances)",
+   "legend": "p99 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/max_request_concurrencies\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/max_request_concurrencies\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/container/max_request_concurrencies"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.9900000000000001
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.99
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 15.88
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 27.880000000000003
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 45.88
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 124.7
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 3.97
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.9900000000000001
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.9900000000000001
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "CPU utilization (p50 / p99 across instances)",
+   "legend": "p50 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_50",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/cpu/utilizations\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/cpu/utilizations\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/container/cpu/utilizations"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "revision_name": "parking-reservation-00024-7qs",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.235
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.375
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.41500000000000004
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.545
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0075
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "CPU utilization (p50 / p99 across instances)",
+   "legend": "p99 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/cpu/utilizations\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/cpu/utilizations\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/container/cpu/utilizations"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0099
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0099
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.3097
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.41969999999999996
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.5097
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.6295000000000001
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0297
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0099
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0099
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Memory utilization (p99 across instances)",
+   "legend": "p99 ${resource.labels.revision_name}",
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+     "groupByFields": [
+      "resource.labels.revision_name"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/memory/utilizations\""
+   },
+   "appliedFilter": "resource.type=\"cloud_run_revision\" AND metric.type=\"run.googleapis.com/container/memory/utilizations\" AND resource.labels.service_name=\"parking-reservation\" AND resource.labels.revision_name=\"parking-reservation-00024-7qs\"",
+   "series": [
+    {
+     "metric": {
+      "type": "run.googleapis.com/container/memory/utilizations"
+     },
+     "resource": {
+      "type": "cloud_run_revision",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "revision_name": "parking-reservation-00024-7qs"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4597
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4597
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4597
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4597
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4597
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.46950000000000003
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4497
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4497
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.4497
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Cloud SQL CPU utilization (most in the minute)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "perSeriesAligner": "ALIGN_MAX"
+    },
+    "filter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/cpu/utilization\""
+   },
+   "appliedFilter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/cpu/utilization\"",
+   "series": [
+    {
+     "metric": {
+      "type": "cloudsql.googleapis.com/database/cpu/utilization"
+     },
+     "resource": {
+      "type": "cloudsql_database",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "database_id": "parking-project-demo-2026:parking-db",
+       "region": "asia-southeast1"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.049316524180979586
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0617665037994963
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.1325142333572785
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.1965826700536733
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.21816834374799327
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.1601517695951164
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.06751702316211473
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.05324039960784527
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0521755673346585
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Cloud SQL connections (server processes, most in the minute)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.database_id"
+     ],
+     "perSeriesAligner": "ALIGN_MAX"
+    },
+    "filter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/postgresql/num_backends\""
+   },
+   "appliedFilter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/postgresql/num_backends\"",
+   "series": [
+    {
+     "metric": {
+      "type": "cloudsql.googleapis.com/database/postgresql/num_backends"
+     },
+     "resource": {
+      "type": "cloudsql_database",
+      "labels": {
+       "database_id": "parking-project-demo-2026:parking-db",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "INT64",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "int64Value": "42"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "int64Value": "32"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Cloud SQL transactions/s",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.database_id"
+     ],
+     "perSeriesAligner": "ALIGN_RATE"
+    },
+    "filter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/postgresql/transaction_count\""
+   },
+   "appliedFilter": "resource.type=\"cloudsql_database\" AND metric.type=\"cloudsql.googleapis.com/database/postgresql/transaction_count\"",
+   "series": [
+    {
+     "metric": {
+      "type": "cloudsql.googleapis.com/database/postgresql/transaction_count"
+     },
+     "resource": {
+      "type": "cloudsql_database",
+      "labels": {
+       "database_id": "parking-project-demo-2026:parking-db",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 4.3
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 5.2
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 29.883333333333333
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 146.85
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 161.91666666666669
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 316.8166666666668
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 81.86666666666667
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 4.666666666666666
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 4.45
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Redis CPU (cores used = CPU seconds per second)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.instance_id"
+     ],
+     "perSeriesAligner": "ALIGN_RATE"
+    },
+    "filter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/cpu_utilization\""
+   },
+   "appliedFilter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/cpu_utilization\"",
+   "series": [
+    {
+     "metric": {
+      "type": "redis.googleapis.com/stats/cpu_utilization"
+     },
+     "resource": {
+      "type": "redis_instance",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "instance_id": "projects/parking-project-demo-2026/locations/asia-southeast1/instances/parking-redis"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.002461146506871614
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0025091618609290357
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0025018914874825287
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0024427995176665718
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0024247341954065863
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005767901218230046
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.003472275819351012
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0024773428805332284
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.002458902289508084
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Redis memory used (% of maxmemory)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_MAX",
+     "groupByFields": [
+      "resource.labels.instance_id"
+     ],
+     "perSeriesAligner": "ALIGN_MAX"
+    },
+    "filter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/memory/usage_ratio\""
+   },
+   "appliedFilter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/memory/usage_ratio\"",
+   "series": [
+    {
+     "metric": {
+      "type": "redis.googleapis.com/stats/memory/usage_ratio"
+     },
+     "resource": {
+      "type": "redis_instance",
+      "labels": {
+       "instance_id": "projects/parking-project-demo-2026/locations/asia-southeast1/instances/parking-redis",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "DOUBLE",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "doubleValue": 0.00544372946023941
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005347445607185364
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "doubleValue": 0.00534839928150177
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005386531352996826
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005329333245754242
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0060243308544158936
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005379319190979004
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "doubleValue": 0.005378365516662598
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "doubleValue": 0.0052839890122413635
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Redis connected clients (most in the minute)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.instance_id"
+     ],
+     "perSeriesAligner": "ALIGN_MAX"
+    },
+    "filter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/clients/connected\""
+   },
+   "appliedFilter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/clients/connected\"",
+   "series": [
+    {
+     "metric": {
+      "type": "redis.googleapis.com/clients/connected"
+     },
+     "resource": {
+      "type": "redis_instance",
+      "labels": {
+       "project_id": "parking-project-demo-2026",
+       "instance_id": "projects/parking-project-demo-2026/locations/asia-southeast1/instances/parking-redis"
+      }
+     },
+     "metricKind": "GAUGE",
+     "valueType": "INT64",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:58:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "int64Value": "117"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "int64Value": "89"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chart": "Redis rejected connections (per minute)",
+   "legend": null,
+   "query": {
+    "aggregation": {
+     "alignmentPeriod": "60s",
+     "crossSeriesReducer": "REDUCE_SUM",
+     "groupByFields": [
+      "resource.labels.instance_id"
+     ],
+     "perSeriesAligner": "ALIGN_DELTA"
+    },
+    "filter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/reject_connections_count\""
+   },
+   "appliedFilter": "resource.type=\"redis_instance\" AND metric.type=\"redis.googleapis.com/stats/reject_connections_count\"",
+   "series": [
+    {
+     "metric": {
+      "type": "redis.googleapis.com/stats/reject_connections_count"
+     },
+     "resource": {
+      "type": "redis_instance",
+      "labels": {
+       "instance_id": "projects/parking-project-demo-2026/locations/asia-southeast1/instances/parking-redis",
+       "project_id": "parking-project-demo-2026"
+      }
+     },
+     "metricKind": "DELTA",
+     "valueType": "INT64",
+     "points": [
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:57:00Z",
+        "endTime": "2026-11-29T07:58:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:56:00Z",
+        "endTime": "2026-11-29T07:57:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:55:00Z",
+        "endTime": "2026-11-29T07:56:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:54:00Z",
+        "endTime": "2026-11-29T07:55:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:53:00Z",
+        "endTime": "2026-11-29T07:54:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:52:00Z",
+        "endTime": "2026-11-29T07:53:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:51:00Z",
+        "endTime": "2026-11-29T07:52:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:50:00Z",
+        "endTime": "2026-11-29T07:51:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      },
+      {
+       "interval": {
+        "startTime": "2026-11-29T07:49:00Z",
+        "endTime": "2026-11-29T07:50:00Z"
+       },
+       "value": {
+        "int64Value": "0"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

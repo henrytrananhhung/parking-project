@@ -1,0 +1,488 @@
+{
+  "date": "2026-12-02",
+  "open": true,
+  "opensAt": "00:00",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "spaces": [
+    {
+      "id": 1,
+      "reserved": true,
+      "plateSuffix": "0LU",
+      "mine": false
+    },
+    {
+      "id": 2,
+      "reserved": true,
+      "plateSuffix": "00J",
+      "mine": false
+    },
+    {
+      "id": 3,
+      "reserved": true,
+      "plateSuffix": "0CQ",
+      "mine": false
+    },
+    {
+      "id": 4,
+      "reserved": true,
+      "plateSuffix": "0H2",
+      "mine": false
+    },
+    {
+      "id": 5,
+      "reserved": true,
+      "plateSuffix": "0P8",
+      "mine": false
+    },
+    {
+      "id": 6,
+      "reserved": true,
+      "plateSuffix": "08N",
+      "mine": false
+    },
+    {
+      "id": 7,
+      "reserved": true,
+      "plateSuffix": "0PS",
+      "mine": false
+    },
+    {
+      "id": 8,
+      "reserved": true,
+      "plateSuffix": "09C",
+      "mine": false
+    },
+    {
+      "id": 9,
+      "reserved": true,
+      "plateSuffix": "03E",
+      "mine": false
+    },
+    {
+      "id": 10,
+      "reserved": true,
+      "plateSuffix": "0KI",
+      "mine": false
+    },
+    {
+      "id": 11,
+      "reserved": true,
+      "plateSuffix": "0F3",
+      "mine": false
+    },
+    {
+      "id": 12,
+      "reserved": true,
+      "plateSuffix": "07L",
+      "mine": false
+    },
+    {
+      "id": 13,
+      "reserved": true,
+      "plateSuffix": "03G",
+      "mine": false
+    },
+    {
+      "id": 14,
+      "reserved": true,
+      "plateSuffix": "041",
+      "mine": false
+    },
+    {
+      "id": 15,
+      "reserved": true,
+      "plateSuffix": "020",
+      "mine": false
+    },
+    {
+      "id": 16,
+      "reserved": true,
+      "plateSuffix": "00Y",
+      "mine": false
+    },
+    {
+      "id": 17,
+      "reserved": true,
+      "plateSuffix": "0I8",
+      "mine": false
+    },
+    {
+      "id": 18,
+      "reserved": true,
+      "plateSuffix": "050",
+      "mine": false
+    },
+    {
+      "id": 19,
+      "reserved": true,
+      "plateSuffix": "002",
+      "mine": false
+    },
+    {
+      "id": 20,
+      "reserved": true,
+      "plateSuffix": "05H",
+      "mine": false
+    },
+    {
+      "id": 21,
+      "reserved": true,
+      "plateSuffix": "005",
+      "mine": false
+    },
+    {
+      "id": 22,
+      "reserved": true,
+      "plateSuffix": "0JZ",
+      "mine": false
+    },
+    {
+      "id": 23,
+      "reserved": true,
+      "plateSuffix": "00R",
+      "mine": false
+    },
+    {
+      "id": 24,
+      "reserved": true,
+      "plateSuffix": "0JW",
+      "mine": false
+    },
+    {
+      "id": 25,
+      "reserved": true,
+      "plateSuffix": "05D",
+      "mine": false
+    },
+    {
+      "id": 26,
+      "reserved": true,
+      "plateSuffix": "0KW",
+      "mine": false
+    },
+    {
+      "id": 27,
+      "reserved": true,
+      "plateSuffix": "0H7",
+      "mine": false
+    },
+    {
+      "id": 28,
+      "reserved": true,
+      "plateSuffix": "03Q",
+      "mine": false
+    },
+    {
+      "id": 29,
+      "reserved": true,
+      "plateSuffix": "012",
+      "mine": false
+    },
+    {
+      "id": 30,
+      "reserved": true,
+      "plateSuffix": "0AR",
+      "mine": false
+    },
+    {
+      "id": 31,
+      "reserved": true,
+      "plateSuffix": "022",
+      "mine": false
+    },
+    {
+      "id": 32,
+      "reserved": true,
+      "plateSuffix": "0O0",
+      "mine": false
+    },
+    {
+      "id": 33,
+      "reserved": true,
+      "plateSuffix": "0MJ",
+      "mine": false
+    },
+    {
+      "id": 34,
+      "reserved": true,
+      "plateSuffix": "0A1",
+      "mine": false
+    },
+    {
+      "id": 35,
+      "reserved": true,
+      "plateSuffix": "09J",
+      "mine": false
+    },
+    {
+      "id": 36,
+      "reserved": true,
+      "plateSuffix": "039",
+      "mine": false
+    },
+    {
+      "id": 37,
+      "reserved": true,
+      "plateSuffix": "03N",
+      "mine": false
+    },
+    {
+      "id": 38,
+      "reserved": true,
+      "plateSuffix": "0RK",
+      "mine": false
+    },
+    {
+      "id": 39,
+      "reserved": true,
+      "plateSuffix": "0QJ",
+      "mine": false
+    },
+    {
+      "id": 40,
+      "reserved": true,
+      "plateSuffix": "0EC",
+      "mine": false
+    },
+    {
+      "id": 41,
+      "reserved": true,
+      "plateSuffix": "01L",
+      "mine": false
+    },
+    {
+      "id": 42,
+      "reserved": true,
+      "plateSuffix": "06A",
+      "mine": false
+    },
+    {
+      "id": 43,
+      "reserved": true,
+      "plateSuffix": "02L",
+      "mine": false
+    },
+    {
+      "id": 44,
+      "reserved": true,
+      "plateSuffix": "0L6",
+      "mine": false
+    },
+    {
+      "id": 45,
+      "reserved": true,
+      "plateSuffix": "0IG",
+      "mine": false
+    },
+    {
+      "id": 46,
+      "reserved": true,
+      "plateSuffix": "0DL",
+      "mine": false
+    },
+    {
+      "id": 47,
+      "reserved": true,
+      "plateSuffix": "0D1",
+      "mine": false
+    },
+    {
+      "id": 48,
+      "reserved": true,
+      "plateSuffix": "0A8",
+      "mine": false
+    },
+    {
+      "id": 49,
+      "reserved": true,
+      "plateSuffix": "0M1",
+      "mine": false
+    },
+    {
+      "id": 50,
+      "reserved": true,
+      "plateSuffix": "021",
+      "mine": false
+    },
+    {
+      "id": 51,
+      "reserved": true,
+      "plateSuffix": "079",
+      "mine": false
+    },
+    {
+      "id": 52,
+      "reserved": true,
+      "plateSuffix": "0DI",
+      "mine": false
+    },
+    {
+      "id": 53,
+      "reserved": true,
+      "plateSuffix": "06V",
+      "mine": false
+    },
+    {
+      "id": 54,
+      "reserved": true,
+      "plateSuffix": "0BD",
+      "mine": false
+    },
+    {
+      "id": 55,
+      "reserved": true,
+      "plateSuffix": "09N",
+      "mine": false
+    },
+    {
+      "id": 56,
+      "reserved": true,
+      "plateSuffix": "0LG",
+      "mine": false
+    },
+    {
+      "id": 57,
+      "reserved": true,
+      "plateSuffix": "0NA",
+      "mine": false
+    },
+    {
+      "id": 58,
+      "reserved": true,
+      "plateSuffix": "0BL",
+      "mine": false
+    },
+    {
+      "id": 59,
+      "reserved": true,
+      "plateSuffix": "0CS",
+      "mine": false
+    },
+    {
+      "id": 60,
+      "reserved": true,
+      "plateSuffix": "0IQ",
+      "mine": false
+    },
+    {
+      "id": 61,
+      "reserved": true,
+      "plateSuffix": "0JV",
+      "mine": false
+    },
+    {
+      "id": 62,
+      "reserved": true,
+      "plateSuffix": "0IZ",
+      "mine": false
+    },
+    {
+      "id": 63,
+      "reserved": true,
+      "plateSuffix": "0C1",
+      "mine": false
+    },
+    {
+      "id": 64,
+      "reserved": true,
+      "plateSuffix": "0O5",
+      "mine": false
+    },
+    {
+      "id": 65,
+      "reserved": true,
+      "plateSuffix": "0Q7",
+      "mine": false
+    },
+    {
+      "id": 66,
+      "reserved": true,
+      "plateSuffix": "0I3",
+      "mine": false
+    },
+    {
+      "id": 67,
+      "reserved": true,
+      "plateSuffix": "0E8",
+      "mine": false
+    },
+    {
+      "id": 68,
+      "reserved": true,
+      "plateSuffix": "04D",
+      "mine": false
+    },
+    {
+      "id": 69,
+      "reserved": true,
+      "plateSuffix": "0AW",
+      "mine": false
+    },
+    {
+      "id": 70,
+      "reserved": true,
+      "plateSuffix": "08L",
+      "mine": false
+    },
+    {
+      "id": 71,
+      "reserved": true,
+      "plateSuffix": "00Z",
+      "mine": false
+    },
+    {
+      "id": 72,
+      "reserved": true,
+      "plateSuffix": "00P",
+      "mine": false
+    },
+    {
+      "id": 73,
+      "reserved": true,
+      "plateSuffix": "0EA",
+      "mine": false
+    },
+    {
+      "id": 74,
+      "reserved": true,
+      "plateSuffix": "0BH",
+      "mine": false
+    },
+    {
+      "id": 75,
+      "reserved": true,
+      "plateSuffix": "0OT",
+      "mine": false
+    },
+    {
+      "id": 76,
+      "reserved": true,
+      "plateSuffix": "046",
+      "mine": false
+    },
+    {
+      "id": 77,
+      "reserved": true,
+      "plateSuffix": "06K",
+      "mine": false
+    },
+    {
+      "id": 78,
+      "reserved": true,
+      "plateSuffix": "0IC",
+      "mine": false
+    },
+    {
+      "id": 79,
+      "reserved": true,
+      "plateSuffix": "0MC",
+      "mine": false
+    },
+    {
+      "id": 80,
+      "reserved": true,
+      "plateSuffix": "02Y",
+      "mine": false
+    }
+  ]
+}

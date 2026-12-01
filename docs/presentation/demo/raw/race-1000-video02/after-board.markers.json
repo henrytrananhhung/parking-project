@@ -1,0 +1,33 @@
+{
+  "markers": [
+    {
+      "at": 0.26,
+      "label": "loaded"
+    },
+    {
+      "at": 2.76,
+      "label": "refresh"
+    },
+    {
+      "at": 4.79,
+      "label": "header"
+    },
+    {
+      "at": 9.31,
+      "label": "grid"
+    },
+    {
+      "at": 12.84,
+      "label": "suffixes"
+    }
+  ],
+  "captured": "2026-12-01T02:14:15.635095+00:00",
+  "baseUrl": "https://parking-reservation-b34av3twqa-as.a.run.app",
+  "viewer": "seeded load-test user #5000",
+  "boardHeader": "Reserving for 2026-12-02 \u00b7 Open \u00b7 0 of 80 available",
+  "reserved": 80,
+  "distinctSuffixes": 80,
+  "date": "2026-12-02",
+  "open": true,
+  "seconds": 18.88130784034729
+}
