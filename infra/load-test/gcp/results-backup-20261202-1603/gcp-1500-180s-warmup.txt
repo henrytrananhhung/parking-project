@@ -1,0 +1,43 @@
+﻿time="2026-11-27T09:17:13+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T09:17:13+07:00" level=info msg="window-start=1795745833951" source=console
+time="2026-11-27T09:17:22+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": read tcp 172.20.10.4:58553->34.143.77.2:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-11-27T09:17:28+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations/me\": unexpected EOF"
+time="2026-11-27T09:17:36+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": dial tcp 34.143.78.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:me}
+    ✓ 'max>=0' max=7.53s
+
+    http_req_duration{name:spaces}
+    ✓ 'max>=0' max=12.28s
+
+    http_req_duration{name:wallet}
+    ✓ 'max>=0' max=7.58s
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=260.14ms med=141.06ms p(95)=977.99ms p(99)=2.11s max=12.28s
+      { expected_response:true }...: avg=260.15ms med=141.07ms p(95)=978ms    p(99)=2.11s max=12.28s
+      { name:me }..................: avg=224.92ms med=134.33ms p(95)=773.76ms p(99)=1.37s max=7.53s 
+      { name:spaces }..............: avg=295.86ms med=147.05ms p(95)=1.39s    p(99)=2.46s max=12.28s
+      { name:wallet }..............: avg=224.37ms med=133.72ms p(95)=723.35ms p(99)=1.43s max=7.58s 
+    http_req_failed................: 0.00%  3 out of 45002
+    http_reqs......................: 45002  733.129153/s
+
+    EXECUTION
+    iteration_duration.............: avg=329.22ms med=141.14ms p(95)=1.35s    p(99)=3.98s max=21.04s
+    iterations.....................: 45001  733.112862/s
+    vus............................: 101    min=0          max=1886
+    vus_max........................: 2000   min=2000       max=2000
+
+    NETWORK
+    data_received..................: 131 MB 2.1 MB/s
+    data_sent......................: 17 MB  268 kB/s
+
+
+
+k6 exit code: 0

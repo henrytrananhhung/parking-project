@@ -1,0 +1,7 @@
+﻿time="2026-11-27T21:35:32+07:00" level=info msg="seeded 1000/5000 users (26 s)" source=console
+time="2026-11-27T21:35:54+07:00" level=info msg="seeded 2000/5000 users (49 s)" source=console
+time="2026-11-27T21:36:17+07:00" level=info msg="seeded 3000/5000 users (71 s)" source=console
+time="2026-11-27T21:36:39+07:00" level=info msg="seeded 4000/5000 users (93 s)" source=console
+time="2026-11-27T21:36:59+07:00" level=info msg="seeded 5000/5000 users (113 s)" source=console
+seeded 5000 users, batch 20261127-143506; tokens valid until 2026-11-28T02:35:08.000Z
+k6 exit code: 0

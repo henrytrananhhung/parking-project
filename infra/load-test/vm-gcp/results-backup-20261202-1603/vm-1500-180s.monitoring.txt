@@ -1,0 +1,28 @@
+﻿autoscaling (tested revision parking-reservation-00020-pk9; Cloud Monitoring 1-minute points; instances = active + idle, the most seen in the minute):
+  configured: min 4, max 10 instances; at most 200 concurrent requests per instance
+  observed: before the run 4 (07:30-07:31); during the window 4-8; after the run 4 (07:36-07:37)
+  peak: 8 instances (8 active / 0 idle) in 07:32-07:33 [steady 60s]
+  observed scale events (instance count changed from the previous minute):
+    07:32-07:33  4 -> 8 (up +4)  [steady 60s]
+    07:33-07:34  8 -> 4 (down -4)  [steady 60s]
+  inferred, not proven: Cloud Run decides on its own signals, which these metrics do not show. Concurrency p99 and CPU p99 are
+  diagnostic indicators of each scale-up minute, not the trigger (Cloud Run aims at about 60% of the concurrency limit and of CPU):
+    07:32-07:33: concurrency p99 205 (102% of 200), CPU p99 62%, 1,500 req/s -> many requests in progress per instance
+resources (Cloud Monitoring, per minute, 07:29-07:37 UTC; tested revision parking-reservation-00020-pk9):
+  Cloud Run columns are the tested revision: requests/s; latency p50/p95/p99 (ms) and CPU and concurrency percentiles of its
+  merged distribution (all response codes, all instances); instances active/idle; "other rev." = instances of other revisions.
+  minute UTC    req/s    p50    p95    p99 inst a/i  other conc 50/99 cpu% 50/99  mem% sqlcpu sqlcon sql tx/s  redis/s  stages
+  07:29-07:30     0.0      -      -      -      1/3      0       1/1       1/1    29      5     42     4.4        1  -
+  07:30-07:31     0.0      -      -      -      0/4      0       1/1       1/1    29      5     42     4.9        2  -
+  07:31-07:32   438.9     24  1,642  4,522      3/1      0       3/9      6/57    36      8     82   116.0      998  connect 20s + open 10s + steady 8s
+  07:32-07:33 1,500.1      5     10     34      8/0      0     2/205     44/62    44     16     54   161.2        8  steady 60s
+  07:33-07:34 1,499.2      5     10     10      4/0      0      2/60     33/38    43     19     42   157.4        7  steady 60s
+  07:34-07:35 1,055.3      5     10     11      4/0      -      1/22     29/39    43     17     42   112.8        6  steady 42s
+  07:35-07:36     0.0      -      -      -      4/0      -      1/10       2/9    44     10     42     4.7        6  -
+  07:36-07:37     0.0      -      -      -      0/4      -       1/1       1/1    44      5     42     5.2        -  -
+  window minutes (60 s inside the measured window) (2 min): req/s 1,500/1,500, p95 10/10 ms, p99 22/34 ms, active instances 6/8, concurrency p99 132/205, CPU p99 50/62% (avg/peak)
+  instances of the tested revision: 0 active / 4 idle in the minute before the window opened, 3 active in the minute it opened
+  Redis rejected connections: 0
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026

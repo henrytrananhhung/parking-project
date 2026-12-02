@@ -1,0 +1,40 @@
+﻿time="2026-11-27T12:36:47+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T12:36:47+07:00" level=info msg="window-start=1795757807400" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:me}
+    ✓ 'max>=0' max=5.49s
+
+    http_req_duration{name:spaces}
+    ✓ 'max>=0' max=4.38s
+
+    http_req_duration{name:wallet}
+    ✓ 'max>=0' max=5.52s
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=112.11ms med=80.57ms p(95)=270.04ms p(99)=698.93ms max=5.52s
+      { expected_response:true }...: avg=112.11ms med=80.57ms p(95)=270.04ms p(99)=698.93ms max=5.52s
+      { name:me }..................: avg=110.89ms med=79.04ms p(95)=278.24ms p(99)=675.07ms max=5.49s
+      { name:spaces }..............: avg=113.5ms  med=82.06ms p(95)=271.14ms p(99)=716.16ms max=4.38s
+      { name:wallet }..............: avg=110.58ms med=78.93ms p(95)=259.53ms p(99)=694.68ms max=5.52s
+    http_req_failed................: 0.00%  0 out of 45002
+    http_reqs......................: 45002  746.084355/s
+
+    EXECUTION
+    iteration_duration.............: avg=156.44ms med=80.62ms p(95)=380.61ms p(99)=1.88s    max=6.55s
+    iterations.....................: 45001  746.067776/s
+    vus............................: 61     min=56         max=1133
+    vus_max........................: 2000   min=2000       max=2000
+
+    NETWORK
+    data_received..................: 131 MB 2.2 MB/s
+    data_sent......................: 17 MB  273 kB/s
+
+
+
+k6 exit code: 0

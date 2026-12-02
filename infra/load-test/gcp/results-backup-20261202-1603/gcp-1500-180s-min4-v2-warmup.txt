@@ -1,0 +1,77 @@
+﻿time="2026-11-27T21:38:38+07:00" level=info msg="seed batch 20261127-143506: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T21:38:38+07:00" level=info msg="connect phase: 110/s for 20 s (GET /api/wallet, name:connect), then the window" source=console
+time="2026-11-27T21:38:38+07:00" level=info msg="window-start=1795790338879" source=console
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:connect}
+    ✓ 'max>=0' max=835.32ms
+
+    http_req_duration{name:me}
+    ✓ 'max>=0' max=1.12s
+
+    http_req_duration{name:spaces}
+    ✓ 'max>=0' max=1.45s
+
+    http_req_duration{name:wallet}
+    ✓ 'max>=0' max=1.28s
+
+    http_req_failed{name:connect}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{name:me}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{name:spaces}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{name:wallet}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_reqs{name:connect}
+    ✓ 'count>=0' count=2194
+
+    http_reqs{name:me}
+    ✓ 'count>=0' count=11351
+
+    http_reqs{name:spaces}
+    ✓ 'count>=0' count=22314
+
+    http_reqs{name:wallet}
+    ✓ 'count>=0' count=11301
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=81.13ms med=73.53ms p(95)=110.62ms p(99)=221.18ms max=1.45s   
+      { expected_response:true }...: avg=81.13ms med=73.53ms p(95)=110.62ms p(99)=221.18ms max=1.45s   
+      { name:connect }.............: avg=98.34ms med=96.23ms p(95)=141.19ms p(99)=223.29ms max=835.32ms
+      { name:me }..................: avg=79.93ms med=73.09ms p(95)=107.22ms p(99)=217.08ms max=1.12s   
+      { name:spaces }..............: avg=80.58ms med=73.42ms p(95)=106.65ms p(99)=221.65ms max=1.45s   
+      { name:wallet }..............: avg=80.06ms med=72.57ms p(95)=109.21ms p(99)=223.2ms  max=1.28s   
+    http_req_failed................: 0.00%  0 out of 47161
+      { name:connect }.............: 0.00%  0 out of 2194
+      { name:me }..................: 0.00%  0 out of 11351
+      { name:spaces }..............: 0.00%  0 out of 22314
+      { name:wallet }..............: 0.00%  0 out of 11301
+    http_reqs......................: 47161  584.355673/s
+      { name:connect }.............: 2194   27.185097/s
+      { name:me }..................: 11351  140.646323/s
+      { name:spaces }..............: 22314  276.485072/s
+      { name:wallet }..............: 11301  140.02679/s
+
+    EXECUTION
+    iteration_duration.............: avg=87.04ms med=73.77ms p(95)=185.83ms p(99)=278.99ms max=9.79s   
+    iterations.....................: 47160  584.343282/s
+    vus............................: 54     min=9          max=128 
+    vus_max........................: 2000   min=2000       max=2000
+
+    NETWORK
+    data_received..................: 131 MB 1.6 MB/s
+    data_sent......................: 17 MB  212 kB/s
+
+
+
+k6 exit code: 0

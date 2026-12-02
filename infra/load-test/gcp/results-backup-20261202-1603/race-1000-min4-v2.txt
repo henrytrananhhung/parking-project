@@ -1,0 +1,1 @@
+﻿time="2026-11-27T21:38:16+07:00" level=info msg="race: 1000 racers (seed batch 20261127-143506, users 1-1000) for 2026-11-28; 80/80 spaces free; race moment 2026-11-27T14:38:46.027Z" source=console

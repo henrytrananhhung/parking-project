@@ -1,0 +1,38 @@
+﻿VM CAPACITY ASSESSMENT: vm-1500-180s-1130
+==============================================================================
+  Load generator  : Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c), 4 vCPUs
+  Test            : 1,500 requests/s for 180 s, 4,000 pre-allocated VUs (= maximum)
+  Headroom target : CPU and memory below 70% (5-s peaks, connect phase to drain)
+
+A. Load generator resources
+                                       average      peak  target  result
+  k6 CPU (% of 4 vCPUs)                    21%       48%    <70%  OK
+  machine CPU                              22%       49%    <70%  OK
+  machine memory                           15%       18%    <70%  OK
+  k6 memory (MB)                         2,017     2,360          
+  network in, window (Mbit/s)             18.4      23.6          
+  network out, window (Mbit/s)             6.5       7.0          peak 0.34% of 7,000 Mbit/s (documented egress limit)
+  TCP retransmitted, window (% segs)     0.01%     0.03%     <1%  OK
+  TCP connection failures / resets, window: 0 / 0
+
+B. k6 execution
+  iteration duration (one request per iteration, whole run): avg 54 ms, med 9, p95 41, p99 1,564, max 4,105
+  stage      VUs peak  of pool   dropped  no answer  avg latency
+  connect           5       0%         0          0            -
+  open          2,364      59%         0          0     1,012 ms
+  steady           42       1%         0          0        10 ms
+  Little's law, open stage: 1,500/s x 1.01 s average latency = about 1,517 VUs busy on average (pool 4,000; peaks need more)
+
+C. Cloud Run, server side (Cloud Monitoring, 1-minute points of the tested revision)
+  opening minute: p95 394 ms, p99 981 ms; steady minutes (worst): p95 10 ms, p99 32 ms
+  concurrency p99 (worst window minute): 130 of 200 per instance; capacity answers (503/429): 0
+
+D. Classification
+  Load generator : NOT a bottleneck (CPU and memory peaks below 70%)
+  Network        : OK (retransmissions below 1%, every window request answered, no connection failures)
+  VUs            : sufficient (no dropped iterations)
+  Backend        : OK (server p95 below 1 s, p99 below 2 s, concurrency below the limit, no capacity answers)
+
+E. Recommendation (from these measurements only)
+  - Keep n2-standard-4: the VM is not the bottleneck. Upgrade only when section A shows CPU or memory at or above 70%.
+  - Nothing limited this run: the load generator, network, VUs and backend all kept up.

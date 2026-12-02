@@ -1,0 +1,233 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "http_req_receiving": {
+            "p(99)": 62.836,
+            "max": 200.6836,
+            "avg": 4.523039249530962,
+            "med": 0,
+            "p(95)": 22.8262
+        },
+        "late_starters": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "race_time_to_result{outcome:lost}": {
+            "avg": 5440.265217391305,
+            "med": 5536,
+            "p(95)": 6508.05,
+            "p(99)": 6650,
+            "max": 6805,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration": {
+            "max": 5372.9633,
+            "avg": 1021.8759299061985,
+            "med": 474.6252,
+            "p(95)": 3960.7644950000004,
+            "p(99)": 5065.792423
+        },
+        "iterations": {
+            "count": 1000,
+            "rate": 16.880267916995315
+        },
+        "same_request_retries": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "race_time_to_result": {
+            "med": 5409,
+            "p(95)": 6478,
+            "p(99)": 6650,
+            "max": 6805,
+            "avg": 5208.284
+        },
+        "vus": {
+            "min": 0,
+            "max": 1000,
+            "value": 0
+        },
+        "unexpected_outcomes": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "spaces_won": {
+            "count": 80,
+            "rate": 1.3504214333596252,
+            "thresholds": {
+                "count==80": false
+            }
+        },
+        "http_reqs": {
+            "count": 5330,
+            "rate": 89.97182799758502
+        },
+        "http_req_duration{name:race_board}": {
+            "p(95)": 951.776215,
+            "p(99)": 1012.7760229999999,
+            "max": 1361.2724,
+            "avg": 601.3128711822659,
+            "med": 603.1276,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "space_taken_retries": {
+            "count": 1624,
+            "rate": 27.41355509720039,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "race_time_to_result{outcome:won}": {
+            "avg": 2540.5,
+            "med": 2516.5,
+            "p(95)": 4052.15,
+            "p(99)": 4723.609999999999,
+            "max": 4914,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 21.343304033771098,
+            "med": 0,
+            "p(95)": 112.82105,
+            "p(99)": 159.847632,
+            "max": 676.7141
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 1021.8759299061985,
+            "med": 474.6252,
+            "p(95)": 3960.7644950000004,
+            "p(99)": 5065.792423,
+            "max": 5372.9633
+        },
+        "data_sent": {
+            "count": 2747708,
+            "rate": 46382.04719767136
+        },
+        "http_req_duration{name:race_reserve}": {
+            "p(95)": 4987.962705,
+            "p(99)": 5178.461106,
+            "max": 5372.9633,
+            "avg": 2475.998158333336,
+            "med": 2475.0132,
+            "thresholds": {
+                "p(95)<2000": true
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 5330,
+            "value": 0
+        },
+        "race_click_offset": {
+            "avg": 11.903,
+            "med": 12,
+            "p(95)": 20,
+            "p(99)": 21,
+            "max": 21,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "race_lost": {
+            "count": 920,
+            "rate": 15.529846483635689,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "max": 1323.6834,
+            "avg": 38.16591487804873,
+            "med": 0,
+            "p(95)": 217.607755,
+            "p(99)": 270.84163700000005
+        },
+        "board_mismatches": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "http_req_sending": {
+            "med": 0,
+            "p(95)": 0.6708,
+            "p(99)": 2.028279000000001,
+            "max": 17.6128,
+            "avg": 0.12606484052532838
+        },
+        "http_req_waiting": {
+            "avg": 1017.2268258161416,
+            "med": 465.4588,
+            "p(95)": 3960.01985,
+            "p(99)": 5065.792423,
+            "max": 5372.3497
+        },
+        "data_received": {
+            "count": 16002880,
+            "rate": 270132.901843526
+        },
+        "http_req_connecting": {
+            "avg": 16.787096829268286,
+            "med": 0,
+            "p(95)": 96.4779,
+            "p(99)": 141.754342,
+            "max": 1109.5826
+        },
+        "iteration_duration": {
+            "avg": 35199.74273519998,
+            "med": 35399.16335,
+            "p(95)": 36468.574745000005,
+            "p(99)": 36643.302414000005,
+            "max": 36800.2883
+        },
+        "http_req_duration{name:race_reserve,attempt:first}": {
+            "med": 3243.83935,
+            "p(95)": 5070.321455,
+            "p(99)": 5263.981369,
+            "max": 5372.9633,
+            "avg": 3241.946558699999,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_failed{name:race_reserve}": {
+            "passes": 0,
+            "fails": 1704,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "vus_max": {
+            "value": 1000,
+            "min": 1000,
+            "max": 1000
+        }
+    },
+    "setup_data": {
+        "date": "2026-11-28",
+        "raceAt": 1795775195249
+    }
+}

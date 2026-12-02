@@ -1,0 +1,172 @@
+﻿time="2026-11-27T09:18:20+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T09:18:20+07:00" level=info msg="window-start=1795745900765" source=console
+time="2026-11-27T09:18:22+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-11-27T09:18:32+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:18:32+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:18:32+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:18:32+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:18:33+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.77.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.77.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": dial tcp 34.143.76.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.73.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": dial tcp 34.143.72.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": dial tcp 34.143.73.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.74.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.74.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": dial tcp 34.143.75.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.77.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.72.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:18:48+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T09:19:04+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": dial tcp 34.143.75.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T09:19:40+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T09:21:21+07:00" level=info msg="after the run: 80/80 spaces reserved for 2026-11-28" source=console
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=183642
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=180782
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=2860
+
+    capacity
+    ✓ 'count>=0' count=0
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=0
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=236
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=262134
+
+    dropped_iterations
+    ✗ 'count<=270' count=7630
+
+    failure
+    ✗ 'count==0' count=19
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=5.49s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=15.83s
+
+    http_req_duration{name:deposit}
+    ✗ 'p(95)<1000' p(95)=1.12s
+    ✗ 'p(99)<2000' p(99)=3.28s
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=5.74s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=18.39s
+
+    http_req_duration{name:reserve}
+    ✗ 'p(95)<1000' p(95)=1.09s
+    ✗ 'p(99)<2000' p(99)=3.25s
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=7.6s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=30s
+
+    http_req_duration{name:spaces}
+    ✗ 'p(95)<1000' p(95)=2.25s
+    ✗ 'p(99)<2000' p(99)=4.6s
+
+    http_req_failed{scenario:load}
+    ✓ 'rate<0.01' rate=0.00%
+
+    iterations{scenario:load}
+    ✗ 'count>=267300' count=262370
+
+    started_iterations
+    ✓ 'count>=0' count=262370
+
+    success
+    ✓ 'count>=0' count=78709
+
+      {name:deposit}
+      ✓ 'count>=0' count=26215
+
+      {name:reserve}
+      ✓ 'count>=0' count=120
+
+      {name:spaces}
+      ✓ 'count>=0' count=52374
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 183642 1014.925226/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 180782 999.119004/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 2860   15.806222/s
+    capacity..............................: 0      0/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 0      0/s
+    completed_requests....................: 262370 1450.027399/s
+      { window:drain }....................: 236    1.30429/s
+      { window:measure }..................: 262134 1448.723109/s
+    failure...............................: 19     0.105006/s
+    started_iterations....................: 262370 1450.027399/s
+    success...............................: 78709  434.997166/s
+      { name:deposit }....................: 26215  144.881154/s
+      { name:reserve }....................: 120    0.663198/s
+      { name:spaces }.....................: 52374  289.452815/s
+
+    HTTP
+    http_req_duration.....................: avg=404.34ms med=176.89ms p(95)=1.42s p(99)=3.34s max=30s   
+      { expected_response:true }..........: avg=404.25ms med=176.91ms p(95)=1.42s p(99)=3.34s max=19.96s
+      { name:deposit,phase:open }.........: avg=448.35ms med=274.89ms p(95)=1.08s p(99)=4.82s max=5.49s 
+      { name:deposit,phase:steady }.......: avg=363.8ms  med=183.35ms p(95)=1.12s p(99)=3.26s max=15.83s
+      { name:deposit }....................: avg=367.63ms med=185ms    p(95)=1.12s p(99)=3.28s max=15.83s
+      { name:reserve,phase:open }.........: avg=459.33ms med=278.42ms p(95)=1.58s p(99)=4.78s max=5.74s 
+      { name:reserve,phase:steady }.......: avg=344.48ms med=169.81ms p(95)=1.07s p(99)=3.2s  max=18.39s
+      { name:reserve }....................: avg=349.67ms med=172.02ms p(95)=1.09s p(99)=3.25s max=18.39s
+      { name:spaces,phase:open }..........: avg=725.01ms med=474.79ms p(95)=2.41s p(99)=4.42s max=7.6s  
+      { name:spaces,phase:steady }........: avg=609.07ms med=187.69ms p(95)=2.24s p(99)=4.61s max=30s   
+      { name:spaces }.....................: avg=614.55ms med=191.73ms p(95)=2.25s p(99)=4.6s  max=30s   
+    http_req_failed.......................: 0.00%  19 out of 262372
+      { scenario:load }...................: 0.00%  19 out of 262370
+    http_reqs.............................: 262372 1450.038452/s
+
+    EXECUTION
+    dropped_iterations....................: 7630   42.168346/s
+    iteration_duration....................: avg=427.44ms med=177.06ms p(95)=1.55s p(99)=3.79s max=30s   
+    iterations............................: 262370 1450.027399/s
+      { scenario:load }...................: 262370 1450.027399/s
+    vus...................................: 0      min=0            max=2000
+    vus_max...............................: 2000   min=2000         max=2000
+
+    NETWORK
+    data_received.........................: 341 MB 1.9 MB/s
+    data_sent.............................: 90 MB  495 kB/s
+
+
+
+time="2026-11-27T09:21:21+07:00" level=error msg="thresholds on metrics 'dropped_iterations, failure, http_req_duration{name:deposit}, http_req_duration{name:reserve}, http_req_duration{name:spaces}, iterations{scenario:load}' have been crossed"
+k6 exit code: 99 (thresholds crossed)

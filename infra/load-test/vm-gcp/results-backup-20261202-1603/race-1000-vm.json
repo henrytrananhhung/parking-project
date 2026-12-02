@@ -1,0 +1,336 @@
+{
+    "metrics": {
+        "space_taken_retries": {
+            "count": 1397,
+            "rate": 36.69623347981672,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 4853.1591535,
+            "max": 5132.023623,
+            "min": 7.404312,
+            "avg": 885.5910803143992,
+            "med": 133.9549755,
+            "p(90)": 2602.6706599999998,
+            "p(95)": 3220.75344975
+        },
+        "race_click_offset": {
+            "max": 31,
+            "min": 1,
+            "avg": 16.058,
+            "med": 16,
+            "p(90)": 28,
+            "p(95)": 30,
+            "p(99)": 31,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "race_attempts_used_up": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "race_time_to_result": {
+            "p(95)": 5122.05,
+            "p(99)": 5217.01,
+            "max": 5399,
+            "min": 483,
+            "avg": 4324.08,
+            "med": 4618.5,
+            "p(90)": 4991.5
+        },
+        "http_req_failed": {
+            "passes": 4,
+            "fails": 4876,
+            "value": 0.000819672131147541
+        },
+        "http_reqs{name:race_reserve,status:503}": {
+            "count": 4,
+            "rate": 0.1050715346594609,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "spaces_won": {
+            "count": 80,
+            "rate": 2.101430693189218,
+            "thresholds": {
+                "count==80": false
+            }
+        },
+        "http_req_failed{name:race_reserve}": {
+            "passes": 4,
+            "fails": 1477,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0.0027008777852802163
+        },
+        "http_reqs{name:race_reserve,status:0}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 1.0563277008196728,
+            "med": 0,
+            "p(90)": 4.749206600000001,
+            "p(95)": 5.70830485,
+            "p(99)": 6.894754500000001,
+            "max": 12.604136,
+            "min": 0
+        },
+        "http_req_duration": {
+            "p(95)": 3251.83718625,
+            "p(99)": 4853.14976398,
+            "max": 5132.023623,
+            "min": 7.404312,
+            "avg": 888.4424968672147,
+            "med": 139.1987305,
+            "p(90)": 2627.2220433000007
+        },
+        "unexpected_outcomes": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "race_time_to_result{outcome:won}": {
+            "min": 483,
+            "avg": 1294.2125,
+            "med": 1115.5,
+            "p(90)": 2099.2,
+            "p(95)": 2248.0999999999967,
+            "p(99)": 3608.629999999996,
+            "max": 4085,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:race_board}": {
+            "max": 2987.436373,
+            "min": 7.404312,
+            "avg": 755.7860065962782,
+            "med": 498.533401,
+            "p(90)": 1977.0193406,
+            "p(95)": 2298.6287146000004,
+            "p(99)": 2888.50221236,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_reqs": {
+            "count": 4880,
+            "rate": 128.1872722845423
+        },
+        "vus_max": {
+            "value": 1000,
+            "min": 1000,
+            "max": 1000
+        },
+        "vus": {
+            "value": 0,
+            "min": 0,
+            "max": 1000
+        },
+        "race_lot_full": {
+            "count": 920,
+            "rate": 24.16645297167601,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "race_participants": {
+            "count": 1000,
+            "rate": 26.267883664865224,
+            "thresholds": {
+                "count==1000": false
+            }
+        },
+        "http_reqs{name:race_reserve,status:409}": {
+            "count": 1397,
+            "rate": 36.69623347981672,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_receiving": {
+            "med": 0.0576795,
+            "p(90)": 0.11597810000000003,
+            "p(95)": 0.17574090000000014,
+            "p(99)": 0.33010636000000004,
+            "max": 0.982449,
+            "min": 0.015076,
+            "avg": 0.07262542622950821
+        },
+        "http_req_sending": {
+            "min": 0.010715,
+            "avg": 0.08234976209016395,
+            "med": 0.0333115,
+            "p(90)": 0.052892,
+            "p(95)": 0.06123245,
+            "p(99)": 0.08770298000000003,
+            "max": 28.114051
+        },
+        "http_req_duration{name:race_reserve}": {
+            "p(90)": 3766.652477,
+            "p(95)": 4759.234876,
+            "p(99)": 4962.909345,
+            "max": 5132.023623,
+            "min": 10.123624,
+            "avg": 2192.848113504389,
+            "med": 1982.224969,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "p(99)": 7.590609,
+            "max": 17.657734,
+            "min": 0.000103,
+            "avg": 1.2005061088114812,
+            "med": 0.000322,
+            "p(90)": 5.501515600000002,
+            "p(95)": 6.388306
+        },
+        "http_reqs{name:race_reserve,status:201}": {
+            "count": 80,
+            "rate": 2.101430693189218,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_reqs{name:race_board}": {
+            "count": 1397,
+            "rate": 36.69623347981672,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:race_reserve,attempt:first}": {
+            "avg": 2325.629273166334,
+            "med": 1991.644392,
+            "p(90)": 4661.4567854,
+            "p(95)": 4852.7031013000005,
+            "p(99)": 4974.65336331,
+            "max": 5132.023623,
+            "min": 10.123624,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "data_sent": {
+            "count": 2780017,
+            "rate": 73025.16314234764
+        },
+        "same_request_retries": {
+            "count": 4,
+            "rate": 0.1050715346594609,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "race_lost": {
+            "count": 920,
+            "rate": 24.16645297167601,
+            "thresholds": {
+                "count==920": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.11907158258196725,
+            "med": 0,
+            "p(90)": 0.5203851000000002,
+            "p(95)": 0.60412725,
+            "p(99)": 0.7974037800000001,
+            "max": 7.277764,
+            "min": 0
+        },
+        "http_reqs{name:race_reserve}": {
+            "rate": 38.9027357076654,
+            "count": 1481,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "late_starters": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 34231.33031092798,
+            "med": 34527.561299,
+            "p(90)": 34907.2096904,
+            "p(95)": 35030.12360495,
+            "p(99)": 35119.72138881,
+            "max": 35313.817388,
+            "min": 30377.692659
+        },
+        "race_time_to_result{outcome:lost}": {
+            "p(99)": 5217.8099999999995,
+            "max": 5399,
+            "min": 3677,
+            "avg": 4587.546739130435,
+            "med": 4682.5,
+            "p(90)": 5005,
+            "p(95)": 5128.05,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_waiting": {
+            "avg": 888.2875216788948,
+            "med": 139.0800245,
+            "p(90)": 2627.1292816000005,
+            "p(95)": 3251.7047966000005,
+            "p(99)": 4852.82773363,
+            "max": 5131.92844,
+            "min": 7.321047
+        },
+        "board_mismatches": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "http_reqs{name:race_reserve,status:200}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "data_received": {
+            "count": 14949950,
+            "rate": 392703.54739555187
+        },
+        "iterations": {
+            "rate": 26.267883664865224,
+            "count": 1000
+        }
+    },
+    "setup_data": {
+        "date": "2026-11-30",
+        "raceAt": 1795917247001,
+        "run": "mx16rcih"
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

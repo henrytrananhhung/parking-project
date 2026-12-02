@@ -1,0 +1,24 @@
+﻿
+rule                                                  violations
+----                                                  ----------
+vehicles holding more than one space on the same date 0         
+spaces booked twice on the same date                  0         
+reservation charges without a reservation             0         
+reservations not charged exactly once at their price  0         
+users whose balance differs from their ledger total   0
+database audit: CONSISTENT (0 violations)
+
+
+item                                       value        
+----                                       -----        
+load-test users                            5000         
+load-test vehicles                         5000         
+load-test ledger rows                      31947        
+load-test reservations                     2026-12-03=80
+all reservations for tomorrow (2026-12-03) 80           
+other users                                9            
+other vehicles                             12           
+other reservations                         0            
+other ledger rows                          9            
+other balances (cents)                     90000
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)

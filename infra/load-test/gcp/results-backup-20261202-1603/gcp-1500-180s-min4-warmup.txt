@@ -1,0 +1,47 @@
+﻿time="2026-11-27T15:21:51+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T15:21:51+07:00" level=info msg="window-start=1795767711649" source=console
+time="2026-11-27T15:21:56+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=warmup
+time="2026-11-27T15:22:04+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:22:04+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:22:04+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:22:05+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations/me\": unexpected EOF"
+time="2026-11-27T15:22:19+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet\": unexpected EOF"
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:me}
+    ✓ 'max>=0' max=7.62s
+
+    http_req_duration{name:spaces}
+    ✓ 'max>=0' max=9.81s
+
+    http_req_duration{name:wallet}
+    ✓ 'max>=0' max=7.52s
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration..............: avg=369.09ms med=182.69ms p(95)=1.23s    p(99)=2.81s max=9.81s 
+      { expected_response:true }...: avg=369.13ms med=182.7ms  p(95)=1.23s    p(99)=2.81s max=9.81s 
+      { name:me }..................: avg=337.16ms med=173.61ms p(95)=975.34ms p(99)=2.55s max=7.62s 
+      { name:spaces }..............: avg=400.15ms med=191.07ms p(95)=1.4s     p(99)=2.92s max=9.81s 
+      { name:wallet }..............: avg=337.8ms  med=173.17ms p(95)=978.53ms p(99)=2.54s max=7.52s 
+    http_req_failed................: 0.01%  5 out of 44954
+    http_reqs......................: 44954  739.700585/s
+
+    EXECUTION
+    dropped_iterations.............: 48     0.789821/s
+    iteration_duration.............: avg=460.49ms med=182.89ms p(95)=1.8s     p(99)=5.13s max=26.43s
+    iterations.....................: 44953  739.68413/s
+    vus............................: 145    min=88         max=1933
+    vus_max........................: 2000   min=2000       max=2000
+
+    NETWORK
+    data_received..................: 132 MB 2.2 MB/s
+    data_sent......................: 17 MB  271 kB/s
+
+
+
+k6 exit code: 0

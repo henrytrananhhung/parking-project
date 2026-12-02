@@ -1,0 +1,55 @@
+﻿== gcp-1500-180s-min4-v6 (GCP Cloud Run): sustained-load.js, RATE=1500/s, DURATION=180s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00017-x7l cpu=2 memory=2Gi concurrency=200 min=4 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261127-143506 tokens_expire=2026-11-28T02:35:08.000Z; git 2e59fd4 + uncommitted changes; k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+cloud build: not used (k6 on this machine)
+connection initialization (not measured): 2,195 requests (GET /api/wallet), 0 failed, p95 142 ms; dropped 0
+measured window: 1500/s for 180 s
+  iterations: target 270,000; started 263,219; dropped 6,732 (k6 counted 6,732 in all, 0 of them in the connect phase); scheduling discrepancy 49 (neither started nor dropped by k6)
+  throughput: 1,461.6 requests/s completed within the 180 s window (263095 requests); 1,462.3 iterations/s started
+  drain: 124 window requests completed after the window (counted for the window); k6 http_reqs over the whole run: 1,318.7/s
+  requests: sent 263,219; answered 263,219 = success 79,056 (2xx) + expected business rejections 184,079 (409) + capacity 84 (503/429) + unexpected HTTP 0; no response 0 (timeout or network error)
+  endpoint        sent   success  business  capacity   failure   no resp
+  reserve      184,263       109   184,079        75         0         0
+  spaces        52,748    52,748         0         0         0         0
+  deposit       26,208    26,199         0         9         0         0
+  VUs: pre-allocated 2000, max 2000; peak active 2,000; "Insufficient VUs" warnings 1
+latency (ms)                          p95      p99      max      med
+  name:reserve                          415    3,551   16,345       73
+  name:reserve,phase:open            12,485   15,082   15,551    1,888
+  name:reserve,phase:steady             310      686   16,345       72
+  name:spaces                           462    3,276   16,871       77
+  name:spaces,phase:open              5,696   14,530   14,636    1,421
+  name:spaces,phase:steady              259    1,378   16,871       76
+  name:deposit                          979    3,561   15,133       82
+  name:deposit,phase:open            14,341   14,843   15,133    2,403
+  name:deposit,phase:steady             437    1,567    3,974       81
+business rejections: 184079 (SPACE_ALREADY_RESERVED=181172, VEHICLE_ALREADY_RESERVED=2907, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=84 (503=84 429=0), unexpected=0; http_req_failed{stage:window}=0.00031912589896626
+time series of the run per stage (5-s intervals; NAME.timeseries.csv has every interval):
+  stage              secs   http/s   sent/s  dropped   success  business capacity   unexp.  no resp  VUs max    avg ms
+  connect              20      111        0        0         0         0        0        0        0       24         -
+  open                 10      647      819    6,732     1,917     4,530       19        0        0    2,000     2,457
+  steady              170    1,509    1,500        0    77,091   179,445       65        0        0      687       150
+  drain            no samples
+  (sums of 5-s samples aligned to window-start: approximate, and without what finished after k6's last sample; the request
+   totals above are exact. An interval spanning two stages counts in the stage of its midpoint; avg ms = mean of interval averages)
+  window arrival rate (sent/s per 5-s interval, target 1500): min 614.7 (interval ending 5 s after the window opened), max 1,518.3, mean 1,462.1
+load generator (window): k6 CPU 0.86 cores avg, 1.23 peak (of 16 logical CPUs: 8% peak); machine CPU 14% avg, 32% peak
+load generator (window): k6 memory peak 1,417 MB; machine memory peak 91%
+load generator (window): network in 18.1/21.3, out 6.8/11.0 Mbit/s (avg/peak), link 1153 Mbit/s; TCP established peak 2,039, retransmitted 2.34%/15.18% of segments sent (avg/peak), connection failures 22, resets 2
+load generator (window): AT ITS LIMIT (memory, TCP retransmissions): its latency and drop figures may be inflated
+k6 dashboard (latency percentiles over time): gcp/results/gcp-1500-180s-min4-v6.dashboard.html
+thresholds crossed:
+  dropped_iterations  count<=270
+  http_req_duration{name:spaces}  p(99)<2000
+  http_req_duration{name:deposit}  p(99)<2000
+  started_iterations  count>=267300
+  http_req_duration{name:reserve}  p(99)<2000
+benchmark: FAILED (k6 exit code 99: thresholds crossed, listed above)
+seed batch 20261127-143506: 5000 users; 2026-11-29: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-29
+k6 exit code: 99 (thresholds crossed)
+infrastructure and autoscaling details: gcp/results/gcp-1500-180s-min4-v6.monitoring.txt; database audit: gcp/results/gcp-1500-180s-min4-v6.audit.txt; k6 log: gcp/results/gcp-1500-180s-min4-v6.k6.log

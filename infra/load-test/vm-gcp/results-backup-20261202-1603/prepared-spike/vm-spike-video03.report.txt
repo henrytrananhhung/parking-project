@@ -1,0 +1,189 @@
+﻿PARKING SYSTEM - PREPARED SPIKE TEST REPORT: vm-spike-video03
+==============================================================================
+A. Test configuration
+  Environment                   : GCP Cloud Run, asia-southeast1; load from k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)
+  Cloud Run revision            : parking-reservation-00035-8s6
+  Load                          : 1,500 requests/s for 180 s from the first second (k6 constant-arrival-rate)
+  Preparation                   : 20 s of read-only requests at 200/s in a separate k6 process before the measured run (section P); the measured run opens new connections; no ramp-up
+  k6 VUs                        : 4000 pre-allocated = maximum; each opens its connection with its first request
+  Cloud Run instance            : 2 vCPU, 2Gi memory, up to 200 concurrent requests
+  Cloud Run instances           : min 3, max 10; ready before the start: 3 of 3 required, revision parking-reservation-00035-8s6, Cloud Monitoring minute ending 2026-12-01T02:57:00Z
+  Cloud SQL                     : db-custom-2-7680, max_connections=300
+  Redis (Memorystore)           : BASIC 1GB, REDIS_7_2
+  Workload                      : 70% reservations, 20% parking-space reads, 10% deposits; 80 parking spaces
+
+P. Preparation (not measured: its own k6 process and summary, vm-spike-video03.prepare.json; ended before the measured run)
+  Settings                      : 20 s at 200 requests/s, 50 VUs; 50% GET /api/spaces, 50% GET /api/wallet; seeded load-test users
+  Status                        : complete (every scheduled request sent and answered 2xx)
+  Started - ended               : 09:59:11.014 - 09:59:31.418 (k6 process: 20.404 s, incl. its start-up and setup)
+  Gap to the measured window    : 3.543 s from the end of the preparation to the measured scenario start (0.005 s until the measured k6 process started, 3.538 s of its start-up and setup)
+  Requests                      : scheduled 4,000; sent 4,001; dropped 0; setup and teardown reads 2
+  endpoint        requests     2xx   3xx   4xx   5xx  no resp | ms    avg    p50    p95    p99     max
+  GET /api/spaces    2,010   2,010     0     0     0        0 |        13     12     16     22      55
+  GET /api/wallet    1,991   1,991     0     0     0        0 |        15     15     19     25      60
+  Lot (preparation setup / teardown): before: 80/80 free (2026-12-02); after: 0/80 reserved
+  k6 log                        : 0 error lines, 0 warning lines (vm-spike-video03.prepare.k6.log)
+  Cloud Run instances           : before the preparation: 3 of 3 required, revision parking-reservation-00035-8s6, Cloud Monitoring minute ending 2026-12-01T02:57:00Z
+    during the preparation and the gap (Cloud Monitoring 1-minute points, the most seen in each minute; not second-level):
+    minute 09:59-10:00: 5 (4 active / 1 idle)
+  Effects by design             : GET /api/wallet: one SELECT in a read-only transaction, no Redis. GET /api/spaces: one Redis read of the
+                                  reservation cache, and when its stamp is older than 60 s one refresh (reload lock, SELECT, HMSET
+                                  + PEXPIREAT of the cache hash, values copied from PostgreSQL). No reservation, wallet, ledger,
+                                  space lock or reservation permit is changed; the database audit (section H) covers the run.
+
+B. Timing (k6 scenario clock: 0 = k6's scenario start; local time UTC+07:00)
+  Scenario start                : 09:59:34.961 (2026-12-01T02:59:34.961Z)
+  Measurement window            : 0 - 180 s (configured duration)
+  First request sent            : +121 ms
+  Last request sent             : +179.999 s
+  Actual sending duration       : 179.878 s (first to last request sent)
+  Last request completed        : +180.009 s (drain after the window: 0.009 s)
+  Requests outside the window:
+    1. lot check from the operator's machine, GET /api/spaces at 09:58:37, 57 s before the scenario start
+    2. the preparation, in its own k6 process that ended before the measured one started (section P)
+    3. k6 setup, GET /api/spaces from k6's setup VU on its own connection (not used by the load VUs), 31 ms before the scenario start
+    4. k6 teardown, GET /api/spaces after the scenario (k6 counted 2 setup + teardown requests)
+
+C. Requests
+  Scheduled                     : 270,000 (1,500/s x 180 s)
+  Sent                          : 268,394
+  Dropped by k6 (no free VU)    : 1,607
+  Scheduled - sent - dropped    : -1 (k6 started 1 more than RATE x DURATION)
+  Completed within the window   : 268,379 (ended before 180 s)
+  Completed during the drain    : 15 (sent in the window, ended at 180 s or later)
+  endpoint        sent   success   business  capacity unexp. HTTP   no resp
+  reserve      187,809       117    187,680         0           0        12
+  spaces        53,637    53,637          0         0           0         0
+  deposit       26,948    26,948          0         0           0         0
+  (success = 2xx; business = 409 with a business code, an expected answer; capacity = 503/429; no resp = timeout or network error)
+
+D. Throughput (completed requests)
+  Overall average               : 1,491.0/s = 268,379 completed within the window / 180 s   (99.4% of 1,500/s)
+  Opening (0-10 s)              : 1,335.6/s = 13,356 completed in 0-10 s / 10 s   (89.0% of 1,500/s)
+  Steady state (10-180 s)       : 1,500.1/s = 255,023 completed in 10-180 s / 170 s   (100.0% of 1,500/s)
+  Sent                          : 1,491.1/s = 268,394 sent / 180 s; 1,492.1/s over the actual sending duration
+  First 10 s, per second (exact k6 counters on the scenario clock):
+  second     scheduled     sent  completed  in flight   failed (sent)  sched.-sent
+  0-1            1,500    1,472        103      1,369              12           28
+  1-2            1,500    1,487         26      2,830               0           13
+  2-3            1,500    1,141        347      3,624               0          359
+  3-4            1,500      411        366      3,669               0        1,089
+  4-5            1,500    1,332      1,505      3,496               0          168
+  5-6            1,500      240      1,350      2,386               0        1,260
+  6-7            1,500    2,810      4,511        685               0       -1,310
+  7-8            1,500    1,500      2,130         55               0            0
+  8-9            1,500    1,500      1,514         41               0            0
+  9-10           1,500    1,500      1,504         37               0            0
+  (in flight = sent - completed at the end of the second; failed (sent) = technical failures among the requests sent in that
+   second; every second of the window and the drain: vm-spike-video03.per-second.csv)
+  Sampler (k6 REST API every 5 s; rates over the measured time between samples; sample clock: milliseconds):
+    36 intervals inside the window, 4.320-5.035 s long; per interval min / mean / max: sent/s 1,316.1 / 1,489.1 / 1,524.9; completed/s 1,234.4 / 1,495.7 / 1,640.3
+    in flight at a sample: max 1,396; busy VUs: k6 peak 3,873 of 4000; dropped in the window: 1,607; every interval: vm-spike-video03.timeseries.csv
+
+E. API latency (k6 client, network included; ms)
+  endpoint   phase     requests     avg     p50     p95     p99     max
+  reserve    all        187,809      50       9      22   1,385  29,939
+  reserve    0-10 s                 818     274   3,044   4,381  29,939
+  reserve    10-180 s                10       9      12      21  23,317
+  spaces     all         53,637      37       9      22   1,257  22,550
+  spaces     0-10 s                 545     238   1,723   2,128   2,895
+  spaces     10-180 s                10       9      12      21  22,550
+  deposit    all         26,948      56      16      41   1,383  23,184
+  deposit    0-10 s                 760     560   2,410   2,827   3,122
+  deposit    10-180 s                19      16      21      37  23,184
+  Connection setup and waiting (every VU connects with its first request; 0-10 s = requests sent then):
+  metric                     phase        avg     p95     p99     max
+  http_req_blocked           all         15.4     0.0   881.4 2,682.5
+  http_req_blocked           0-10 s     309.2 1,441.8 1,675.2 2,682.5
+  http_req_blocked           10-180 s     0.0     0.0     0.0     0.1
+  http_req_connecting        all          5.9     0.0   258.1 1,638.0
+  http_req_connecting        0-10 s     118.3   569.1 1,099.7 1,638.0
+  http_req_connecting        10-180 s     0.0     0.0     0.0     0.0
+  http_req_tls_handshaking   all          9.3     0.0   452.8 1,598.2
+  http_req_tls_handshaking   0-10 s     187.0   964.5 1,311.1 1,598.2
+  http_req_tls_handshaking   10-180 s     0.0     0.0     0.0     0.0
+  http_req_waiting           all         46.5    24.9 1,329.9 29,939.0
+  http_req_waiting           0-10 s     726.7 2,540.2 3,983.8 29,939.0
+  http_req_waiting           10-180 s    10.8    16.7    24.0 23,316.9
+
+F. Request errors (performance results; execution errors: section J)
+  Technical failures            : 12 of 268,394 sent (0.004%)
+  Capacity answers 503 / 429    : 0 / 0
+  Unexpected HTTP status        : 0
+  No response                   : 12 (timeout or network error)
+  Business rejections (409)     : 187,680 expected answers: SPACE_ALREADY_RESERVED 184,664, VEHICLE_ALREADY_RESERVED 3,016, INSUFFICIENT_BALANCE 0
+  Reservations created (201)    : 117 (repeats of a won reservation included)
+
+G. Cloud Run autoscaling and resources (Cloud Monitoring, 1-minute points; vm-spike-video03.monitoring.txt)
+  autoscaling (tested revision parking-reservation-00035-8s6; Cloud Monitoring 1-minute points; instances = active + idle, the most seen in the minute):
+    configured: min 3, max 10 instances; at most 200 concurrent requests per instance
+    observed: before the run 3 (02:58-02:59); during the window 3-5; after the run 3 (03:04-03:05)
+    peak: 5 instances (4 active / 1 idle) in 02:59-03:00 [open 10s + steady 15s]
+    observed scale events (instance count changed from the previous minute):
+      02:59-03:00  3 -> 5 (up +2)  [open 10s + steady 15s]
+      03:00-03:01  5 -> 4 (down -1)  [steady 60s]
+      03:01-03:02  4 -> 3 (down -1)  [steady 60s]
+    inferred, not proven: Cloud Run decides on its own signals, which these metrics do not show. Concurrency p99 and CPU p99 are
+    diagnostic indicators of each scale-up minute, not the trigger (Cloud Run aims at about 60% of the concurrency limit and of CPU):
+      02:59-03:00: concurrency p99 205 (102% of 200), CPU p99 55%, 666 req/s -> many requests in progress per instance
+  resources (Cloud Monitoring, per minute, 02:57-03:05 UTC; tested revision parking-reservation-00035-8s6):
+    Cloud Run columns are the tested revision: requests/s; latency p50/p95/p99 (ms) and CPU and concurrency percentiles of its
+    merged distribution (all response codes, all instances); instances active/idle; "other rev." = instances of other revisions.
+    minute UTC    req/s    p50    p95    p99 inst a/i  other conc 50/99 cpu% 50/99  mem% sqlcpu sqlcon sql tx/s  redis/s  stages
+    02:57-02:58     0.0      -      -      -      0/3      -       1/1       1/1    28      5     32     4.3        2  -
+    02:58-02:59     0.0    523    545    547      1/2      -       1/2       1/2    28      5     32     9.1        8  -
+    02:59-03:00   666.2      8    304  2,169      4/1      -     2/205     35/55    43     10     62   125.8      773  open 10s + steady 15s
+    03:00-03:01 1,499.0      5     10     10      4/0      -     2/205     43/53    42     18     32   156.4        4  steady 60s
+    03:01-03:02 1,500.5      5     10     10      3/0      -      2/20     35/36    41     21     32   159.7        3  steady 60s
+    03:02-03:03   874.4      5     10     10      3/0      -      1/14     28/33    42     18     32    95.2        3  steady 35s + drain 4s
+    03:03-03:04     0.0      -      -      -      2/1      -       1/8      1/14    42     10     32     4.4        3  -
+    03:04-03:05     0.0      -      -      -      0/3      -       1/1       1/1    41      6     32     4.4        -  -
+    window minutes (60 s inside the measured window) (2 min): req/s 1,500/1,500, p95 10/10 ms, p99 10/10 ms, active instances 4/4, concurrency p99 112/205, CPU p99 44/53% (avg/peak)
+    instances of the tested revision: 1 active / 2 idle in the minute before the window opened, 4 active in the minute it opened
+    Redis rejected connections: 0
+    console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+             https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+             https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026
+
+H. Database consistency (audit after the run; vm-spike-video03.audit.txt)
+  rule                                                  violations
+  ----                                                  ----------
+  vehicles holding more than one space on the same date 0         
+  spaces booked twice on the same date                  0         
+  reservation charges without a reservation             0         
+  reservations not charged exactly once at their price  0         
+  users whose balance differs from their ledger total   0
+  database audit: CONSISTENT (0 violations)
+  item                                       value        
+  ----                                       -----        
+  load-test users                            5000         
+  load-test vehicles                         5000         
+  load-test ledger rows                      32028        
+  load-test reservations                     2026-12-02=80
+  all reservations for tomorrow (2026-12-02) 80           
+  other users                                9            
+  other vehicles                             12           
+  other reservations                         0            
+  other ledger rows                          9            
+  other balances (cents)                     90000
+  demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)
+
+I. Load generator (VM samples every 1 s in the opening, 5 s after; from the scenario start, numbers only)
+  load generator (opening 0-10 s): k6 CPU 3.21 cores avg, 4.90 peak (of 4 logical CPUs: 122% peak); machine CPU 75% avg, 100% peak
+  load generator (opening 0-10 s): k6 memory peak 2,008 MB; machine memory peak 15%
+  load generator (opening 0-10 s): network in 39.1/67.9, out 13.8/23.6 Mbit/s (avg/peak); TCP established peak 4,007, retransmitted 0.01%/0.02% of segments sent (avg/peak), connection failures 0, resets 0
+  load generator (whole run): k6 CPU 1.58 cores avg, 4.90 peak (of 4 logical CPUs: 122% peak); machine CPU 40% avg, 100% peak
+  load generator (whole run): k6 memory peak 2,530 MB; machine memory peak 19%
+  load generator (whole run): network in 22.4/67.9, out 7.9/23.6 Mbit/s (avg/peak); TCP established peak 4,008, retransmitted 0.02%/0.39% of segments sent (avg/peak), connection failures 0, resets 0
+
+J. Execution and data collection
+  k6 exit code                  : 0 (k6 ran to the end; this test has no pass/fail thresholds)
+  k6 preparation exit code      : 0 (the preparation ran to the end; its figures: section P)
+  Run (UTC)                     : 2026-12-01T02:59:11Z - 2026-12-01T03:02:39Z
+  Sample clock                  : milliseconds
+  k6 log                        : 0 error lines, 13 warning lines
+         12 x warning Request Failed: Post \"<url>\": request timeout
+          1 x warning Insufficient VUs, reached 4000 active VUs and cannot initialize more
+  Missing or incomplete data: none
+
+Numbers only: no automatic verdict. Raw evidence: the files below, k6 dashboard (1-s periods) in the .dashboard.html.

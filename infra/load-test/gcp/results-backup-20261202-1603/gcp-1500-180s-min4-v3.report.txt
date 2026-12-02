@@ -1,0 +1,84 @@
+﻿== gcp-1500-180s-min4-v3 (GCP Cloud Run): sustained-load.js, RATE=1500/s, DURATION=180s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00014-bmn cpu=2 memory=2Gi concurrency=200 min=4 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261127-143506 tokens_expire=2026-11-28T02:35:08.000Z; git 6145ebe + uncommitted changes; k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+cloud build: not used (k6 on this machine)
+connection initialization (not measured): 2,196 requests (GET /api/wallet), 0 failed, p95 140 ms; dropped 0
+measured window: 1500/s for 180 s
+  iterations: target 270,000; started 268,316; dropped 1,643 (k6 counted 1,643 in all, 0 of them in the connect phase); scheduling discrepancy 41 (neither started nor dropped by k6)
+  throughput: 1,489.6 requests/s completed within the 180 s window (268128 requests); 1,490.6 iterations/s started
+  drain: 188 window requests completed after the window (counted for the window); k6 http_reqs over the whole run: 1,180.9/s
+  requests: sent 268,316; answered 268,272 = success 80,896 (2xx) + expected business rejections 187,373 (409) + capacity 3 (503/429) + unexpected HTTP 0; no response 44 (timeout or network error)
+  endpoint        sent   success  business  capacity   failure   no resp
+  reserve      187,518       117   187,373         1        27        27
+  spaces        53,852    53,838         0         0        14        14
+  deposit       26,946    26,941         0         2         3         3
+  VUs: pre-allocated 2000, max 2000; peak active 2,000; "Insufficient VUs" warnings 1
+latency (ms)                          p95      p99      max      med
+  name:reserve                          419    1,775   30,001       75
+  name:reserve,phase:open             3,148    4,497    7,791      282
+  name:reserve,phase:steady             409      533   30,001       74
+  name:spaces                           482    1,295   30,003       81
+  name:spaces,phase:open              1,687    2,060    8,222      244
+  name:spaces,phase:steady              348      658   30,003       79
+  name:deposit                          564    1,804   30,000       89
+  name:deposit,phase:open             2,464    3,057    3,918    1,015
+  name:deposit,phase:steady             423      661   30,000       87
+business rejections: 187373 (SPACE_ALREADY_RESERVED=184464, VEHICLE_ALREADY_RESERVED=2909, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=3 (503=3 429=0), unexpected=44; http_req_failed{stage:window}=0.000175166594612323
+time series of the run per stage (5-s intervals; NAME.timeseries.csv has every interval):
+  stage              secs   http/s   sent/s  dropped   success  business capacity   unexp.  no resp  VUs max    avg ms
+  connect              20      111        0        0         0         0        0        0        0       29         -
+  open                 10    1,306    1,325    1,643     4,000     9,013        3        0        0    1,969     1,029
+  steady              170    1,501    1,500        0    76,826   178,232        0        0       40      237       126
+  drain                30        8        0        0        70       127        0        0        2        9    21,461
+  (sums of 5-s samples aligned to window-start: approximate, and without what finished after k6's last sample; the request
+   totals above are exact. An interval spanning two stages counts in the stage of its midpoint; avg ms = mean of interval averages)
+  window arrival rate (sent/s per 5-s interval, target 1500): min 1,145.4 (interval ending 5 s after the window opened), max 1,519.1, mean 1,490.7
+load generator (window): k6 CPU 0.63 cores avg, 0.79 peak (of 16 logical CPUs: 5% peak); machine CPU 13% avg, 68% peak
+load generator (window): k6 memory peak 1,415 MB; machine memory peak 92%
+load generator (window): network in 18.4/20.0, out 6.8/7.3 Mbit/s (avg/peak), link 1513 Mbit/s; TCP established peak 2,137, retransmitted 2.36%/5.36% of segments sent (avg/peak), connection failures 108, resets 6
+load generator (window): AT ITS LIMIT (memory, TCP retransmissions): its latency and drop figures may be inflated
+k6 dashboard (latency percentiles over time): gcp/results/gcp-1500-180s-min4-v3.dashboard.html
+thresholds crossed:
+  failure  count==0
+  dropped_iterations  count<=270
+benchmark: FAILED (k6 exit code 99: thresholds crossed, listed above)
+seed batch 20261127-143506: 5000 users; 2026-11-28: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-28
+k6 exit code: 99 (thresholds crossed)
+autoscaling (tested revision parking-reservation-00014-bmn; Cloud Monitoring 1-minute points; instances = active + idle, the most seen in the minute):
+  configured: min 4, max 10 instances; at most 200 concurrent requests per instance
+  observed: before the run 4 (15:48-15:49); during the window 4-7; after the run 4 (15:55-15:56)
+  peak: 7 instances (7 active / 0 idle) in 15:50-15:51 [steady 60s]
+  observed scale events (instance count changed from the previous minute):
+    15:49-15:50  4 -> 6 (up +2)  [connect 20s + open 10s + steady 18s]
+    15:50-15:51  6 -> 7 (up +1)  [steady 60s]
+    15:51-15:52  7 -> 4 (down -3)  [steady 60s]
+  inferred, not proven: Cloud Run decides on its own signals, which these metrics do not show. Concurrency p99 and CPU p99 are
+  diagnostic indicators of each scale-up minute, not the trigger (Cloud Run aims at about 60% of the concurrency limit and of CPU):
+    15:49-15:50: concurrency p99 205 (102% of 200), CPU p99 43%, 724 req/s -> many requests in progress per instance
+    15:50-15:51: concurrency p99 205 (102% of 200), CPU p99 50%, 1,499 req/s -> many requests in progress per instance
+resources (Cloud Monitoring, per minute, 15:47-15:56 UTC; tested revision parking-reservation-00014-bmn):
+  Cloud Run columns are the tested revision: requests/s; latency p50/p95/p99 (ms) and CPU and concurrency percentiles of its
+  merged distribution (all response codes, all instances); instances active/idle; "other rev." = instances of other revisions.
+  minute UTC    req/s    p50    p95    p99 inst a/i  other conc 50/99 cpu% 50/99  mem% sqlcpu sqlcon sql tx/s  redis/s  stages
+  15:47-15:48     0.0      -      -      -      0/4      -       1/1       1/1    30      5     42     4.4        7  -
+  15:48-15:49     0.0      -      -      -      0/4      -       1/1       1/1    30      5     42    10.2        7  -
+  15:49-15:50   724.3      8    671  2,643      5/1      -     2/205     35/43    59     10    102   161.0    1,045  connect 20s + open 10s + steady 18s
+  15:50-15:51 1,499.3      5     10     11      7/0      -     2/205     33/50    61     17     42   161.9       11  steady 60s
+  15:51-15:52 1,500.1      5     10     10      4/0      -      2/28     25/28    61     18     42   161.3        7  steady 60s
+  15:52-15:53   784.8      5     10     10      4/0      -      1/22     18/28    61     15     42    88.6        7  steady 32s + drain 28s
+  15:53-15:54     0.0      5     10     10      3/1      -      1/18      1/10    61      8     42     4.4        6  drain 2s
+  15:54-15:55     0.0      -      -      -      0/4      -       1/1       1/1    62      5     42     4.3        -  -
+  15:55-15:56     0.0      -      -      -      0/4      -       1/1       1/1    62      5     42       -        -  -
+  window minutes (60 s inside the measured window) (2 min): req/s 1,500/1,500, p95 10/10 ms, p99 11/11 ms, active instances 6/7, concurrency p99 116/205, CPU p99 39/50% (avg/peak)
+  instances of the tested revision: 0 active / 4 idle in the minute before the window opened, 5 active in the minute it opened
+  Redis rejected connections: 0
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026
+database audit: CONSISTENT (0 violations)
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)

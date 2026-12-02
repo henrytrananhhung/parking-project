@@ -1,0 +1,91 @@
+﻿PARKING SYSTEM - PERFORMANCE REPORT: vm-1500-180s-1130
+==============================================================================
+A. Test configuration
+  Environment               : GCP Cloud Run, asia-southeast1; load from k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)
+  Cloud Run revision        : parking-reservation-00027-b7k
+  Target                    : 1,500 requests/s for 180 s (measured window)
+  Connection initialization : 20 s before the window, not measured
+  Cloud Run instance        : 2 vCPU, 2Gi memory, up to 200 concurrent requests
+  Cloud Run instances       : min 3, max 10
+  Cloud SQL                 : db-custom-2-7680, max_connections 300
+  Redis (Memorystore)       : BASIC 1GB, REDIS_7_2
+  Workload                  : 70% reservations, 20% parking-space reads, 10% deposits; 80 parking spaces
+
+B. Throughput (measured window only: connection initialization and drain excluded)
+  Target TPS                : 1,500
+  Actual average TPS        : 1,499.3   (requests answered within the window / 180 s)
+  Opening-phase TPS         : 1,389   (first 10 s, from 5-s samples)
+  Steady-state TPS          : 1,501   (remaining 170 s, from 5-s samples)
+  Duration                  : 180 seconds
+  Target requests           : 270,000
+  Answered in the window    : 269,881   (requests without an answer are not counted)
+  Achievement               : 99.96%
+  Acceptance criterion      : average throughput at least 99% of the target (1% tolerance)
+  Result                    : ACHIEVED WITHIN TOLERANCE (average; the opening phase was below the target)
+  Request reliability       : 100.00%   (269,893 answered with a success or an expected business rejection / 269,893 requests sent in the window)
+  Reservation requests      : 110 created (HTTP 201, repeats of a won reservation included), 189,230 expected rejections (space or vehicle already reserved)
+
+C. API response latency (measured by the k6 client, network time included; k6 threshold: p95 < 1,000 ms and p99 < 2,000 ms)
+  Endpoint           Average       p95       p99
+  Reservation          54 ms     40 ms  1,579 ms
+  Parking spaces       50 ms     38 ms  1,496 ms
+  Deposit              66 ms     69 ms  1,706 ms
+
+D. Reservation correctness and database consistency (database audit after the run)
+  Spaces free before test   : 80 / 80
+  Reserved spaces           : 80 / 80   (reservations persisted in the database)
+  Double bookings           : 0   (a space booked twice on the same date)
+  Duplicate bookings        : 0   (a vehicle holding more than one space on the same date)
+  Incorrect charges         : 0   (a reservation not charged exactly once, or a charge without a reservation)
+  Balance violations        : 0   (a balance different from its ledger total)
+  Database consistency      : PASSED
+  Existing demo data        : UNCHANGED
+
+E. Cloud Run autoscaling (Cloud Monitoring 1-minute points, tested revision; local time UTC+07:00)
+  Minimum instances         : 3
+  Maximum instances         : 10
+  Before the window         : 3 (09:14-09:15)
+  Peak during the window    : 6 (09:16-09:17)
+  After the window          : 3 (09:20-09:21)
+  Scaling behavior          : 3 -> 6 -> 3
+  Result                    : AUTOSCALING DEMONSTRATED
+  Minute        Instances    Req/s  Server p95  CPU p99  Concurrency   Stage
+  09:14-09:15           3        0       81 ms       1%        1/200   -
+  09:15-09:16           3      469      394 ms       1%        2/200   connect 20s + open 10s + steady 6s
+  09:16-09:17           6    1,503       10 ms      47%      130/200   steady 60s
+  09:17-09:18           3    1,499       10 ms      45%       32/200   steady 60s
+  09:18-09:19           3    1,101       10 ms      39%       14/200   steady 44s + drain 4s
+  09:19-09:20           3        0         N/A      25%       14/200   -
+  09:20-09:21           3        0         N/A       1%        1/200   -
+  Observed: instances went 3 -> 6 -> 3 around the measured window (CPU and concurrency above: p99 across instances).
+  Inferred, not proven: in the scale-up minutes concurrency p99 reached about 65% of the per-instance limit and CPU p99 47%:
+  scaling appears associated with request concurrency rather than CPU. One-minute metrics cannot show Cloud Run's exact trigger.
+
+F. Infrastructure resource utilization (Cloud Monitoring, the 4 one-minute points overlapping the measured window;
+   the first and last of them also cover connection initialization or drain; average = mean of those minutes, peak = highest)
+  Resource                                          Average         Peak
+  Cloud Run CPU (p99 across instances)                  33%          47%
+  Cloud Run memory (p99 across instances)               43%          45%
+  Cloud Run concurrency (p99, limit 200)                 44          130
+  Cloud Run instances (active + idle)                   3.8          6.0
+  Cloud Run server latency p95                       106 ms       394 ms
+  Cloud SQL CPU (db-custom-2-7680)                      20%          25%
+  Cloud SQL connections (max 300)                        40           62
+  Cloud SQL transactions/s                            184.2        235.0
+  Redis CPU (BASIC 1GB)                         0.004 cores  0.007 cores
+  Redis memory used                                    0.5%         0.5%
+  Redis operations (commands)/s                          88          338
+  Redis rejected connections (total)                                   0
+
+FINAL SYSTEM ASSESSMENT
+--------------------------------------------------
+  Average throughput                : 1,499.3 requests/s (99.96% of the 1,500 target)
+  API latency p95 / p99             : Reservation 40 / 1,579 ms, Parking spaces 38 / 1,496 ms, Deposit 69 / 1,706 ms
+  Reservation correctness checks    : PASSED
+  Double-booking prevention         : PASSED
+  Database consistency              : PASSED
+  Cloud Run autoscaling             : DEMONSTRATED
+
+Throughput and latency are shown as measured: the requirements set no target for them. Section B's 1% tolerance
+and section C's thresholds are the test's own references. The automated k6 benchmark thresholds and verdict are
+unchanged: vm-1500-180s-1130.diagnostics.txt.

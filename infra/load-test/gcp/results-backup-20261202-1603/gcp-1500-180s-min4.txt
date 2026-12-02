@@ -1,0 +1,299 @@
+﻿time="2026-11-27T15:22:59+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T15:22:59+07:00" level=info msg="window-start=1795767779543" source=console
+time="2026-11-27T15:23:00+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn is closed"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:13+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:13+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": http2: client conn could not be established"
+time="2026-11-27T15:23:13+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T15:23:14+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:14+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:14+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": http2: client conn could not be established"
+time="2026-11-27T15:23:17+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:21+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": dial tcp 34.143.72.2:443: connectex: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond."
+time="2026-11-27T15:23:23+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": unexpected EOF"
+time="2026-11-27T15:23:30+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T15:26:00+07:00" level=info msg="after the run: 80/80 spaces reserved for 2026-11-28" source=console
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=184700
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=181734
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=2966
+
+    capacity
+    ✓ 'count>=0' count=0
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=0
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=216
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=263939
+
+    dropped_iterations
+    ✗ 'count<=270' count=5846
+
+    failure
+    ✗ 'count==0' count=147
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=8.32s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=11.2s
+
+    http_req_duration{name:deposit}
+    ✗ 'p(95)<1000' p(95)=1.01s
+    ✗ 'p(99)<2000' p(99)=2.52s
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=24.75s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=12.25s
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<1000' p(95)=965.95ms
+    ✗ 'p(99)<2000' p(99)=2.49s
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=11.86s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=16.68s
+
+    http_req_duration{name:spaces}
+    ✗ 'p(95)<1000' p(95)=1.39s
+    ✗ 'p(99)<2000' p(99)=3.81s
+
+    http_req_failed{scenario:load}
+    ✓ 'rate<0.01' rate=0.05%
+
+    iterations{scenario:load}
+    ✗ 'count>=267300' count=264155
+
+    started_iterations
+    ✓ 'count>=0' count=264155
+
+    success
+    ✓ 'count>=0' count=79308
+
+      {name:deposit}
+      ✓ 'count>=0' count=26590
+
+      {name:reserve}
+      ✓ 'count>=0' count=123
+
+      {name:spaces}
+      ✓ 'count>=0' count=52595
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 184700 1014.827166/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 181734 998.530591/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 2966   16.296575/s
+    capacity..............................: 0      0/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 0      0/s
+    completed_requests....................: 264155 1451.389658/s
+      { window:drain }....................: 216    1.186804/s
+      { window:measure }..................: 263939 1450.202855/s
+    failure...............................: 147    0.807686/s
+    started_iterations....................: 264155 1451.389658/s
+    success...............................: 79308  435.754807/s
+      { name:deposit }....................: 26590  146.097749/s
+      { name:reserve }....................: 123    0.675819/s
+      { name:spaces }.....................: 52595  288.981239/s
+
+    HTTP
+    http_req_duration.....................: avg=330.89ms med=165.13ms p(95)=1.06s    p(99)=2.87s max=24.75s
+      { expected_response:true }..........: avg=331.07ms med=165.16ms p(95)=1.06s    p(99)=2.87s max=24.75s
+      { name:deposit,phase:open }.........: avg=1.22s    med=761.87ms p(95)=4.47s    p(99)=6.15s max=8.32s 
+      { name:deposit,phase:steady }.......: avg=286.78ms med=168.32ms p(95)=788.65ms p(99)=1.8s  max=11.2s 
+      { name:deposit }....................: avg=323.07ms med=171.16ms p(95)=1.01s    p(99)=2.52s max=11.2s 
+      { name:reserve,phase:open }.........: avg=1.31s    med=720.73ms p(95)=5.01s    p(99)=7.07s max=24.75s
+      { name:reserve,phase:steady }.......: avg=270.72ms med=158.65ms p(95)=746.97ms p(99)=1.71s max=12.25s
+      { name:reserve }....................: avg=311.81ms med=161.57ms p(95)=965.95ms p(99)=2.49s max=24.75s
+      { name:spaces,phase:open }..........: avg=1.31s    med=868.48ms p(95)=4.65s    p(99)=7.31s max=11.86s
+      { name:spaces,phase:steady }........: avg=365.19ms med=170.44ms p(95)=1.24s    p(99)=3.26s max=16.68s
+      { name:spaces }.....................: avg=401.91ms med=173.54ms p(95)=1.39s    p(99)=3.81s max=16.68s
+    http_req_failed.......................: 0.05%  147 out of 264157
+      { scenario:load }...................: 0.05%  147 out of 264155
+    http_reqs.............................: 264157 1451.400647/s
+
+    EXECUTION
+    dropped_iterations....................: 5846   32.120626/s
+    iteration_duration....................: avg=353.12ms med=165.37ms p(95)=1.1s     p(99)=3.45s max=30s   
+    iterations............................: 264155 1451.389658/s
+      { scenario:load }...................: 264155 1451.389658/s
+    vus...................................: 0      min=0             max=2000
+    vus_max...............................: 2000   min=2000          max=2000
+
+    NETWORK
+    data_received.........................: 344 MB 1.9 MB/s
+    data_sent.............................: 91 MB  497 kB/s
+
+
+
+time="2026-11-27T15:26:00+07:00" level=error msg="thresholds on metrics 'dropped_iterations, failure, http_req_duration{name:deposit}, http_req_duration{name:reserve}, http_req_duration{name:spaces}, iterations{scenario:load}' have been crossed"
+k6 exit code: 99 (thresholds crossed)

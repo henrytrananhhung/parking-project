@@ -1,0 +1,57 @@
+﻿== gcp-1500-180s-wired (GCP Cloud Run): load-stress-test-gcp.js, RATE=1500/s, DURATION=180s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00006-rrd cpu=2 memory=2Gi concurrency=200 min=8 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261127-015503 tokens_expire=2026-11-27T13:55:05.000Z; git ec6d4c4 + uncommitted changes; k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+cloud build: not used (k6 on this machine)
+iterations: scheduled=270002 (RATE x DURATION = 270000) started=269263 completed=269263 dropped=739 interrupted=0
+throughput: 1,495.3 requests/s completed within the 180 s window (269151 requests); 1,495.9 iterations/s started
+drain: 112 requests completed after the window; k6 http_reqs over the whole run incl. drain: 1,492.1/s
+latency (ms)                          p95      p99      max      med
+  name:reserve                          134      444    5,907       74
+  name:reserve,phase:open             1,345    2,363    5,907       90
+  name:reserve,phase:steady             108      276    4,325       74
+  name:spaces                           146      519    4,997       79
+  name:spaces,phase:open                849    2,159    4,641      101
+  name:spaces,phase:steady              114      299    4,997       79
+  name:deposit                          141      458    4,578       82
+  name:deposit,phase:open               899    2,198    4,578       98
+  name:deposit,phase:steady             117      284    3,862       82
+business rejections: 188188 (SPACE_ALREADY_RESERVED=185145, VEHICLE_ALREADY_RESERVED=3043, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=0 (503=0 429=0; reserve=0 deposit=0), unexpected=3; http_req_failed{scenario:load}=1.11415233433483E-05
+successes: 81072 (reserve=116 spaces=54007 deposit=26949)
+thresholds crossed:
+  failure  count==0
+  dropped_iterations  count<=270
+benchmark: FAILED (k6 exit code 99: thresholds crossed, listed above)
+seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-28
+k6 exit code: 99 (thresholds crossed)
+resources (Cloud Monitoring, 1-minute points, 05:39-05:44 UTC):
+  metric                                   peak    average  series
+  Cloud Run requests/s                    451.0      225.2  /s [2xx]
+  Cloud Run requests/s                  1,051.1      522.7  /s [4xx]
+  Cloud Run latency p95                 1,458.3      372.1  ms
+  Cloud Run latency p99                 1,541.6      395.4  ms
+  Cloud Run instances                       8.0        5.8   [active]
+  Cloud Run instances                       8.0        2.2   [idle]
+  Cloud Run CPU p99                        30.9       18.4  %
+  Cloud Run memory p99                     44.9       42.1  %
+  Cloud Run concurrent req. p99            59.8       24.6  /inst.
+  Cloud SQL CPU                            21.0       13.5  %
+  Cloud SQL memory                         50.5       50.2  %
+  Cloud SQL connections                    82.0       80.8  
+  Cloud SQL transactions/s                162.6       86.8  /s
+  Cloud SQL disk write ops/s              294.6      148.4  /s
+  Redis CPU (cores)                         0.0        0.0  
+  Redis main thread (cores)                 0.0        0.0  
+  Redis commands/s                        391.9       71.5  /s
+  Redis connected clients                 265.0      235.0  
+  Redis memory used                         0.6        0.6  %
+  Redis rejected connections                0.0        0.0  
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026
+database audit: CONSISTENT (0 violations)
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)

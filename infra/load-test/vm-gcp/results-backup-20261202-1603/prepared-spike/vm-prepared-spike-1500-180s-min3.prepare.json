@@ -1,0 +1,262 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "http_reqs": {
+            "count": 4003,
+            "rate": 199.37628394398357
+        },
+        "prepare_responses{name:prepare-wallet,class:3xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:prepare-spaces}": {
+            "med": 12.765532,
+            "p(95)": 16.9926078,
+            "p(99)": 96.97572607999942,
+            "max": 656.930858,
+            "avg": 17.71642130065033,
+            "min": 8.974509,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_sending": {
+            "avg": 0.06694966824881327,
+            "min": 0.019514,
+            "med": 0.066775,
+            "p(95)": 0.08995129999999997,
+            "p(99)": 0.10111084,
+            "max": 0.152418
+        },
+        "prepare_responses{name:prepare-wallet,class:none}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iteration_duration": {
+            "avg": 18.41129286703323,
+            "min": 9.100892,
+            "med": 14.136189,
+            "p(95)": 19.555407,
+            "p(99)": 91.497012,
+            "max": 662.379648
+        },
+        "http_req_waiting": {
+            "min": 8.834707,
+            "med": 13.759093,
+            "p(95)": 19.06945189999999,
+            "p(99)": 90.83719992000034,
+            "max": 656.835237,
+            "avg": 17.993666689482854
+        },
+        "prepare_responses{name:prepare-spaces,class:5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.07409576892330715,
+            "min": 0.000155,
+            "med": 0.000362,
+            "p(95)": 0.0007058999999999996,
+            "p(99)": 5.143700460000002,
+            "max": 13.07415
+        },
+        "http_reqs{name:prepare-wallet}": {
+            "count": 2002,
+            "rate": 99.71304532996629,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 18.166416074693945,
+            "min": 8.974509,
+            "med": 13.961343,
+            "p(95)": 19.199303399999998,
+            "p(99)": 90.98383380000033,
+            "max": 656.930858
+        },
+        "dropped_iterations": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration": {
+            "avg": 18.166416074693945,
+            "min": 8.974509,
+            "med": 13.961343,
+            "p(95)": 19.199303399999998,
+            "p(99)": 90.98383380000033,
+            "max": 656.930858
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0.06268065276042968,
+            "min": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 4.369026,
+            "max": 9.944679
+        },
+        "http_req_receiving": {
+            "med": 0.080674,
+            "p(95)": 0.24104829999999997,
+            "p(99)": 0.33778650000000005,
+            "max": 1.058435,
+            "avg": 0.10579971696227831,
+            "min": 0.029905
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 4003,
+            "value": 0
+        },
+        "prepare_responses{name:prepare-wallet,class:2xx}": {
+            "count": 2002,
+            "rate": 99.71304532996629,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_reqs{name:setup}": {
+            "count": 2,
+            "rate": 0.09961343189806822,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "data_sent": {
+            "count": 1248698,
+            "rate": 62193.546592127
+        },
+        "vus": {
+            "value": 3,
+            "min": 3,
+            "max": 4
+        },
+        "prepare_responses{name:prepare-wallet,class:4xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_failed{name:prepare-spaces}": {
+            "passes": 0,
+            "fails": 1999,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 10982239,
+            "rate": 546989.2583574045
+        },
+        "prepare_responses{name:prepare-spaces,class:3xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "prepare_responses{name:prepare-spaces,class:none}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_failed{name:prepare-wallet}": {
+            "fails": 2002,
+            "passes": 0,
+            "thresholds": {
+                "rate>=0": false
+            },
+            "value": 0
+        },
+        "http_req_duration{name:prepare-wallet}": {
+            "avg": 18.616034070429546,
+            "min": 9.944898,
+            "med": 15.1843115,
+            "p(95)": 20.43049999999999,
+            "p(99)": 58.533132980000055,
+            "max": 578.588579,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.008077934798900826,
+            "min": 0,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.52307234,
+            "max": 0.892739
+        },
+        "prepare_responses{name:prepare-spaces,class:4xx}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "prepare_responses{name:prepare-wallet,class:5xx}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iterations": {
+            "count": 4001,
+            "rate": 199.27667051208547,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_reqs{name:prepare-spaces}": {
+            "count": 1999,
+            "rate": 99.5636251821192,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "prepare_responses": {
+            "count": 4001,
+            "rate": 199.27667051208547
+        },
+        "vus_max": {
+            "value": 50,
+            "min": 50,
+            "max": 50
+        },
+        "prepare_responses{name:prepare-spaces,class:2xx}": {
+            "count": 1999,
+            "rate": 99.5636251821192,
+            "thresholds": {
+                "count>=0": false
+            }
+        }
+    },
+    "setup_data": {
+        "date": "2026-12-01",
+        "free": 80,
+        "reservedBefore": 0
+    }
+}

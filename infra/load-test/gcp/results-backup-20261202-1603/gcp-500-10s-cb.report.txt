@@ -1,0 +1,64 @@
+﻿== gcp-500-10s-cb (GCP Cloud Run): load-stress-test-gcp.js, RATE=500/s, DURATION=10s
+target: https://parking-reservation-b34av3twqa-as.a.run.app
+cloud run: revision=parking-reservation-00008-csc cpu=2 memory=2Gi concurrency=200 min=8 max=10 cpu_throttling=true pool=10 permits=10
+cloud sql: tier=db-custom-2-7680 flags=max_connections=300
+redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+users: 5000 batch=20261127-015503 tokens_expire=2026-11-27T13:55:05.000Z; git ec6d4c4 + uncommitted changes; k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64) on Cloud Build asia-southeast1, machine default (e2-standard-2)
+cloud build: 0e425ade-11b4-4539-bbd9-6c509cc6f64b status=SUCCESS region=asia-southeast1 machine=default (e2-standard-2) log=https://console.cloud.google.com/cloud-build/builds;region=asia-southeast1/0e425ade-11b4-4539-bbd9-6c509cc6f64b?project=866340516434 (status: did the load generator run; the benchmark verdict is k6's, below)
+iterations: scheduled=5001 (RATE x DURATION = 5000) started=5000 completed=5000 dropped=1 interrupted=0
+throughput: 499.5 requests/s completed within the 10 s window (4995 requests); 500.0 iterations/s started
+drain: 5 requests completed after the window; k6 http_reqs over the whole run incl. drain: 495.5/s
+latency (ms)                          p95      p99      max      med
+  name:reserve                        2,338    2,861    3,592      213
+  name:reserve,phase:open             2,338    2,861    3,592      213
+  name:reserve,phase:steady        no requests
+  name:spaces                         2,346    3,463    3,573      207
+  name:spaces,phase:open              2,346    3,465    3,573      207
+  name:spaces,phase:steady               13       13       13       13
+  name:deposit                        2,349    3,350    3,702      224
+  name:deposit,phase:open             2,349    3,350    3,702      224
+  name:deposit,phase:steady        no requests
+business rejections: 3420 (SPACE_ALREADY_RESERVED=3369, VEHICLE_ALREADY_RESERVED=51, INSUFFICIENT_BALANCE=0)
+technical failures: capacity=0 (503=0 429=0; reserve=0 deposit=0), unexpected=0; http_req_failed{scenario:load}=0
+successes: 1580 (reserve=81 spaces=1007 deposit=492)
+thresholds crossed:
+  http_req_duration{name:reserve}  p(95)<1000
+  http_req_duration{name:reserve}  p(99)<2000
+  http_req_duration{name:spaces}  p(95)<1000
+  http_req_duration{name:spaces}  p(99)<2000
+  http_req_duration{name:deposit}  p(95)<1000
+  http_req_duration{name:deposit}  p(99)<2000
+benchmark: FAILED (k6 exit code 99: thresholds crossed, listed above)
+seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free
+after the run: 80/80 spaces reserved for 2026-11-28
+k6 exit code: 99 (thresholds crossed)
+load generator: k6 CPU 1.71 cores average, 1.97 peak (5 s) = 86% / 98% of 2 cores (2 vCPUs, CPU limit: none); machine CPU 87% average, 99% peak
+load generator: k6 memory 0.82 GiB peak; machine memory 1.45 of 7.77 GiB used at peak (19%)
+load generator: AT ITS LIMIT (CPU or memory peak >= 90%): it may have held the run back; rerun with -BuildMachine e2-highcpu-8 (8 vCPUs) or e2-highcpu-32 (32 vCPUs, 32 GB)
+resources (Cloud Monitoring, 1-minute points, 06:42-06:44 UTC):
+  metric                                   peak    average  series
+  Cloud Run requests/s                     67.5       22.7  /s [2xx]
+  Cloud Run requests/s                     57.0       57.0  /s [4xx]
+  Cloud Run latency p95                   678.4      456.8  ms
+  Cloud Run latency p99                   817.0      687.2  ms
+  Cloud Run instances                       8.0        6.0   [active]
+  Cloud Run instances                       6.0        2.0   [idle]
+  Cloud Run CPU p99                        50.0       24.3  %
+  Cloud Run memory p99                     34.0       31.3  %
+  Cloud Run concurrent req. p99            54.6       19.5  /inst.
+  Cloud SQL CPU                             6.2        5.5  %
+  Cloud SQL memory                         50.3       49.9  %
+  Cloud SQL connections                    82.0       82.0  
+  Cloud SQL transactions/s                 42.3       20.4  /s
+  Cloud SQL disk write ops/s               20.0        8.5  /s
+  Redis CPU (cores)                         0.0        0.0  
+  Redis main thread (cores)                 0.0        0.0  
+  Redis commands/s                        186.6       66.9  /s
+  Redis connected clients                 229.0      126.3  
+  Redis memory used                         0.6        0.6  %
+  Redis rejected connections                0.0        0.0  
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026
+database audit: CONSISTENT (0 violations)
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)

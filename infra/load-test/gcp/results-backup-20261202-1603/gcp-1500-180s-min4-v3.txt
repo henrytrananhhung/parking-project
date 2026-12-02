@@ -1,0 +1,278 @@
+﻿time="2026-11-27T22:49:11+07:00" level=info msg="seed batch 20261127-143506: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T22:49:11+07:00" level=info msg="connect phase: 110/s for 20 s (GET /api/wallet, name:connect), then the window" source=console
+time="2026-11-27T22:49:11+07:00" level=info msg="window-start=1795794571542" source=console
+time="2026-11-27T22:49:33+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=load
+time="2026-11-27T22:50:17+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:50:21+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:50:26+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:50:28+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:50:49+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:50:51+07:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-11-27T22:50:52+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": request timeout"
+time="2026-11-27T22:50:57+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": request timeout"
+time="2026-11-27T22:50:58+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:50:59+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:51:04+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:12+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:20+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:51:22+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:51:24+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:28+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:29+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:31+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:51:36+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:43+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:44+07:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-11-27T22:51:51+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:53+07:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-11-27T22:51:54+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:55+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:51:58+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:00+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:52:01+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:02+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:52:07+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:11+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:14+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:15+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:18+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": request timeout"
+time="2026-11-27T22:52:22+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:25+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:26+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:29+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:31+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:52:33+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:52:46+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-27T22:52:56+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:52:57+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-27T22:53:00+07:00" level=info msg="after the run: 80/80 spaces reserved for 2026-11-28" source=console
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=187373
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=184464
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=2909
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=187373
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+    capacity
+    ✓ 'count>=0' count=3
+
+      {name:deposit}
+      ✓ 'count>=0' count=2
+
+      {name:reserve}
+      ✓ 'count>=0' count=1
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=3
+
+    completed_requests{name:deposit}
+    ✓ 'count>=0' count=26946
+
+    completed_requests{name:reserve}
+    ✓ 'count>=0' count=187518
+
+    completed_requests{name:spaces}
+    ✓ 'count>=0' count=53852
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=188
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=268128
+
+    dropped_iterations
+    ✗ 'count<=270' count=1643
+
+    failure
+    ✗ 'count==0' count=44
+
+      {kind:no_response}
+      ✓ 'count>=0' count=44
+
+      {kind:unexpected_http}
+      ✓ 'count>=0' count=0
+
+      {name:deposit,kind:no_response}
+      ✓ 'count>=0' count=3
+
+      {name:deposit}
+      ✓ 'count>=0' count=3
+
+      {name:reserve,kind:no_response}
+      ✓ 'count>=0' count=27
+
+      {name:reserve}
+      ✓ 'count>=0' count=27
+
+      {name:spaces,kind:no_response}
+      ✓ 'count>=0' count=14
+
+      {name:spaces}
+      ✓ 'count>=0' count=14
+
+    http_req_duration{name:connect}
+    ✓ 'max>=0' max=193.57ms
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=3.91s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=30s
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<1000' p(95)=564.26ms
+    ✓ 'p(99)<2000' p(99)=1.8s
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=7.79s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=30s
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<1000' p(95)=418.68ms
+    ✓ 'p(99)<2000' p(99)=1.77s
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=8.22s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=30s
+
+    http_req_duration{name:spaces}
+    ✓ 'p(95)<1000' p(95)=482.4ms
+    ✓ 'p(99)<2000' p(99)=1.29s
+
+    http_req_failed{name:connect}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{stage:window}
+    ✓ 'rate<0.01' rate=0.01%
+
+    http_reqs{name:connect}
+    ✓ 'count>=0' count=2196
+
+    started_iterations
+    ✓ 'count>=267300' count=268316
+
+      {name:deposit}
+      ✓ 'count>=0' count=26946
+
+      {name:reserve}
+      ✓ 'count>=0' count=187518
+
+      {name:spaces}
+      ✓ 'count>=0' count=53852
+
+    success
+    ✓ 'count>=0' count=80896
+
+      {name:deposit}
+      ✓ 'count>=0' count=26941
+
+      {name:reserve}
+      ✓ 'count>=0' count=117
+
+      {name:spaces}
+      ✓ 'count>=0' count=53838
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 187373 817.976125/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 184464 805.276896/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 2909   12.699229/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 187373 817.976125/s
+      { name:spaces }.....................: 0      0/s
+    capacity..............................: 3      0.013096/s
+      { name:deposit }....................: 2      0.008731/s
+      { name:reserve }....................: 1      0.004365/s
+      { name:spaces }.....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 3      0.013096/s
+    completed_requests....................: 268316 1171.332486/s
+      { name:deposit }....................: 26946  117.632661/s
+      { name:reserve }....................: 187518 818.609122/s
+      { name:spaces }.....................: 53852  235.090703/s
+      { window:drain }....................: 188    0.820713/s
+      { window:measure }..................: 268128 1170.511773/s
+    failure...............................: 44     0.192082/s
+      { kind:no_response }................: 44     0.192082/s
+      { kind:unexpected_http }............: 0      0/s
+      { name:deposit,kind:no_response }...: 3      0.013096/s
+      { name:deposit }....................: 3      0.013096/s
+      { name:reserve,kind:no_response }...: 27     0.117868/s
+      { name:reserve }....................: 27     0.117868/s
+      { name:spaces,kind:no_response }....: 14     0.061117/s
+      { name:spaces }.....................: 14     0.061117/s
+    started_iterations....................: 268316 1171.332486/s
+      { name:deposit }....................: 26946  117.632661/s
+      { name:reserve }....................: 187518 818.609122/s
+      { name:spaces }.....................: 53852  235.090703/s
+    success...............................: 80896  353.151183/s
+      { name:deposit }....................: 26941  117.610834/s
+      { name:reserve }....................: 117    0.510763/s
+      { name:spaces }.....................: 53838  235.029586/s
+
+    HTTP
+    http_req_duration.....................: avg=161.92ms med=77.53ms  p(95)=423.93ms p(99)=1.7s     max=30s     
+      { expected_response:true }..........: avg=157.01ms med=77.52ms  p(95)=423.76ms p(99)=1.69s    max=29.48s  
+      { name:connect }....................: avg=97.59ms  med=97.3ms   p(95)=139.69ms p(99)=143.6ms  max=193.57ms
+      { name:deposit,phase:open }.........: avg=1.08s    med=1.01s    p(95)=2.46s    p(99)=3.05s    max=3.91s   
+      { name:deposit,phase:steady }.......: avg=144.13ms med=86.56ms  p(95)=423.21ms p(99)=661.14ms max=30s     
+      { name:deposit }....................: avg=190.63ms med=89.15ms  p(95)=564.26ms p(99)=1.8s     max=30s     
+      { name:reserve,phase:open }.........: avg=872.98ms med=281.61ms p(95)=3.14s    p(99)=4.49s    max=7.79s   
+      { name:reserve,phase:steady }.......: avg=121.99ms med=73.73ms  p(95)=408.77ms p(99)=533.2ms  max=30s     
+      { name:reserve }....................: avg=159.23ms med=75.19ms  p(95)=418.68ms p(99)=1.77s    max=30s     
+      { name:spaces,phase:open }..........: avg=543.34ms med=243.78ms p(95)=1.68s    p(99)=2.05s    max=8.22s   
+      { name:spaces,phase:steady }........: avg=139.35ms med=78.77ms  p(95)=347.66ms p(99)=658.26ms max=30s     
+      { name:spaces }.....................: avg=159.51ms med=80.59ms  p(95)=482.4ms  p(99)=1.29s    max=30s     
+    http_req_failed.......................: 0.01%  47 out of 270514
+      { name:connect }....................: 0.00%  0 out of 2196
+      { stage:window }....................: 0.01%  47 out of 268316
+    http_reqs.............................: 270514 1180.927847/s
+      { name:connect }....................: 2196   9.58663/s
+
+    EXECUTION
+    dropped_iterations....................: 1643   7.17251/s
+    iteration_duration....................: avg=162.91ms med=77.61ms  p(95)=423.97ms p(99)=1.7s     max=30s     
+    iterations............................: 270512 1180.919116/s
+    vus...................................: 1      min=1            max=2000
+    vus_max...............................: 2000   min=2000         max=2000
+
+    NETWORK
+    data_received.........................: 350 MB 1.5 MB/s
+    data_sent.............................: 92 MB  403 kB/s
+
+
+
+time="2026-11-27T22:53:00+07:00" level=error msg="thresholds on metrics 'dropped_iterations, failure' have been crossed"
+k6 exit code: 99 (thresholds crossed)

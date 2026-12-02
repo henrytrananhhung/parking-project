@@ -1,0 +1,97 @@
+﻿time="2026-11-27T17:26:05+07:00" level=info msg="race: 1000 racers (seed batch 20261127-015503, users 1-1000) for 2026-11-28; 80/80 spaces free; race moment 2026-11-27T10:26:35.249Z" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board after the race (2026-11-28): 80/80 reserved; 80 racers hold a space, on 80 different spaces" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 01 503 | 02 503 | 03 503 | 04 503 | 05 503 | 06 503 | 07 503 | 08 503 | 09 503 | 10 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 11 503 | 12 503 | 13 503 | 14 503 | 15 503 | 16 503 | 17 503 | 18 503 | 19 503 | 20 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 21 503 | 22 503 | 23 503 | 24 503 | 25 503 | 26 503 | 27 503 | 28 503 | 29 503 | 30 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 31 503 | 32 503 | 33 503 | 34 503 | 35 503 | 36 503 | 37 503 | 38 503 | 39 503 | 40 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 41 503 | 42 503 | 43 503 | 44 503 | 45 503 | 46 503 | 47 503 | 48 503 | 49 503 | 50 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 51 503 | 52 503 | 53 503 | 54 503 | 55 503 | 56 503 | 57 503 | 58 503 | 59 503 | 60 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 61 503 | 62 503 | 63 503 | 64 503 | 65 503 | 66 503 | 67 503 | 68 503 | 69 503 | 70 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: board | 71 503 | 72 503 | 73 503 | 74 503 | 75 503 | 76 503 | 77 503 | 78 503 | 79 503 | 80 503" source=console
+time="2026-11-27T17:27:03+07:00" level=info msg="race: checks OK: spaces 1-80 each once, all reserved, each suffix = last 3 characters of its holder plate, one space per racer" source=console
+
+
+  █ THRESHOLDS 
+
+    board_mismatches
+    ✓ 'count==0' count=0
+
+    http_req_duration{name:race_board}
+    ✓ 'max>=0' max=1.36s
+
+    http_req_duration{name:race_reserve,attempt:first}
+    ✓ 'max>=0' max=5.37s
+
+    http_req_duration{name:race_reserve}
+    ✗ 'p(95)<2000' p(95)=4.98s
+
+    http_req_failed{name:race_reserve}
+    ✓ 'rate<0.01' rate=0.00%
+
+    late_starters
+    ✓ 'count==0' count=0
+
+    race_click_offset
+    ✓ 'max>=0' max=21ms
+
+    race_lost
+    ✓ 'count>=0' count=920
+
+    race_time_to_result{outcome:lost}
+    ✓ 'max>=0' max=6.8s
+
+    race_time_to_result{outcome:won}
+    ✓ 'max>=0' max=4.91s
+
+    same_request_retries
+    ✓ 'count>=0' count=0
+
+    space_taken_retries
+    ✓ 'count>=0' count=1624
+
+    spaces_won
+    ✓ 'count==80' count=80
+
+    unexpected_outcomes
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    board_mismatches........................: 0      0/s
+    late_starters...........................: 0      0/s
+    race_click_offset.......................: avg=11.9ms   med=12ms     p(95)=20ms     p(99)=21ms   max=21ms 
+    race_lost...............................: 920    15.529846/s
+    race_time_to_result.....................: avg=5.2s     med=5.4s     p(95)=6.47s    p(99)=6.65s  max=6.8s 
+      { outcome:lost }......................: avg=5.44s    med=5.53s    p(95)=6.5s     p(99)=6.65s  max=6.8s 
+      { outcome:won }.......................: avg=2.54s    med=2.51s    p(95)=4.05s    p(99)=4.72s  max=4.91s
+    same_request_retries....................: 0      0/s
+    space_taken_retries.....................: 1624   27.413555/s
+    spaces_won..............................: 80     1.350421/s
+    unexpected_outcomes.....................: 0      0/s
+
+    HTTP
+    http_req_duration.......................: avg=1.02s    med=474.62ms p(95)=3.96s    p(99)=5.06s  max=5.37s
+      { expected_response:true }............: avg=1.02s    med=474.62ms p(95)=3.96s    p(99)=5.06s  max=5.37s
+      { name:race_board }...................: avg=601.31ms med=603.12ms p(95)=951.77ms p(99)=1.01s  max=1.36s
+      { name:race_reserve,attempt:first }...: avg=3.24s    med=3.24s    p(95)=5.07s    p(99)=5.26s  max=5.37s
+      { name:race_reserve }.................: avg=2.47s    med=2.47s    p(95)=4.98s    p(99)=5.17s  max=5.37s
+    http_req_failed.........................: 0.00%  0 out of 5330
+      { name:race_reserve }.................: 0.00%  0 out of 1704
+    http_reqs...............................: 5330   89.971828/s
+
+    EXECUTION
+    iteration_duration......................: avg=35.19s   med=35.39s   p(95)=36.46s   p(99)=36.64s max=36.8s
+    iterations..............................: 1000   16.880268/s
+    vus.....................................: 0      min=0         max=1000
+    vus_max.................................: 1000   min=1000      max=1000
+
+    NETWORK
+    data_received...........................: 16 MB  270 kB/s
+    data_sent...............................: 2.7 MB 46 kB/s
+
+
+
+time="2026-11-27T17:27:06+07:00" level=error msg="thresholds on metrics 'http_req_duration{name:race_reserve}' have been crossed"
+k6 exit code: 99 (thresholds crossed)

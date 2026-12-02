@@ -147,6 +147,8 @@ sequenceDiagram
 
 If Redis is unreachable, reservations fail closed with 503 before touching PostgreSQL; deposits, login, vehicles and the board (which falls back to PostgreSQL at most once per second per instance) keep working.
 
+Details (full sequence diagrams, Redis keys and data structures, PostgreSQL schema, FIFO, cache consistency): [reservation-flow.md](../reservation-flow.md).
+
 ## 7. Connection budget (slide 11; appendix E3, slide 36)
 
 Today the regional quota (max 10 instances) limits scaling first; the connection budget would bind at 15 instances. `deploy-cloud-run.ps1` refuses a deploy when `max instances × pool × 2 + 10 > max_connections`.

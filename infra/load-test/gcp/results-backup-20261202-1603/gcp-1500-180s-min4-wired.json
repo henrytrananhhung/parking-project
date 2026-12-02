@@ -1,0 +1,348 @@
+{
+    "metrics": {
+        "business{code:INSUFFICIENT_BALANCE}": {
+            "rate": 0,
+            "count": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "data_received": {
+            "count": 349546740,
+            "rate": 1754772.9057072606
+        },
+        "vus_max": {
+            "value": 2000,
+            "min": 2000,
+            "max": 2000
+        },
+        "capacity{name:deposit}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration": {
+            "max": 30013.9484,
+            "avg": 147.88047600493024,
+            "med": 75.3763,
+            "p(95)": 414.7074,
+            "p(99)": 1107.7359
+        },
+        "http_reqs": {
+            "count": 268401,
+            "rate": 1347.4100850282125
+        },
+        "business{code:SPACE_ALREADY_RESERVED}": {
+            "count": 184724,
+            "rate": 927.3399895930027,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 25896.6775,
+            "avg": 21.373926235744307,
+            "med": 0
+        },
+        "http_req_duration{name:deposit}": {
+            "avg": 155.86237131925515,
+            "med": 82.2723,
+            "p(95)": 426.34241,
+            "p(99)": 1049.563801999992,
+            "max": 30000.5053,
+            "thresholds": {
+                "p(95)<1000": false,
+                "p(99)<2000": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 277,
+            "fails": 268124,
+            "value": 0.0010320378836144427
+        },
+        "dropped_iterations": {
+            "count": 1602,
+            "rate": 8.042261229336688,
+            "thresholds": {
+                "count<=270": true
+            }
+        },
+        "http_req_receiving": {
+            "avg": 11.821216089358751,
+            "med": 0,
+            "p(95)": 9.945,
+            "p(99)": 258.9839,
+            "max": 29903.56
+        },
+        "iteration_duration": {
+            "avg": 180.61053411189764,
+            "med": 75.5426,
+            "p(95)": 417.78630999999996,
+            "p(99)": 1841.8446860000042,
+            "max": 30013.9514
+        },
+        "business": {
+            "count": 187712,
+            "rate": 942.3401622230015,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "capacity{name:reserve}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:reserve}": {
+            "med": 72.5766,
+            "p(95)": 412.09371999999996,
+            "p(99)": 1040.7113599999934,
+            "max": 30013.9484,
+            "avg": 140.92302008168886,
+            "thresholds": {
+                "p(95)<1000": false,
+                "p(99)<2000": false
+            }
+        },
+        "success{name:deposit}": {
+            "rate": 133.71639831748564,
+            "count": 26636,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iterations{scenario:load}": {
+            "count": 268399,
+            "rate": 1347.400044752021,
+            "thresholds": {
+                "count>=267300": false
+            }
+        },
+        "data_sent": {
+            "count": 91963748,
+            "rate": 461670.71475960634
+        },
+        "http_req_duration{name:spaces,phase:open}": {
+            "med": 127.3731,
+            "p(95)": 2703.8809599999995,
+            "p(99)": 8172.307072000028,
+            "max": 30000.5277,
+            "avg": 680.8526436142806,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "completed_requests{window:measure}": {
+            "count": 268272,
+            "rate": 1346.7624872138651,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:spaces,phase:steady}": {
+            "avg": 140.96689704820992,
+            "med": 80.7712,
+            "p(95)": 371.304625,
+            "p(99)": 754.6728150000015,
+            "max": 30000.5612,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 27.615666399901652,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 26774.69
+        },
+        "success": {
+            "count": 80410,
+            "rate": 403.6693042765063,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_sending": {
+            "max": 82.3158,
+            "avg": 0.015914735041970732,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0.5311
+        },
+        "capacity": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:deposit,phase:open}": {
+            "p(95)": 1969.349149999997,
+            "p(99)": 5036.297953999998,
+            "max": 30000.4441,
+            "avg": 546.0208093726375,
+            "med": 134.5041,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 6.351854159634277,
+            "med": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 11110.7118
+        },
+        "success{name:spaces}": {
+            "count": 53646,
+            "rate": 269.31032828276904,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_duration{name:reserve,phase:open}": {
+            "avg": 513.8678613978863,
+            "med": 105.2729,
+            "p(95)": 2116.7347199999926,
+            "p(99)": 5461.400944000001,
+            "max": 30000.5949,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "completed_requests{window:drain}": {
+            "count": 127,
+            "rate": 0.6375575381559047,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 2000
+        },
+        "http_req_duration{name:spaces}": {
+            "p(95)": 485.1515899999996,
+            "p(99)": 1291.4650879999976,
+            "max": 30000.5612,
+            "avg": 168.28137805336686,
+            "med": 81.8937,
+            "thresholds": {
+                "p(95)<1000": false,
+                "p(99)<2000": false
+            }
+        },
+        "started_iterations": {
+            "rate": 1347.400044752021,
+            "count": 268399,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "completed_requests": {
+            "rate": 1347.400044752021,
+            "count": 268399
+        },
+        "business{code:VEHICLE_ALREADY_RESERVED}": {
+            "count": 2988,
+            "rate": 15.000172629998765,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "iterations": {
+            "count": 268399,
+            "rate": 1347.400044752021
+        },
+        "http_req_duration{name:deposit,phase:steady}": {
+            "avg": 135.48900482317717,
+            "med": 81.09375,
+            "p(95)": 418.93240000000003,
+            "p(99)": 652.2511150000001,
+            "max": 30000.5053,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:reserve,phase:steady}": {
+            "p(99)": 542.4923209999995,
+            "max": 30013.9484,
+            "avg": 121.39288307588987,
+            "med": 71.80455,
+            "p(95)": 399.48622499999965,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "capacity{status:429}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "http_req_waiting": {
+            "avg": 136.04334518053506,
+            "med": 73.5941,
+            "p(95)": 408.5017,
+            "p(99)": 935.8066,
+            "max": 30013.9484
+        },
+        "http_req_failed{scenario:load}": {
+            "passes": 277,
+            "fails": 268122,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0.0010320455739402904
+        },
+        "success{name:reserve}": {
+            "rate": 0.6425776762516205,
+            "count": 128,
+            "thresholds": {
+                "count>=0": false
+            }
+        },
+        "failure": {
+            "count": 277,
+            "rate": 1.3905782525132724,
+            "thresholds": {
+                "count==0": true
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 414.5209,
+            "p(99)": 1084.3553930000005,
+            "max": 28701.0401,
+            "avg": 139.28619709947452,
+            "med": 75.3858
+        },
+        "capacity{status:503}": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count>=0": false
+            }
+        }
+    },
+    "setup_data": {
+        "date": "2026-11-28",
+        "free": 80,
+        "reservedBefore": 0
+    },
+    "root_group": {
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    }
+}

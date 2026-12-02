@@ -1,0 +1,4 @@
+uptime_s,k6_cpu_ticks,k6_rss_kb,k6_peak_rss_kb,machine_cpu_total,machine_cpu_idle,machine_mem_available_kb
+59.37,388,492848,492848,11456,5354,6994912
+64.43,1383,771588,771588,12467,5362,6697868
+69.44,2112,858988,859092,13494,5622,6622704

@@ -1,0 +1,26 @@
+﻿resources (Cloud Monitoring, 1-minute points, 02:17-02:22 UTC):
+  metric                                   peak    average  series
+  Cloud Run requests/s                    577.1      343.7  /s [2xx]
+  Cloud Run requests/s                  1,053.7      510.1  /s [4xx]
+  Cloud Run requests/s                      0.0        0.0  /s [5xx]
+  Cloud Run latency p95                   994.4      248.1  ms
+  Cloud Run latency p99                 1,141.9      280.7  ms
+  Cloud Run instances                       8.0        6.3   [active]
+  Cloud Run instances                       7.0        1.7   [idle]
+  Cloud Run CPU p99                        31.9       20.6  %
+  Cloud Run memory p99                     39.9       37.1  %
+  Cloud Run concurrent req. p99            43.9       26.6  /inst.
+  Cloud SQL CPU                            18.0       13.2  %
+  Cloud SQL memory                         50.5       50.2  %
+  Cloud SQL connections                    82.0       82.0  
+  Cloud SQL transactions/s                280.4      150.3  /s
+  Cloud SQL disk write ops/s              238.4      117.3  /s
+  Redis CPU (cores)                         0.0        0.0  
+  Redis main thread (cores)                 0.0        0.0  
+  Redis commands/s                        323.6      103.1  /s
+  Redis connected clients                 313.0      280.3  
+  Redis memory used                         0.6        0.6  %
+  Redis rejected connections                0.0        0.0  
+  console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026
+           https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026
+           https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026

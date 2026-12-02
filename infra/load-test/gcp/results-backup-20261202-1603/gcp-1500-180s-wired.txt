@@ -1,0 +1,155 @@
+﻿time="2026-11-27T12:40:33+07:00" level=info msg="seed batch 20261127-015503: 5000 users; 2026-11-28: 80/80 spaces free" source=console
+time="2026-11-27T12:40:33+07:00" level=info msg="window-start=1795758033815" source=console
+time="2026-11-27T12:40:35+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-11-27T12:40:45+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": EOF"
+time="2026-11-27T12:40:45+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": unexpected EOF"
+time="2026-11-27T12:43:34+07:00" level=info msg="after the run: 80/80 spaces reserved for 2026-11-28" source=console
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=188188
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=185145
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=3043
+
+    capacity
+    ✓ 'count>=0' count=0
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=0
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=112
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=269151
+
+    dropped_iterations
+    ✗ 'count<=270' count=739
+
+    failure
+    ✗ 'count==0' count=3
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=4.57s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=3.86s
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<1000' p(95)=140.72ms
+    ✓ 'p(99)<2000' p(99)=457.66ms
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=5.9s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=4.32s
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<1000' p(95)=134.31ms
+    ✓ 'p(99)<2000' p(99)=443.6ms
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=4.64s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=4.99s
+
+    http_req_duration{name:spaces}
+    ✓ 'p(95)<1000' p(95)=146.18ms
+    ✓ 'p(99)<2000' p(99)=518.83ms
+
+    http_req_failed{scenario:load}
+    ✓ 'rate<0.01' rate=0.00%
+
+    iterations{scenario:load}
+    ✓ 'count>=267300' count=269263
+
+    started_iterations
+    ✓ 'count>=0' count=269263
+
+    success
+    ✓ 'count>=0' count=81072
+
+      {name:deposit}
+      ✓ 'count>=0' count=26949
+
+      {name:reserve}
+      ✓ 'count>=0' count=116
+
+      {name:spaces}
+      ✓ 'count>=0' count=54007
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 188188 1042.835408/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 185145 1025.972759/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 3043   16.862649/s
+    capacity..............................: 0      0/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 0      0/s
+    completed_requests....................: 269263 1492.108904/s
+      { window:drain }....................: 112    0.620643/s
+      { window:measure }..................: 269151 1491.488261/s
+    failure...............................: 3      0.016624/s
+    started_iterations....................: 269263 1492.108904/s
+    success...............................: 81072  449.256872/s
+      { name:deposit }....................: 26949  149.336681/s
+      { name:reserve }....................: 116    0.642809/s
+      { name:spaces }.....................: 54007  299.277382/s
+
+    HTTP
+    http_req_duration.....................: avg=94.74ms  med=75.79ms  p(95)=137.35ms p(99)=458.38ms max=5.9s  
+      { expected_response:true }..........: avg=94.74ms  med=75.79ms  p(95)=137.35ms p(99)=458.38ms max=5.9s  
+      { name:deposit,phase:open }.........: avg=256.05ms med=98.49ms  p(95)=899.14ms p(99)=2.19s    max=4.57s 
+      { name:deposit,phase:steady }.......: avg=90.9ms   med=81.93ms  p(95)=117.21ms p(99)=284.36ms max=3.86s 
+      { name:deposit }....................: avg=99.39ms  med=82.16ms  p(95)=140.72ms p(99)=457.66ms max=4.57s 
+      { name:reserve,phase:open }.........: avg=271.39ms med=89.84ms  p(95)=1.34s    p(99)=2.36s    max=5.9s  
+      { name:reserve,phase:steady }.......: avg=82.72ms  med=73.73ms  p(95)=108.32ms p(99)=275.87ms max=4.32s 
+      { name:reserve }....................: avg=92.76ms  med=73.94ms  p(95)=134.31ms p(99)=443.6ms  max=5.9s  
+      { name:spaces,phase:open }..........: avg=255.56ms med=100.91ms p(95)=848.78ms p(99)=2.15s    max=4.64s 
+      { name:spaces,phase:steady }........: avg=90.61ms  med=78.63ms  p(95)=114.17ms p(99)=298.56ms max=4.99s 
+      { name:spaces }.....................: avg=99.35ms  med=78.88ms  p(95)=146.18ms p(99)=518.83ms max=4.99s 
+    http_req_failed.......................: 0.00%  3 out of 269265
+      { scenario:load }...................: 0.00%  3 out of 269263
+    http_reqs.............................: 269265 1492.119987/s
+
+    EXECUTION
+    dropped_iterations....................: 739    4.095136/s
+    iteration_duration....................: avg=108.83ms med=75.87ms  p(95)=142.16ms p(99)=781.65ms max=11.26s
+    iterations............................: 269263 1492.108904/s
+      { scenario:load }...................: 269263 1492.108904/s
+    vus...................................: 112    min=108         max=1999
+    vus_max...............................: 2000   min=2000        max=2000
+
+    NETWORK
+    data_received.........................: 351 MB 1.9 MB/s
+    data_sent.............................: 92 MB  510 kB/s
+
+
+
+time="2026-11-27T12:43:34+07:00" level=error msg="thresholds on metrics 'dropped_iterations, failure' have been crossed"
+k6 exit code: 99 (thresholds crossed)
