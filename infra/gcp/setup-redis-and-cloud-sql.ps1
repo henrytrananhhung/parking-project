@@ -10,7 +10,7 @@
 
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status         read-only overview (run it before and after every step)
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step backup         1. on-demand backup of parking-db, then deletion protection
-    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade    2. parking-db -> db-custom-2-7680 + max_connections=300 (RESTARTS the database)
+    .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade    2. parking-db -> db-custom-1-3840 + max_connections=300 (RESTARTS the database)
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-api      3. enable the Memorystore for Redis API
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis          4. create Memorystore parking-redis (takes 5-10 minutes)
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis-secret   5. store its AUTH string in Secret Manager as redis-password
@@ -41,7 +41,7 @@ $Redis = 'parking-redis'
 $RedisSecret = 'redis-password'
 $BackupDescription = 'pre-m3'
 $BackupMaxAgeHours = 24                      # the upgrade needs a successful backup at most this old
-$TargetTier = 'db-custom-2-7680'             # 2 dedicated vCPUs, 7.5 GB
+$TargetTier = 'db-custom-1-3840'             # 1 dedicated vCPU, 3.75 GB (M3 used db-custom-2-7680; docs/cost-optimization.md)
 $TargetMaxConnections = 300
 # The connection budget the upgrade is sized for (infra/gcp/deploy-cloud-run.ps1 defaults):
 # max instances x pool, twice while an old and a new revision overlap during a deploy, plus admin connections

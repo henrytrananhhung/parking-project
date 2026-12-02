@@ -126,7 +126,7 @@ Code: [`SpaceLocks.lockName`](../backend/src/main/java/com/parking/concurrency/S
 | Lock lease | 20 s | Limits how long a crashed holder can block a space. It is a soft limit (see section 4). |
 | Permit wait / lease | 3 s / 15 s | Bounded wait (503 instead of piling up). The lease returns the permits of a crashed instance. |
 | Cache key TTL | date + 3 days | The cache stays useful around the date, then Redis drops it. Redis 7.2 has no per-field TTL (`HEXPIRE` arrived in 7.4), so the TTL is on the whole hash. |
-| Dashboard freshness | 60 s (`cache-refresh-interval`) | The dashboard reloads the hash from PostgreSQL at least this often (section 5). |
+| Dashboard freshness | 60 s (`cache-refresh-interval`) | When a dashboard request finds the hash's last reload older than 60 s, that request reloads it from PostgreSQL. So a reservation whose cache write failed appears on the dashboard within about 60 s (section 5). |
 
 **Effective values on GCP.** [`deploy-cloud-run.ps1`](../infra/gcp/deploy-cloud-run.ps1#L130) overrides only two concurrency-related settings: the permit count (`PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS`, default 10) and the pool size (`DB_POOL_SIZE`, default 10). [`application-gcp.yaml`](../backend/src/main/resources/application-gcp.yaml) sets no timeouts. So on GCP the lock wait/lease (10 s / 20 s), permit wait/lease (3 s / 15 s), connection wait (3 s) and cache refresh (60 s) are the `application.yaml` defaults shown above. This is checked in the repository only. The env vars of the live revision were not checked, and the script's `-ExtraEnv` parameter could add overrides.
 

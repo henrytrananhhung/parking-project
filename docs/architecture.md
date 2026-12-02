@@ -26,7 +26,7 @@ Runtime identity: parking-run-sa (cloudsql.client, secretAccessor on 2 secrets, 
 | Setting | Value (Phase 1, live) | M3 target (prepared, [docs/m3-gcp-setup.md](m3-gcp-setup.md)) | Where |
 |---|---|---|---|
 | Cloud Run | 1 vCPU, 1 GiB, concurrency 80, min 1 (demo) / 0, max 2, CPU boost, 60 s timeout | 2 vCPU, 2 GiB, concurrency 200, min 1 (8 during a load test, service level) / max 10 (service and revision level; regional quota: 20 vCPUs, 10 instances with Direct VPC egress), CPU boost, 60 s timeout | `infra/gcp/deploy-cloud-run.ps1` |
-| Cloud SQL | PostgreSQL 17 Enterprise, `db-g1-small`, zonal, 10 GB SSD | `db-custom-2-7680` (2 vCPU, 7.5 GB), `max_connections` 300, same disk | `infra/gcp/setup-foundation.sh`, `infra/gcp/setup-redis-and-cloud-sql.ps1` |
+| Cloud SQL | PostgreSQL 17 Enterprise, `db-g1-small`, zonal, 10 GB SSD | `db-custom-1-3840` (1 vCPU, 3.75 GB) since 2 Dec 2026, `max_connections` 300, same disk. M3 was deployed with `db-custom-2-7680` (2 vCPU, 7.5 GB); see [cost-optimization.md](cost-optimization.md) | `infra/gcp/setup-foundation.sh`, `infra/gcp/setup-redis-and-cloud-sql.ps1` |
 | Connection pool | Hikari, `DB_POOL_SIZE` = 5 | 10 per instance: 10 normally, ≤ 100 at 10 instances, ≤ 200 while two revisions overlap; + 10 admin = 210 ≤ 300, checked by `deploy-cloud-run.ps1` | `application.yaml`, `infra/gcp/deploy-cloud-run.ps1` |
 | Reservation permits | – | 10 (`PARKING_CONCURRENCY_RESERVATIONPERMITS_PERMITS`; yaml default 4), as in the best local load test | `infra/gcp/deploy-cloud-run.ps1` |
 | Redis | – | Memorystore `parking-redis`: Redis 7.2, Basic 1 GB, Private Services Access, AUTH (secret `redis-password`), `noeviction`, no persistence, no TLS | `infra/gcp/setup-redis-and-cloud-sql.ps1` |

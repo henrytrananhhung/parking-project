@@ -4,9 +4,13 @@
 instance and the Cloud Run service are upgraded in place, and Memorystore for Redis is the only new component.
 You run every command yourself, in the order below. Nothing here deploys M3: that is the next phase.
 
+> **Current state (2 Dec 2026).** Cloud SQL now runs `db-custom-1-3840` (1 vCPU, 3.75 GB), still with `max_connections` 300.
+> Step 2 and `setup-redis-and-cloud-sql.ps1` use that tier. The 2 vCPU / 7.5 GB figures below are the original M3 sizing.
+> The downgrade, its measurements and its rollback (to `db-custom-2-7680`) are in [cost-optimization.md](cost-optimization.md).
+
 | | Today | After this guide (and the M3 deploy) |
 |---|---|---|
-| Cloud SQL `parking-db` | `db-g1-small` (shared core, 1.7 GB), `max_connections` 50 | `db-custom-2-7680` (2 dedicated vCPUs, 7.5 GB), `max_connections` 300. Same PostgreSQL 17, private IP, database, users, passwords and 10 GB disk |
+| Cloud SQL `parking-db` | `db-g1-small` (shared core, 1.7 GB), `max_connections` 50 | `db-custom-2-7680` (2 dedicated vCPUs, 7.5 GB) at M3; `db-custom-1-3840` (1 dedicated vCPU, 3.75 GB) since 2 Dec 2026. `max_connections` 300. Same PostgreSQL 17, private IP, database, users, passwords and 10 GB disk |
 | Memorystore | none | `parking-redis`: Redis 7.2, Basic, 1 GB, private, AUTH, `noeviction`, no persistence, no TLS |
 | Secret Manager | `db-password`, `jwt-signing-key` | + `redis-password` (Redis AUTH string), readable by `parking-run-sa` |
 | Cloud Run `parking-reservation` | 1 vCPU, 1 GiB, concurrency 80, max 2 (+ hidden service cap 3) | 2 vCPU, 2 GiB, concurrency 200, min 1 / max 10 (set by `infra/gcp/deploy-cloud-run.ps1` in the M3 deploy; 10 x 2 vCPU is the regional quota) |
@@ -23,7 +27,7 @@ Reused as they are: project, region, `parking-vpc`, `parking-run-subnet`, Direct
   running them, e.g. `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step redis -DryRun`.
 - **Downtime:** only step 2 (the Cloud SQL upgrade restarts the database, usually a few minutes). Tell teammates first.
 - **Application data:** nothing here reads, changes or deletes application data. Step 1 only adds a backup.
-- **Cost:** see [Costs](#costs). With everything upgraded, the project costs about $225/month instead of about $57.
+- **Cost:** see [Costs](#costs). With everything upgraded, the project costs about $156/month instead of about $57 (at M3, with the 2-vCPU database: about $225).
 
 ## Step 0: look before changing (read-only)
 
@@ -69,14 +73,16 @@ gcloud sql instances patch parking-db --deletion-protection
 ```powershell
 .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step sql-upgrade      # asks you to type RESTART
 # same as (today the instance has no other flags):
-gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=max_connections=300
+gcloud sql instances patch parking-db --tier=db-custom-1-3840 --database-flags=max_connections=300
 ```
 
-- **What:** 2 dedicated vCPUs and 7.5 GB instead of a shared core and 1.7 GB, and `max_connections` 300 instead of 50.
+- **What:** 1 dedicated vCPU and 3.75 GB instead of a shared core and 1.7 GB, and `max_connections` 300 instead of 50.
+  (At M3 this step used `db-custom-2-7680`, 2 vCPUs and 7.5 GB; the sizing below is from that time. The smaller tier was
+  measured against the same load tests on 2 Dec 2026: [cost-optimization.md](cost-optimization.md).)
   Version, private IP, network, SSL mode, database, users, passwords and data are unchanged.
 - **Careful:** `--database-flags` replaces the instance's whole flag list. The script re-sends every existing flag and
   prints the old values for rollback. If you type the command yourself, include any flag that `status` lists.
-- **Why these sizes** (measured, not guessed):
+- **Why these sizes at M3** (measured, not guessed; the measured use on GCP later allowed 1 vCPU / 3.75 GB):
   - CPU: in the best local run (1,223 req/s), PostgreSQL used 0.4 to 0.8 of a core. 2 dedicated vCPUs leave about 2.5x
     headroom; a shared core does not (no SLA, burst only).
   - Memory: the data is only 103 MiB. Memory is sized for up to about 250 connections (a few MB each) plus PostgreSQL's
@@ -95,12 +101,13 @@ gcloud sql instances patch parking-db --tier=db-custom-2-7680 --database-flags=m
   The admin share covers the superuser reserved slots (3), Cloud SQL's own `cloudsqladmin` sessions (2 seen) and
   Cloud SQL Studio / psql (~5). The maximum of 10 instances comes from this project's Cloud Run quotas in
   asia-southeast1 (20 vCPUs, 10 instances with Direct VPC egress); `deploy-cloud-run.ps1` checks both before its tests run.
-- **Verify:** `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status` shows `db-custom-2-7680`, `max_connections=300`, `fits`. In Cloud SQL
+- **Verify:** `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status` shows `db-custom-1-3840`, `max_connections=300`, `fits`. In Cloud SQL
   Studio, `SHOW max_connections;` returns `300`. The demo still answers: open `<service URL>/actuator/health` (shows `UP`
   once the database is back; the connection pool reconnects by itself).
 - **Downtime:** one restart, usually a few minutes. During it, the demo's database calls fail (503 / errors).
-- **Cost:** $0.049/h becomes $0.189/h: about +$3.36/day, +$102/month.
-- **Rollback:** another restart. If M3 is already deployed with max 10, lower Cloud Run first so the budget fits 50
+- **Cost:** $0.049/h becomes $0.0946/h: about +$33/month (machine only; at M3, `db-custom-2-7680` was $0.189/h, +$102/month).
+- **Rollback (of M3, back to `db-g1-small`):** another restart. This is not the rollback of the 2 Dec 2026 downgrade, which goes
+  back to `db-custom-2-7680`: [cost-optimization.md](cost-optimization.md), section 10. If M3 is already deployed with max 10, lower Cloud Run first so the budget fits 50
   connections again: `gcloud run services update parking-reservation --region=asia-southeast1 --max=2` (2 x 10 x 2 + 10 = 50).
   Then `gcloud sql instances patch parking-db --tier=db-g1-small --clear-database-flags` (or `--database-flags=<old list>`
   if `status` showed other flags). Restoring the step 1 backup (`gcloud sql backups restore <ID> --restore-instance=parking-db`)
@@ -231,7 +238,7 @@ profile. Alternative: Console > Compute Engine > VM instances > `parking-bastion
 .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status
 ```
 
-Ready for the M3 deploy when it shows: `db-custom-2-7680`, `max_connections 300` and `fits`; a `SUCCESSFUL` `pre-m3`
+Ready for the M3 deploy when it shows: `db-custom-1-3840` (at M3: `db-custom-2-7680`), `max_connections 300` and `fits`; a `SUCCESSFUL` `pre-m3`
 backup; every Redis setting `ok`; the secret matching the AUTH string and readable by `parking-run-sa`.
 Cloud Run still shows the old revision (`max 3`, `REDIS_ADDRESS set: False`): the deploy changes that.
 
@@ -283,18 +290,24 @@ List prices for asia-southeast1 (Cloud Billing Catalog, November 2026), USD:
 
 | Resource | Today | After | Change |
 |---|---|---|---|
-| Cloud SQL `parking-db` | `db-g1-small` $0.049/h (~$36/month) | 2 x $0.0578 vCPU + 7.5 x $0.0098 GB = $0.189/h (~$138/month) | +$102/month |
+| Cloud SQL `parking-db` (machine) | `db-g1-small` $0.049/h (~$36/month) | since 2 Dec 2026: 1 x $0.0578 vCPU + 3.75 x $0.0098 GB = $0.0946/h (~$69/month); at M3: 2 x $0.0578 + 7.5 x $0.0098 = $0.189/h (~$138/month) | +$33/month (at M3: +$102) |
 | Cloud SQL disk 10 GB SSD, backup | ~$2.40/month | unchanged, + ~$0.01 backup | - |
 | Memorystore Basic 1 GB | - | $0.065/h (~$47/month) | +$47/month |
 | Secret `redis-password` | - | a few cents/month | - |
 | Cloud Run, min 1 instance idle (request-based billing) | 1 vCPU / 1 GiB: ~$0.025/h (~$18/month) | 2 vCPU / 2 GiB: ~$0.050/h (~$37/month) | +$18/month (from the M3 deploy) |
 | Cloud Run during a load test | - | ~$0.27/h per busy instance: 8 busy ~$2.14/h, 10 busy ~$2.67/h | per test hour |
-| **Total standing** (resources in this table; not the bastion VM, logs or Artifact Registry) | **~$57/month** | **~$225/month** | |
+| **Total standing** (resources in this table; not the bastion VM, logs or Artifact Registry) | **~$57/month** | **~$156/month** (at M3: ~$225) | |
+
+Prices were re-checked against the Cloud Billing Catalog on 2 Dec 2026 (unchanged). The Cloud SQL total including disk and backup,
+and the savings, are in [cost-optimization.md](cost-optimization.md).
 
 The project budget alert from `infra/gcp/setup-foundation.sh` is $150/month (if it was configured). To save money between test
 sessions, the Cloud SQL upgrade can be reversed (step 2 rollback, one restart each way); Memorystore can only be deleted.
 
 ## Rollback summary (reverse order)
+
+This undoes M3 as a whole, back to the pre-M3 `db-g1-small`. To undo only the 2 Dec 2026 cost optimization (back to
+`db-custom-2-7680`), use [cost-optimization.md](cost-optimization.md), section 10, instead.
 
 | Undo | Command | Downtime |
 |---|---|---|

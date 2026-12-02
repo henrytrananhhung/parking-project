@@ -60,8 +60,9 @@ The frontend has no tests by design.
 
 1. **One-time GCP setup** (Cloud Shell, idempotent): `PROJECT_ID=<id> REGION=asia-southeast1 bash infra/gcp/setup-foundation.sh`
 2. **M3 infrastructure** (once, before the first M3 deploy; run by hand, step by step): [docs/m3-gcp-setup.md](docs/m3-gcp-setup.md)
-   with `infra/gcp/setup-redis-and-cloud-sql.ps1` (backup, Cloud SQL upgrade to 2 vCPU / `max_connections` 300, Memorystore `parking-redis`,
-   secret `redis-password`).
+   with `infra/gcp/setup-redis-and-cloud-sql.ps1` (backup, Cloud SQL `db-custom-1-3840` (1 vCPU, 3.75 GB) with `max_connections` 300,
+   Memorystore `parking-redis`, secret `redis-password`). Cloud SQL was sized down from 2 vCPU / 7.5 GB on 2 Dec 2026:
+   [docs/cost-optimization.md](docs/cost-optimization.md).
 3. **Deploy** from the repo root. Unit and integration tests run first (Docker must be running) and abort the deploy on failure.
    The script first checks that Redis exists and that the Cloud SQL connection budget fits; `-DryRun` stops after the checks
    and prints the command:
