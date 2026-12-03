@@ -114,7 +114,8 @@
 .stmts li .ico { color: var(--green); font-weight: 700; }
 .stmts li.bad .ico { color: var(--coral); }
 .stmts li.now { background: var(--teal-wash); box-shadow: inset 0 0 0 2px var(--teal); }
-.stmts li .s { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stmts li .s { min-width: 0; overflow-wrap: anywhere; }
+#stage[data-tech='1'] .stmts li .s { font-family: var(--mono); font-size: 14px; line-height: 1.35; }
 .stmts li .r { font-family: var(--display); font-size: 18px; color: var(--ink-2); white-space: nowrap; }
 .card.tx-rolled-back .stmts li .s { text-decoration: line-through; color: var(--ink-3); }
 .stamp-pill { font-family: var(--display); font-weight: 700; font-size: 20px; padding: 3px 16px; border-radius: 8px; letter-spacing: 0.5px; background: var(--teal-wash); color: var(--teal-deep); }
@@ -152,12 +153,12 @@
 .card.down { border-color: var(--coral) !important; box-shadow: none !important; }
 
 /* chips: every part of the system, always visible, one line */
-.chips { display: flex; gap: 8px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .chip {
   display: inline-flex; align-items: baseline; gap: 7px; height: 40px; padding: 9px 13px 0; border-radius: var(--r-chip); border: 1.5px solid var(--line-strong);
-  background: var(--paper); font-family: var(--display); font-size: 16px; color: var(--ink-3); cursor: pointer; white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;
+  background: var(--paper); font-family: var(--display); font-size: 16px; color: var(--ink-3); cursor: pointer; white-space: nowrap; flex: none;
 }
-.chip .cl { min-width: 2ch; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.chip .cl { flex: none; }
 .chip .cv { font-weight: 600; color: var(--ink-2); flex: none; }
 /* Technical mode adds chips (reload lock, "All state"): tighter, and the label gives way before the value. */
 #stage[data-tech='1'] .chips { gap: 6px; }
@@ -212,3 +213,9 @@
 /* the page steps back while the servers work (presentation layer only) */
 .left { transition: opacity var(--t-slow) var(--ease-standard), filter var(--t-slow) var(--ease-standard); }
 .stage[data-tech='0'] .left.rest { opacity: 0.5; filter: saturate(0.5); }
+/* a card with more text than room (technical SQL): tighter type instead of cut text (js/views/spot.js) */
+.card.fit .stmts { gap: 3px; }
+.card.fit .stmts li { padding: 3px 10px; font-size: 18px; }
+#stage[data-tech='1'] .card.fit .stmts li .s { font-size: 12.5px; line-height: 1.28; }
+.card.fit2 .stmts li { padding: 2px 8px; font-size: 16.5px; }
+#stage[data-tech='1'] .card.fit2 .stmts li .s { font-size: 11.5px; line-height: 1.22; }

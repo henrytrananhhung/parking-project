@@ -7,6 +7,7 @@
   <!-- build:css -->
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/sequence.css">
+  <link rel="stylesheet" href="css/chapters.css">
   <!-- /build:css -->
 </head>
 <body>
@@ -15,11 +16,12 @@
       <header class="top">
         <div class="brand"><span class="psign" aria-hidden="true">P</span>Parking reservation</div>
         <nav class="tabs" aria-label="Diagrams">
+          <button type="button" data-ch="1"><span class="k">1</span>Redis key design</button>
+          <button type="button" data-ch="2"><span class="k">2</span>Redis and PostgreSQL structures</button>
           <button type="button" data-ch="3a"><span class="k">3A</span>Reading spaces</button>
           <button type="button" data-ch="3b"><span class="k">3B</span>Reserving a space</button>
         </nav>
-        <label class="pick"><span class="sr">Scenario</span><select id="scenario" aria-label="Scenario"></select></label>
-        <div class="evidence" id="evidence" aria-label="How we know"></div>
+        <label class="pick"><span class="sr">Scenario or slide</span><select id="scenario" aria-label="Scenario or slide"></select></label>
         <div class="top-right">
           <button type="button" class="tbtn" id="tech" aria-pressed="false" title="Technical layer (T)">Technical <kbd>T</kbd></button>
           <button type="button" class="tbtn" id="fs" title="Fullscreen (F)">Fullscreen <kbd>F</kbd></button>
@@ -31,6 +33,7 @@
           <div class="dhead" id="dhead"></div>
           <div class="dbody scroll" id="dbody" tabindex="-1"></div>
         </section>
+        <section class="slide" id="slide" aria-label="Chapter slide"></section>
         <aside class="panel" id="panel" aria-label="Redis and PostgreSQL state">
           <button type="button" class="panel-x" id="panel-x" aria-expanded="true" title="Show or hide the state (P)"><span class="pl-open">State after this step</span><span class="pl-closed">State</span></button>
           <div class="pbody scroll" id="pbody"></div>
@@ -44,12 +47,15 @@
           <h2 id="title"></h2>
           <p class="note" id="note"></p>
         </div>
+        <div class="ctl">
         <div class="controls" role="toolbar" aria-label="Player">
           <button type="button" id="reset" title="Reset (Home)" aria-label="Reset">⟲ Reset</button>
           <button type="button" id="prev" title="Previous (←)" aria-label="Previous step">◀ Previous</button>
           <button type="button" id="next" class="primary" title="Next (→)" aria-label="Next step">Next ▶</button>
           <button type="button" id="play" title="Autoplay (Space)" aria-pressed="false">Autoplay</button>
           <button type="button" id="overview" title="Whole sequence (O)" aria-pressed="false">Overview</button>
+        </div>
+        <div class="evidence" id="evidence" aria-label="How we know"></div>
         </div>
       </footer>
     </div>
@@ -63,6 +69,7 @@
   <script src="js/model/sched.js"></script>
   <script src="js/model/scenarios.js"></script>
   <script src="js/seq/scenarios.js"></script>
+  <script src="js/seq/chapters.js"></script>
   <script src="js/seq/diagram.js"></script>
   <script src="js/seq/state.js"></script>
   <script src="js/seq/app.js"></script>

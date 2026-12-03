@@ -1,0 +1,280 @@
+{"t": 1796300533.057, "line": "== Cloud Run instances ready: 4/3"}
+{"t": 1796300542.947, "line": "== Uploading the k6 scripts and the load-test tokens to lt-k6:~/lt/vm-spike-sqldown-video04 (IAP SSH, folder mode 700)"}
+{"t": 1796300548.593, "line": "  "}
+{"t": 1796300548.594, "line": "  run-spike.sh              | 4 kB |   4.0 kB/s | ETA: 00:00:02 |  32%"}
+{"t": 1796300548.594, "line": "  run-spike.sh              | 12 kB |  12.2 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300549.033, "line": "  "}
+{"t": 1796300549.034, "line": "  sustained-load-workload.j | 4 kB |   4.0 kB/s | ETA: 00:00:02 |  26%"}
+{"t": 1796300549.035, "line": "  sustained-load-workload.j | 14 kB |  15.0 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300549.341, "line": "  "}
+{"t": 1796300550.091, "line": "  users.json                | 4 kB |   4.0 kB/s | ETA: 00:04:54 |   0%"}
+{"t": 1796300551.014, "line": "  users.json                | 320 kB | 320.0 kB/s | ETA: 00:00:02 |  27%"}
+{"t": 1796300552.038, "line": "  users.json                | 772 kB | 386.0 kB/s | ETA: 00:00:01 |  65%"}
+{"t": 1796300552.038, "line": "  users.json                | 1176 kB | 392.0 kB/s | ETA: 00:00:00 |  99%"}
+{"t": 1796300552.039, "line": "  users.json                | 1181 kB | 393.9 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300552.457, "line": "  "}
+{"t": 1796300552.457, "line": "  spike-load.js             | 4 kB |   4.0 kB/s | ETA: 00:00:02 |  27%"}
+{"t": 1796300552.458, "line": "  spike-load.js             | 14 kB |  14.6 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300565.077, "line": "== k6 started on lt-k6, detached: closing this window or losing Wi-Fi does not stop it"}
+{"t": 1796300565.079, "line": "== Following k6 on lt-k6 (run vm-spike-sqldown-video04). Ctrl+C only stops following; reconnect: .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 attach vm-spike-sqldown-video04"}
+{"t": 1796300574.074, "line": "  Existing host keys found in C:\\Users\\win11\\.ssh\\google_compute_known_hosts"}
+{"t": 1796300574.075, "line": "  Using private SSH key [C:\\Users\\win11\\.ssh\\google_compute_engine] to log in."}
+{"t": 1796300576.432, "line": "== Preparing test environment (20s)..."}
+{"t": 1796300579.302, "line": "== Test environment preparation incomplete (2 requests not sent): continuing, details in the report"}
+{"t": 1796300579.303, "line": "== Starting load test: 1,500 requests/s for 180s"}
+{"t": 1796300583.617, "line": "== Measured window: 180s"}
+{"t": 1796300592.646, "line": "     10 s / 180 s   sent    1471 requests/s   completed    1589 requests/s"}
+{"t": 1796300602.651, "line": "     20 s / 180 s   sent    1491 requests/s   completed    1491 requests/s"}
+{"t": 1796300612.669, "line": "     30 s / 180 s   sent    1506 requests/s   completed    1507 requests/s"}
+{"t": 1796300622.705, "line": "     40 s / 180 s   sent    1499 requests/s   completed    1499 requests/s"}
+{"t": 1796300632.681, "line": "     50 s / 180 s   sent    1499 requests/s   completed    1499 requests/s"}
+{"t": 1796300642.692, "line": "     60 s / 180 s   sent    1491 requests/s   completed    1492 requests/s"}
+{"t": 1796300652.708, "line": "     70 s / 180 s   sent    1506 requests/s   completed    1506 requests/s"}
+{"t": 1796300662.772, "line": "     80 s / 180 s   sent    1502 requests/s   completed    1501 requests/s"}
+{"t": 1796300672.722, "line": "     90 s / 180 s   sent    1496 requests/s   completed    1496 requests/s"}
+{"t": 1796300682.731, "line": "    100 s / 180 s   sent    1499 requests/s   completed    1499 requests/s"}
+{"t": 1796300692.747, "line": "    110 s / 180 s   sent    1491 requests/s   completed    1491 requests/s"}
+{"t": 1796300702.782, "line": "    120 s / 180 s   sent    1499 requests/s   completed    1499 requests/s"}
+{"t": 1796300712.766, "line": "    130 s / 180 s   sent    1499 requests/s   completed    1499 requests/s"}
+{"t": 1796300722.782, "line": "    140 s / 180 s   sent    1505 requests/s   completed    1505 requests/s"}
+{"t": 1796300732.793, "line": "    150 s / 180 s   sent    1492 requests/s   completed    1492 requests/s"}
+{"t": 1796300742.821, "line": "    160 s / 180 s   sent    1506 requests/s   completed    1506 requests/s"}
+{"t": 1796300752.857, "line": "    170 s / 180 s   sent    1491 requests/s   completed    1491 requests/s"}
+{"t": 1796300762.791, "line": "    180 s / 180 s   sent    1509 requests/s   completed    1508 requests/s"}
+{"t": 1796300762.791, "line": "== Measured window complete: waiting for requests still in flight"}
+{"t": 1796300774.693, "line": "== k6 finished on lt-k6 (its exit code comes with the results)"}
+{"t": 1796300783.008, "line": "== Downloading the results of vm-spike-sqldown-video04 from lt-k6"}
+{"t": 1796300789.716, "line": "  "}
+{"t": 1796300789.718, "line": "  vm-spike-sqldown-video04. | 7 kB |   7.1 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300790.24, "line": "  "}
+{"t": 1796300790.432, "line": "  vm-spike-sqldown-video04. | 32 kB |  32.0 kB/s | ETA: 00:00:05 |  15%"}
+{"t": 1796300790.433, "line": "  vm-spike-sqldown-video04. | 209 kB | 209.7 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300790.943, "line": "  "}
+{"t": 1796300790.944, "line": "  vm-spike-sqldown-video04. | 32 kB |  32.0 kB/s | ETA: 00:00:01 |  40%"}
+{"t": 1796300790.945, "line": "  vm-spike-sqldown-video04. | 79 kB |  79.5 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300791.452, "line": "  "}
+{"t": 1796300791.453, "line": "  vm-spike-sqldown-video04. | 0 kB |   0.3 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300791.861, "line": "  "}
+{"t": 1796300791.862, "line": "  vm-spike-sqldown-video04. | 3 kB |   4.0 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300792.273, "line": "  "}
+{"t": 1796300792.289, "line": "  vm-spike-sqldown-video04. | 32 kB |  32.0 kB/s | ETA: 00:00:02 |  25%"}
+{"t": 1796300792.289, "line": "  vm-spike-sqldown-video04. | 126 kB | 126.2 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300792.784, "line": "  "}
+{"t": 1796300793.093, "line": "  vm-spike-sqldown-video04. | 32 kB |  32.0 kB/s | ETA: 00:02:12 |   0%"}
+{"t": 1796300793.933, "line": "  vm-spike-sqldown-video04. | 608 kB | 608.0 kB/s | ETA: 00:00:06 |  14%"}
+{"t": 1796300793.934, "line": "  vm-spike-sqldown-video04. | 4287 kB | 4287.1 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300794.421, "line": "  "}
+{"t": 1796300794.422, "line": "  vm-spike-sqldown-video04. | 3 kB |   3.9 kB/s | ETA: 00:00:00 | 100%"}
+{"t": 1796300801.894, "line": "  deleted ~/lt/vm-spike-sqldown-video04 and the k6 container on lt-k6"}
+{"t": 1796300803.773, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432"}
+{"t": 1796300813.625, "line": "== database audit: CONSISTENT (0 violations)"}
+{"t": 1796300813.626, "line": "== demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}
+{"t": 1796300813.656, "line": "== Waiting 193 s for Cloud Monitoring to ingest the run (Ctrl+C is safe: .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 collect vm-spike-sqldown-video04 finishes later)"}
+{"t": 1796301016.72, "line": "PARKING SYSTEM - PREPARED SPIKE TEST REPORT: vm-spike-sqldown-video04"}
+{"t": 1796301016.721, "line": "=============================================================================="}
+{"t": 1796301016.722, "line": "A. Test configuration"}
+{"t": 1796301016.723, "line": "  Environment                   : GCP Cloud Run, asia-southeast1; load from k6 on Compute Engine VM lt-k6 (n2-standard-4, asia-southeast1-c)"}
+{"t": 1796301016.723, "line": "  Cloud Run revision            : parking-reservation-00065-bhk"}
+{"t": 1796301016.725, "line": "  Load                          : 1,500 requests/s for 180 s from the first second (k6 constant-arrival-rate)"}
+{"t": 1796301016.726, "line": "  Preparation                   : 20 s of read-only requests at 200/s in a separate k6 process before the measured run (section P); the measured run opens new connections; no ramp-up"}
+{"t": 1796301016.728, "line": "  k6 VUs                        : 4000 pre-allocated = maximum; each opens its connection with its first request"}
+{"t": 1796301016.73, "line": "  Cloud Run instance            : 2 vCPU, 2Gi memory, up to 200 concurrent requests"}
+{"t": 1796301016.732, "line": "  Cloud Run instances           : min 3, max 10; ready before the start: 4 of 3 required, revision parking-reservation-00065-bhk, Cloud Monitoring minute ending 2026-12-03T12:21:00Z"}
+{"t": 1796301016.733, "line": "  Cloud SQL                     : db-custom-1-3840, max_connections=300"}
+{"t": 1796301016.734, "line": "  Redis (Memorystore)           : BASIC 1GB, REDIS_7_2"}
+{"t": 1796301016.735, "line": "  Workload                      : 70% reservations, 20% parking-space reads, 10% deposits; 80 parking spaces"}
+{"t": 1796301016.736, "line": ""}
+{"t": 1796301016.737, "line": "P. Preparation (not measured: its own k6 process and summary, vm-spike-sqldown-video04.prepare.json; ended before the measured run)"}
+{"t": 1796301016.738, "line": "  Settings                      : 20 s at 200 requests/s, 50 VUs; 50% GET /api/spaces, 50% GET /api/wallet; seeded load-test users"}
+{"t": 1796301016.739, "line": "  Status                        : incomplete: 2 of 4,000 scheduled requests not sent (2 dropped by k6) (the measured run went ahead)"}
+{"t": 1796301016.739, "line": "  Started - ended               : 19:22:38.376 - 19:22:58.825 (k6 process: 20.449 s, incl. its start-up and setup)"}
+{"t": 1796301016.74, "line": "  Gap to the measured window    : 3.301 s from the end of the preparation to the measured scenario start (0.004 s until the measured k6 process started, 3.297 s of its start-up and setup)"}
+{"t": 1796301016.741, "line": "  Requests                      : scheduled 4,000; sent 3,998; dropped 2; setup and teardown reads 2"}
+{"t": 1796301016.741, "line": "  endpoint        requests     2xx   3xx   4xx   5xx  no resp | ms    avg    p50    p95    p99     max"}
+{"t": 1796301016.742, "line": "  GET /api/spaces    2,000   2,000     0     0     0        0 |        23     12     18    573   1,052"}
+{"t": 1796301016.742, "line": "  GET /api/wallet    1,998   1,998     0     0     0        0 |        19     14     20    253     511"}
+{"t": 1796301016.743, "line": "  Lot (preparation setup / teardown): before: 80/80 free (2026-12-04); after: 0/80 reserved"}
+{"t": 1796301016.743, "line": "  k6 log                        : 0 error lines, 1 warning lines (vm-spike-sqldown-video04.prepare.k6.log)"}
+{"t": 1796301016.744, "line": "          1 x warning Insufficient VUs, reached 50 active VUs and cannot initialize more"}
+{"t": 1796301016.744, "line": "  Cloud Run instances           : before the preparation: 4 of 3 required, revision parking-reservation-00065-bhk, Cloud Monitoring minute ending 2026-12-03T12:21:00Z"}
+{"t": 1796301016.745, "line": "    during the preparation and the gap (Cloud Monitoring 1-minute points, the most seen in each minute; not second-level):"}
+{"t": 1796301016.745, "line": "    minute 19:22-19:23: 4 (2 active / 2 idle)"}
+{"t": 1796301016.746, "line": "    minute 19:23-19:24: 8 (8 active / 0 idle)"}
+{"t": 1796301016.747, "line": "  Effects by design             : GET /api/wallet: one SELECT in a read-only transaction, no Redis. GET /api/spaces: one Redis read of the"}
+{"t": 1796301016.747, "line": "                                  reservation cache, and when its stamp is older than 60 s one refresh (reload lock, SELECT, HMSET"}
+{"t": 1796301016.748, "line": "                                  + PEXPIREAT of the cache hash, values copied from PostgreSQL). No reservation, wallet, ledger,"}
+{"t": 1796301016.75, "line": "                                  space lock or reservation permit is changed; the database audit (section H) covers the run."}
+{"t": 1796301016.75, "line": ""}
+{"t": 1796301016.752, "line": "B. Timing (k6 scenario clock: 0 = k6's scenario start; local time UTC+07:00)"}
+{"t": 1796301016.752, "line": "  Scenario start                : 19:23:02.126 (2026-12-03T12:23:02.126Z)"}
+{"t": 1796301016.753, "line": "  Measurement window            : 0 - 180 s (configured duration)"}
+{"t": 1796301016.754, "line": "  First request sent            : +51 ms"}
+{"t": 1796301016.755, "line": "  Last request sent             : +180.000 s"}
+{"t": 1796301016.756, "line": "  Actual sending duration       : 179.949 s (first to last request sent)"}
+{"t": 1796301016.757, "line": "  Last request completed        : +180.010 s (drain after the window: 0.010 s)"}
+{"t": 1796301016.758, "line": "  Requests outside the window:"}
+{"t": 1796301016.759, "line": "    1. lot check from the operator's machine, GET /api/spaces at 19:22:09, 53 s before the scenario start"}
+{"t": 1796301016.76, "line": "    2. the preparation, in its own k6 process that ended before the measured one started (section P)"}
+{"t": 1796301016.76, "line": "    3. k6 setup, GET /api/spaces from k6's setup VU on its own connection (not used by the load VUs), 30 ms before the scenario start"}
+{"t": 1796301016.761, "line": "    4. k6 teardown, GET /api/spaces after the scenario (k6 counted 2 setup + teardown requests)"}
+{"t": 1796301016.761, "line": ""}
+{"t": 1796301016.762, "line": "C. Requests"}
+{"t": 1796301016.762, "line": "  Scheduled                     : 270,000 (1,500/s x 180 s)"}
+{"t": 1796301016.763, "line": "  Sent                          : 269,715"}
+{"t": 1796301016.764, "line": "  Dropped by k6 (no free VU)    : 286"}
+{"t": 1796301016.765, "line": "  Scheduled - sent - dropped    : -1 (k6 started 1 more than RATE x DURATION)"}
+{"t": 1796301016.765, "line": "  Completed within the window   : 269,701 (ended before 180 s)"}
+{"t": 1796301016.766, "line": "  Completed during the drain    : 14 (sent in the window, ended at 180 s or later)"}
+{"t": 1796301016.767, "line": "  endpoint        sent   success   business  capacity unexp. HTTP   no resp"}
+{"t": 1796301016.768, "line": "  reserve      188,617       108    188,504         0           0         5"}
+{"t": 1796301016.769, "line": "  spaces        54,042    54,042          0         0           0         0"}
+{"t": 1796301016.77, "line": "  deposit       27,056    27,055          0         0           0         1"}
+{"t": 1796301016.771, "line": "  (success = 2xx; business = 409 with a business code, an expected answer; capacity = 503/429; no resp = timeout or network error)"}
+{"t": 1796301016.771, "line": ""}
+{"t": 1796301016.772, "line": "D. Throughput (completed requests)"}
+{"t": 1796301016.772, "line": "  Overall average               : 1,498.3/s = 269,701 completed within the window / 180 s   (99.9% of 1,500/s)"}
+{"t": 1796301016.773, "line": "  Opening (0-10 s)              : 1,466.3/s = 14,663 completed in 0-10 s / 10 s   (97.8% of 1,500/s)"}
+{"t": 1796301016.773, "line": "  Steady state (10-180 s)       : 1,500.2/s = 255,038 completed in 10-180 s / 170 s   (100.0% of 1,500/s)"}
+{"t": 1796301016.774, "line": "  Sent                          : 1,498.4/s = 269,715 sent / 180 s; 1,498.8/s over the actual sending duration"}
+{"t": 1796301016.774, "line": "  First 10 s, per second (exact k6 counters on the scenario clock):"}
+{"t": 1796301016.775, "line": "  second     scheduled     sent  completed  in flight   failed (sent)  sched.-sent"}
+{"t": 1796301016.775, "line": "  0-1            1,500    1,347        158      1,189               6          153"}
+{"t": 1796301016.775, "line": "  1-2            1,500    1,089        493      1,785               0          411"}
+{"t": 1796301016.776, "line": "  2-3            1,500    1,167        745      2,207               0          333"}
+{"t": 1796301016.776, "line": "  3-4            1,500      861        715      2,353               0          639"}
+{"t": 1796301016.776, "line": "  4-5            1,500    1,989      1,390      2,952               0         -489"}
+{"t": 1796301016.777, "line": "  5-6            1,500    2,261      3,748      1,465               0         -761"}
+{"t": 1796301016.777, "line": "  6-7            1,500    1,499      2,209        755               0            1"}
+{"t": 1796301016.778, "line": "  7-8            1,500    1,500      2,149        106               0            0"}
+{"t": 1796301016.778, "line": "  8-9            1,500    1,501      1,542         65               0           -1"}
+{"t": 1796301016.778, "line": "  9-10           1,500    1,500      1,514         51               0            0"}
+{"t": 1796301016.779, "line": "  (in flight = sent - completed at the end of the second; failed (sent) = technical failures among the requests sent in that"}
+{"t": 1796301016.779, "line": "   second; every second of the window and the drain: vm-spike-sqldown-video04.per-second.csv)"}
+{"t": 1796301016.78, "line": "  Sampler (k6 REST API every 5 s; rates over the measured time between samples; sample clock: milliseconds):"}
+{"t": 1796301016.781, "line": "    37 intervals inside the window, 0.736-5.048 s long; per interval min / mean / max: sent/s 787.8 / 1,499.7 / 2,151.2; completed/s 141.3 / 1,467.4 / 2,556.8"}
+{"t": 1796301016.782, "line": "    in flight at a sample: max 1,888; busy VUs: k6 peak 3,362 of 4000; dropped in the window: 286; every interval: vm-spike-sqldown-video04.timeseries.csv"}
+{"t": 1796301016.782, "line": ""}
+{"t": 1796301016.783, "line": "E. API latency (k6 client, network included; ms)"}
+{"t": 1796301016.783, "line": "  endpoint   phase     requests     avg     p50     p95     p99     max"}
+{"t": 1796301016.784, "line": "  reserve    all        188,617      37       9      38     909  29,917"}
+{"t": 1796301016.784, "line": "  reserve    0-10 s                 495     202   1,853   2,604  29,917"}
+{"t": 1796301016.785, "line": "  reserve    10-180 s                11       9      14      36  22,674"}
+{"t": 1796301016.785, "line": "  spaces     all         54,042      30       9      35     727  22,088"}
+{"t": 1796301016.786, "line": "  spaces     0-10 s                 368     149   1,465   1,876   1,935"}
+{"t": 1796301016.787, "line": "  spaces     10-180 s                11       9      13      33  22,088"}
+{"t": 1796301016.788, "line": "  deposit    all         27,056      42      16      56     771  29,591"}
+{"t": 1796301016.789, "line": "  deposit    0-10 s                 452     237   1,537   1,940  29,591"}
+{"t": 1796301016.79, "line": "  deposit    10-180 s                18      16      23      50  22,338"}
+{"t": 1796301016.79, "line": "  Connection setup and waiting (every VU connects with its first request; 0-10 s = requests sent then):"}
+{"t": 1796301016.791, "line": "  metric                     phase        avg     p95     p99     max"}
+{"t": 1796301016.792, "line": "  http_req_blocked           all         15.1     0.0   740.9 3,414.0"}
+{"t": 1796301016.792, "line": "  http_req_blocked           0-10 s     276.9 1,527.1 2,286.1 3,414.0"}
+{"t": 1796301016.792, "line": "  http_req_blocked           10-180 s     0.0     0.0     0.0     0.0"}
+{"t": 1796301016.793, "line": "  http_req_connecting        all          6.1     0.0   293.6 1,836.9"}
+{"t": 1796301016.793, "line": "  http_req_connecting        0-10 s     111.6   729.1   824.0 1,836.9"}
+{"t": 1796301016.794, "line": "  http_req_connecting        10-180 s     0.0     0.0     0.0     0.0"}
+{"t": 1796301016.794, "line": "  http_req_tls_handshaking   all          8.9     0.0   358.5 2,399.1"}
+{"t": 1796301016.795, "line": "  http_req_tls_handshaking   0-10 s     162.7   900.3 1,709.8 2,399.1"}
+{"t": 1796301016.796, "line": "  http_req_tls_handshaking   10-180 s     0.0     0.0     0.0     0.0"}
+{"t": 1796301016.796, "line": "  http_req_waiting           all         34.5    38.7   750.8 29,916.5"}
+{"t": 1796301016.797, "line": "  http_req_waiting           0-10 s     437.8 1,689.2 2,307.0 29,916.5"}
+{"t": 1796301016.798, "line": "  http_req_waiting           10-180 s    11.2    16.8    37.3 22,673.7"}
+{"t": 1796301016.799, "line": ""}
+{"t": 1796301016.8, "line": "F. Request errors (performance results; execution errors: section J)"}
+{"t": 1796301016.8, "line": "  Technical failures            : 6 of 269,715 sent (0.002%)"}
+{"t": 1796301016.801, "line": "  Capacity answers 503 / 429    : 0 / 0"}
+{"t": 1796301016.801, "line": "  Unexpected HTTP status        : 0"}
+{"t": 1796301016.802, "line": "  No response                   : 6 (timeout or network error)"}
+{"t": 1796301016.802, "line": "  Business rejections (409)     : 188,504 expected answers: SPACE_ALREADY_RESERVED 185,538, VEHICLE_ALREADY_RESERVED 2,966, INSUFFICIENT_BALANCE 0"}
+{"t": 1796301016.803, "line": "  Reservations created (201)    : 108 (repeats of a won reservation included)"}
+{"t": 1796301016.803, "line": ""}
+{"t": 1796301016.804, "line": "G. Cloud Run autoscaling and resources (Cloud Monitoring, 1-minute points; vm-spike-sqldown-video04.monitoring.txt)"}
+{"t": 1796301016.804, "line": "  autoscaling (tested revision parking-reservation-00065-bhk; Cloud Monitoring 1-minute points; instances = active + idle, the most seen in the minute):"}
+{"t": 1796301016.805, "line": "    configured: min 3, max 10 instances; at most 200 concurrent requests per instance"}
+{"t": 1796301016.805, "line": "    observed: before the run 4 (12:22-12:23); during the window 4-8; after the run 4 (12:28-12:29)"}
+{"t": 1796301016.806, "line": "    peak: 8 instances (8 active / 0 idle) in 12:23-12:24 [open 10s + steady 48s]"}
+{"t": 1796301016.807, "line": "    observed scale events (instance count changed from the previous minute):"}
+{"t": 1796301016.807, "line": "      12:23-12:24  4 -> 8 (up +4)  [open 10s + steady 48s]"}
+{"t": 1796301016.808, "line": "      12:24-12:25  8 -> 6 (down -2)  [steady 60s]"}
+{"t": 1796301016.808, "line": "      12:25-12:26  6 -> 4 (down -2)  [steady 60s]"}
+{"t": 1796301016.809, "line": "    inferred, not proven: Cloud Run decides on its own signals, which these metrics do not show. Concurrency p99 and CPU p99 are"}
+{"t": 1796301016.809, "line": "    diagnostic indicators of each scale-up minute, not the trigger (Cloud Run aims at about 60% of the concurrency limit and of CPU):"}
+{"t": 1796301016.809, "line": "      12:23-12:24: concurrency p99 200 (100% of 200), CPU p99 52%, 1,441 req/s -> many requests in progress per instance"}
+{"t": 1796301016.81, "line": "  resources (Cloud Monitoring, per minute, 12:21-12:29 UTC; tested revision parking-reservation-00065-bhk):"}
+{"t": 1796301016.811, "line": "    Cloud Run columns are the tested revision: requests/s; latency p50/p95/p99 (ms) and CPU and concurrency percentiles of its"}
+{"t": 1796301016.811, "line": "    merged distribution (all response codes, all instances); instances active/idle; \"other rev.\" = instances of other revisions."}
+{"t": 1796301016.812, "line": "    minute UTC    req/s    p50    p95    p99 inst a/i  other conc 50/99 cpu% 50/99  mem% sqlcpu sqlcon sql tx/s  redis/s  stages"}
+{"t": 1796301016.812, "line": "    12:21-12:22     0.0     85     89     89      0/4      -       1/1       1/1    40     10     42     4.5        3  -"}
+{"t": 1796301016.813, "line": "    12:22-12:23    67.5      6     76    535      2/2      -     2/125       1/1    40     11     42    52.4      155  -"}
+{"t": 1796301016.813, "line": "    12:23-12:24 1,441.1      6     67    278      8/0      -     2/200     20/52    43     27     82   286.6      392  open 10s + steady 48s"}
+{"t": 1796301016.814, "line": "    12:24-12:25 1,499.6      5     10     10      6/0      -     2/120     20/59    43     36     43   158.9        6  steady 60s"}
+{"t": 1796301016.815, "line": "    12:25-12:26 1,466.0      5     10     13      3/1      -      1/20     34/48    43     32     42   156.2        3  steady 60s"}
+{"t": 1796301016.816, "line": "    12:26-12:27    87.8      5     10     10      3/1      -      1/22     11/34    43     22     42    15.2        3  steady 2s + drain 5s"}
+{"t": 1796301016.817, "line": "    12:27-12:28     0.0      -      -      -      0/4      -       1/1       1/1    43     10     42     4.4        -  -"}
+{"t": 1796301016.818, "line": "    12:28-12:29     0.0      -      -      -      0/4      -       1/1       1/1    43      9     42       -        -  -"}
+{"t": 1796301016.818, "line": "    window minutes (60 s inside the measured window) (2 min): req/s 1,483/1,500, p95 10/10 ms, p99 12/13 ms, active instances 5/6, concurrency p99 70/120, CPU p99 53/59% (avg/peak)"}
+{"t": 1796301016.819, "line": "    instances of the tested revision: 2 active / 2 idle in the minute before the window opened, 8 active in the minute it opened"}
+{"t": 1796301016.82, "line": "    Redis rejected connections: 0"}
+{"t": 1796301016.821, "line": "    console: https://console.cloud.google.com/run/detail/asia-southeast1/parking-reservation/metrics?project=parking-project-demo-2026"}
+{"t": 1796301016.821, "line": "             https://console.cloud.google.com/sql/instances/parking-db/system-insights?project=parking-project-demo-2026"}
+{"t": 1796301016.822, "line": "             https://console.cloud.google.com/memorystore/redis/locations/asia-southeast1/instances/parking-redis/details/monitoring?project=parking-project-demo-2026"}
+{"t": 1796301016.822, "line": ""}
+{"t": 1796301016.823, "line": "H. Database consistency (audit after the run; vm-spike-sqldown-video04.audit.txt)"}
+{"t": 1796301016.823, "line": "  rule                                                  violations"}
+{"t": 1796301016.824, "line": "  ----                                                  ----------"}
+{"t": 1796301016.825, "line": "  vehicles holding more than one space on the same date 0         "}
+{"t": 1796301016.825, "line": "  spaces booked twice on the same date                  0         "}
+{"t": 1796301016.826, "line": "  reservation charges without a reservation             0         "}
+{"t": 1796301016.826, "line": "  reservations not charged exactly once at their price  0         "}
+{"t": 1796301016.827, "line": "  users whose balance differs from their ledger total   0"}
+{"t": 1796301016.827, "line": "  database audit: CONSISTENT (0 violations)"}
+{"t": 1796301016.828, "line": "  item                                       value        "}
+{"t": 1796301016.828, "line": "  ----                                       -----        "}
+{"t": 1796301016.829, "line": "  load-test users                            5000         "}
+{"t": 1796301016.83, "line": "  load-test vehicles                         5000         "}
+{"t": 1796301016.83, "line": "  load-test ledger rows                      32136        "}
+{"t": 1796301016.831, "line": "  load-test reservations                     2026-12-04=80"}
+{"t": 1796301016.832, "line": "  all reservations for tomorrow (2026-12-04) 80           "}
+{"t": 1796301016.833, "line": "  other users                                9            "}
+{"t": 1796301016.834, "line": "  other vehicles                             12           "}
+{"t": 1796301016.834, "line": "  other reservations                         0            "}
+{"t": 1796301016.835, "line": "  other ledger rows                          9            "}
+{"t": 1796301016.835, "line": "  other balances (cents)                     90000"}
+{"t": 1796301016.836, "line": "  demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}
+{"t": 1796301016.836, "line": ""}
+{"t": 1796301016.837, "line": "I. Load generator (VM samples every 1 s in the opening, 5 s after; from the scenario start, numbers only)"}
+{"t": 1796301016.837, "line": "  load generator (opening 0-10 s): k6 CPU 3.08 cores avg, 6.31 peak (of 4 logical CPUs: 158% peak); machine CPU 72% avg, 100% peak"}
+{"t": 1796301016.84, "line": "  load generator (opening 0-10 s): k6 memory peak 2,062 MB; machine memory peak 16%"}
+{"t": 1796301016.84, "line": "  load generator (opening 0-10 s): network in 42.3/89.4, out 14.8/29.4 Mbit/s (avg/peak); TCP established peak 4,007, retransmitted 0.01%/0.03% of segments sent (avg/peak), connection failures 0, resets 0"}
+{"t": 1796301016.841, "line": "  load generator (whole run): k6 CPU 1.51 cores avg, 6.31 peak (of 4 logical CPUs: 158% peak); machine CPU 39% avg, 100% peak"}
+{"t": 1796301016.841, "line": "  load generator (whole run): k6 memory peak 2,514 MB; machine memory peak 19%"}
+{"t": 1796301016.842, "line": "  load generator (whole run): network in 23.5/89.4, out 8.2/29.4 Mbit/s (avg/peak); TCP established peak 4,008, retransmitted 0.01%/0.03% of segments sent (avg/peak), connection failures 0, resets 0"}
+{"t": 1796301016.842, "line": ""}
+{"t": 1796301016.842, "line": "J. Execution and data collection"}
+{"t": 1796301016.843, "line": "  k6 exit code                  : 0 (k6 ran to the end; this test has no pass/fail thresholds)"}
+{"t": 1796301016.844, "line": "  k6 preparation exit code      : 0 (the preparation ran to the end; its figures: section P)"}
+{"t": 1796301016.844, "line": "  Run (UTC)                     : 2026-12-03T12:22:38Z - 2026-12-03T12:26:07Z"}
+{"t": 1796301016.845, "line": "  Sample clock                  : milliseconds"}
+{"t": 1796301016.846, "line": "  k6 log                        : 0 error lines, 7 warning lines"}
+{"t": 1796301016.847, "line": "          6 x warning Request Failed: Post \\\"<url>\\\": request timeout"}
+{"t": 1796301016.848, "line": "          1 x warning Insufficient VUs, reached 4000 active VUs and cannot initialize more"}
+{"t": 1796301016.849, "line": "  Missing or incomplete data: none"}
+{"t": 1796301016.849, "line": ""}
+{"t": 1796301016.85, "line": "Numbers only: no automatic verdict. Raw evidence: the files below, k6 dashboard (1-s periods) in the .dashboard.html."}
+{"t": 1796301016.85, "line": ""}
+{"t": 1796301016.85, "line": "Results: D:\\parking-project\\infra\\load-test\\vm-gcp\\results\\prepared-spike"}
+{"t": 1796301016.851, "line": "  vm-spike-sqldown-video04.report.txt"}
+{"t": 1796301016.852, "line": "  vm-spike-sqldown-video04.per-second.csv"}
+{"t": 1796301016.853, "line": "  vm-spike-sqldown-video04.timeseries.csv"}
+{"t": 1796301016.854, "line": "  vm-spike-sqldown-video04.monitoring.txt"}
+{"t": 1796301016.855, "line": "  vm-spike-sqldown-video04.monitoring.csv"}
+{"t": 1796301016.855, "line": "  vm-spike-sqldown-video04.audit.txt"}
+{"t": 1796301016.856, "line": "  vm-spike-sqldown-video04.json"}
+{"t": 1796301016.857, "line": "  vm-spike-sqldown-video04.k6.log"}
+{"t": 1796301016.857, "line": "  vm-spike-sqldown-video04.generator.csv"}
+{"t": 1796301016.858, "line": "  vm-spike-sqldown-video04.k6api.ndjson"}
+{"t": 1796301016.859, "line": "  vm-spike-sqldown-video04.dashboard.html"}
+{"t": 1796301016.859, "line": "  vm-spike-sqldown-video04.prepare.json"}
+{"t": 1796301016.86, "line": "  vm-spike-sqldown-video04.prepare.k6.log"}
+{"t": 1796301016.861, "line": "  vm-spike-sqldown-video04.env.txt"}
+{"t": 1796301016.863, "line": "== Next spike: .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 reset -MinInstances 3, then .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 run-prepared <new NAME>. End of session: .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 cleanup, then .\\infra\\load-test\\vm-gcp\\vm-spike-test.ps1 stop"}

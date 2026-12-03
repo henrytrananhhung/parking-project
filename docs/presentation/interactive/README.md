@@ -12,7 +12,19 @@ page, the Cloud Run instances, Redis and PostgreSQL, driven by a model that foll
 
 ## Sequence diagram page
 
-A second, separate page: `dist/parking-sequence-diagram.html` (source: `sequence.html`). Also one offline file.
+The main presentation file: `dist/parking-sequence-diagram.html` (source: `sequence.html`). Also one offline file.
+It has four tabs and opens on chapter 1:
+
+1. **Redis key design** (5 slides): the four key families (reservation cache, space lock, cache reload lock,
+   reservation permits), with a real key, its purpose, why it is built that way and when it ends.
+2. **Redis and PostgreSQL structures** (6 slides), one example: Alice reserves space 15 for $10. The Redis
+   structures (hash, lock, waiting line, deadlines, permits), the tables (a simple ER diagram), the rows her
+   transaction writes and the rules that protect them, and how the Redis copy relates to the PostgreSQL row.
+3. **3A Reading spaces** and 4. **3B Reserving a space**: the sequence diagrams below.
+
+Chapters 1 and 2 are short slide decks in the same player: Next/Previous/Autoplay/Reset, the menu lists the slides,
+`T` adds the commands, column types, constraint names and Redisson keys. Their values come from the 3B
+"Reserve a free space" run, so they match the diagram exactly. No new simulation, no animation.
 
 - Two classic sequence diagrams: **3A Reading spaces** and **3B Reserving a space**. Participants, lifelines,
   activation bars, solid calls and dashed replies. One arrow is highlighted at a time; faint arrows show what is coming.
@@ -44,7 +56,8 @@ A second, separate page: `dist/parking-sequence-diagram.html` (source: `sequence
 | S | focus the scenario menu |
 | F | fullscreen |
 
-`sequence.html#fifo` opens a scenario directly (any id from `js/seq/scenarios.js`).
+`sequence.html#fifo` opens a scenario directly (any id from `js/seq/scenarios.js`); `#keys` and `#structures` open
+chapters 1 and 2.
 
 ## Keys
 
@@ -120,7 +133,9 @@ js/views/             replica, map, phase (phase strip), spot (spotlight cards +
 js/app.js             player, chapters, keyboard, scaling
 sequence.html         sequence-diagram page shell (source version)
 css/sequence.css      sequence-diagram page styles
-js/seq/               scenarios (compose js/model; no business rules), diagram (SVG layout), state (panel), app (player)
+js/seq/               scenarios (compose js/model; no business rules), diagram (SVG layout), state (panel),
+                      chapters (slides of chapters 1-2), app (player)
+css/chapters.css      chapter 1-2 slide styles
 tools/inline.mjs      builds both dist/ files
 tests/model/          node --test (no dependencies)
 tests/browser/        Playwright checks (uses the existing demo venv)
@@ -134,7 +149,7 @@ From this folder:
 ```
 node tools/inline.mjs                                    # both single files -> dist/
 node --test tests/model/model.test.mjs tests/model/sequence.test.mjs
-                                                         # model: 12 + 9 checks
+                                                         # model: 12 + 11 checks
 ../demo/.work/venv/Scripts/python.exe -I tests/browser/run_browser_tests.py
                                                          # walkthrough: source + single file, offline
 ../demo/.work/venv/Scripts/python.exe -I tests/browser/run_sequence_tests.py

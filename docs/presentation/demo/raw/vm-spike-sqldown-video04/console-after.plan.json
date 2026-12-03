@@ -1,0 +1,52 @@
+[
+    {
+        "title":  "Requests/s by response class",
+        "hold":  4.5,
+        "mark":  "requests"
+    },
+    {
+        "title":  "Server latency p95 / p99 (all endpoints merged)",
+        "hold":  3.5,
+        "mark":  "latency"
+    },
+    {
+        "title":  "Instances (active + idle, most in the minute)",
+        "hold":  5.5,
+        "mark":  "instances"
+    },
+    {
+        "title":  "Concurrent requests per instance (p50 / p99 across instances)",
+        "hold":  3,
+        "mark":  "concurrency"
+    },
+    {
+        "title":  "CPU utilization (p50 / p99 across instances)",
+        "hold":  3.5,
+        "mark":  "cpu"
+    },
+    {
+        "title":  "Memory utilization (p99 across instances)",
+        "hold":  2.5,
+        "mark":  "memory"
+    },
+    {
+        "title":  "Cloud SQL connections (server processes, most in the minute)",
+        "hold":  3.5,
+        "mark":  "sql"
+    },
+    {
+        "title":  "Cloud SQL CPU utilization (most in the minute)",
+        "hold":  2.5,
+        "mark":  "sqlcpu"
+    },
+    {
+        "title":  "Redis CPU (cores used = CPU seconds per second)",
+        "hold":  3,
+        "mark":  "redis"
+    },
+    {
+        "title":  "Redis connected clients (most in the minute)",
+        "hold":  3.5,
+        "mark":  "redisclients"
+    }
+]

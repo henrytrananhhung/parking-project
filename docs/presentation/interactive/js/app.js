@@ -127,11 +127,43 @@
     if (step.method) tech.append(h('div', { class: 'ln code', title: step.method }, step.method, h('span', { class: 'src' }, step.src ? `  ${step.src}` : '')));
     const extra = [...(step.redis || []).map((x) => ['redis', x]), ...(step.sql || []).map((x) => ['sql', x.replace(/\s+/g, ' ')]), ...(step.http ? [['http', step.http]] : [])];
     for (const [k, x] of extra.slice(0, 3)) tech.append(h('div', { class: ['ln', k], title: x }, h('b', null, k === 'redis' ? 'Redis' : k === 'sql' ? 'SQL' : 'HTTP'), x));
-    if (extra.length > 3) tech.append(h('div', { class: 'ln more' }, `+${extra.length - 3} more: D → Step detail`));
+    if (extra.length > 3) tech.append(h('div', { class: 'ln more', 'data-n': extra.length - 3 }, `+${extra.length - 3} more: D → Step detail`));
     const title = st.tech ? step.title : step.say || step.title;
     const note = st.tech ? step.note : step.sayNote || step.note;
     cap.append(who, h('h2', { class: animate ? 'caption-enter' : '', title }, title), h('p', { class: 'note' }, note || ''), tech);
     cap.setAttribute('aria-live', 'polite');
+    fitCaption(cap);
+  }
+
+  /** Nothing in the caption is cut: if the text does not fit, step the type down; if the technical lines still do
+   *  not fit, the last ones move to Step detail (D), named in a "+N more" line. */
+  function fitCaption(cap) {
+    const shown = () => [...cap.children].filter((e) => e.getClientRects().length);
+    const over = () => {
+      const kids = shown();
+      const gap = parseFloat(getComputedStyle(cap).rowGap) || 0;
+      const need = kids.reduce((n, e) => n + e.offsetHeight, 0) + gap * Math.max(0, kids.length - 1);
+      return need > cap.clientHeight + 1 || [...cap.querySelectorAll('h2, .note, .ln')].some((e) => e.getClientRects().length
+        && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2));
+    };
+    cap.classList.remove('fit1', 'fit2');
+    if (!over()) return;
+    cap.classList.add('fit1');
+    if (!over()) return;
+    cap.classList.replace('fit1', 'fit2');
+    const tech = cap.querySelector('.tech');
+    if (!tech || !tech.getClientRects().length) return;
+    let more = tech.querySelector('.ln.more');
+    let hidden = more ? Number(more.dataset.n || 0) : 0;
+    while (over()) {
+      const lines = [...tech.querySelectorAll('.ln:not(.code):not(.more)')];
+      if (!lines.length) break;
+      lines[lines.length - 1].remove();
+      hidden += 1;
+      if (!more) tech.append((more = h('div', { class: 'ln more' })));
+      more.dataset.n = String(hidden);
+      more.textContent = `+${hidden} more: D → Step detail`;
+    }
   }
 
   // ------------------------------------------------------------------------------------------ player

@@ -15,6 +15,7 @@ The single place for the infrastructure cost work on GCP: what was measured, wha
   - **2 vCPU / 1.5 GiB: feasible with performance trade-offs, not currently adopted** (section 15).
 - **Live config = original Cloud Run settings** (section 16).
 - Next candidate: scheduled minimum instances (section 19). Not started; it needs approval.
+- 3 Dec 12:21 UTC: Video 04 recorded. It re-ran the Video 03 test on the smaller Cloud SQL (section 5.1, appendix slide A14).
 
 Labels: **[M]** measured (result file or GCP read), **[D]** Google documentation, price catalog or code fact, **[E]** estimate, **[H]** hypothesis, **[–]** missing data.
 
@@ -168,6 +169,48 @@ Sources: Cloud Monitoring (1-minute values), Cloud Logging, all run reports.
 
 **All business and correctness requirements passed.**
 
+### 5.1 Video 04: the Video 03 test re-run on `db-custom-1-3840` (3 Dec 2026)
+
+**Purpose:** a short supporting video for the cost presentation, `docs/presentation/demo/04-sql-downgrade-comparison.mp4` (1:53).
+
+**Same test as Video 03:**
+- command `vm-spike-test.ps1 run-prepared` (20 s read-only preparation, then 1,500 req/s × 180 s, 70/20/10, 4,000 VUs);
+- same Cloud Run image and settings;
+- same recorder (`record-03-performance-demo.ps1 -Name vm-spike-sqldown-video04`).
+
+**Two approved exceptions to the working rules in section 0:**
+- the load generator was **n2-standard-4**, to match Video 03; it was restored to n2-standard-8 and stopped afterwards;
+- cleanup + fresh seed (5,000 users, 5,000 ledger rows), to match Video 03's starting data.
+
+One run each, not a new baseline. Run 12:21:56–12:30:16 UTC, revision 00065-bhk.
+
+| Metric | Before: Video 03 `vm-spike-video03`, 1 Dec, `db-custom-2-7680` | After: `vm-spike-sqldown-video04`, 3 Dec, `db-custom-1-3840` |
+|---|---|---|
+| Throughput full 180 s / opening 0-10 s / steady | 99.4 / 89.0 / 100.0% | 99.9 / 97.8 / 100.0% |
+| Sent · dropped | 268,394 · 1,607 | 269,715 · 286 |
+| Technical errors (all no-response; 0 × 503/429) | 12 (0.004%) | 6 (0.002%) |
+| p99 reserve / board / deposit | 1,385 / 1,257 / 1,383 ms | 909 / 727 / 771 ms |
+| p99 after the first 10 s | 21 / 21 / 37 ms | 36 / 33 / 50 ms |
+| Cloud SQL CPU max (1-minute) | 21% of 2 vCPU | 36% of 1 vCPU |
+| Cloud SQL memory max · connections max | 3,741 of 7,441 MiB (50%) · 60 | 1,203 of 3,667 MiB (33%) · 80 |
+| Swap pages out in the run minutes | 0 | 0 |
+| Audit · demo data | CONSISTENT · unchanged | CONSISTENT · unchanged |
+
+**Differences in test conditions** (disclosed in the video and on appendix slide A14):
+- instances up in the minute before the window: 3 (1 active / 2 idle) before, **4 (2 active / 2 idle)** after (min 3 in both; after this run's reset Cloud Run reported 4);
+- reset to test start: 14 min before, 8 min after.
+
+So the better opening of this run is **not** evidence that the smaller database is faster. The regression evidence stays the n2-standard-8 spikes in section 5. This run shows the smaller machine handling the Video 03 workload with correct data.
+
+**Missing metric:** the Monitoring dashboard has no Cloud SQL memory panel, so memory comes from the Monitoring API (`sql-metrics.json`).
+
+**Recording note:** the first Console capture after the run was distorted, because the headed Chrome window was taller than the screen, so the same range was re-recorded with the tool's existing `--headless` option (a read-only capture).
+
+**Evidence:**
+- `docs/presentation/demo/raw/vm-spike-sqldown-video04/` (sql-config, preflight, reset, run, console clips, verify, `sql-metrics.json`, session logs, results);
+- `infra/load-test/vm-gcp/results/prepared-spike/vm-spike-sqldown-video04.*`;
+- renderer `docs/presentation/demo/tools/video04.py`, wrapper `record-04-sql-downgrade.ps1`.
+
 ## 6. Accepted regressions (provisional)
 
 These were accepted on 2 Dec 2026 and are re-checked in the combined validation (section 18):
@@ -270,6 +313,7 @@ One row per experiment. Status values: **Adopted**, **Rejected**, **Feasible wit
 | – | 3 Dec | Warm-up and semaphore tuning for min 2 | – | – | – | **Not tested**: the evidence does not support them | 14.3 |
 | E7 (T3) | 3 Dec | memory 2 GiB → 1.5 GiB + explicit G1 | **$13.80** (~$5 with scheduling) | **met** in all 4 runs | spike FAIL ×2, race PASS, sustained FAIL | **Feasible with performance trade-offs, not currently adopted** | 15 |
 | – | 3 Dec | 1 GiB memory; 1 vCPU | $27.59 each | – | – | **Not tested**: 1 GiB too close to measured peaks (OOM-kill risk); 1 vCPU below min 2's already-failing capacity | 15.1 |
+| V4 | 3 Dec | Video 04: the Video 03 test re-run on `db-custom-1-3840` (presentation evidence, 1 run, n2-standard-4) | – | met | – (no thresholds; comparison with Video 03) | **Recorded** | 5.1 |
 | E8 | – | Scheduled minimum instances (min 3 around 8 PM, min 1 otherwise) | ≈ $70.5 [E] | – | – | **Pending** (not started; needs approval) | 19 |
 
 ## 12. Acceptance thresholds (fixed; never loosened)
@@ -440,15 +484,15 @@ One row per experiment. Status values: **Adopted**, **Rejected**, **Feasible wit
 - repeated runs showing the opening variance is not tied to 1.5 GiB;
 - or a decision that the original requirements alone are the acceptance bar.
 
-## 16. Current deployment (verified 3 Dec 2026, 06:50 UTC)
+## 16. Current deployment (verified 3 Dec 2026, 12:36 UTC, after the Video 04 run)
 
 | Resource | Live configuration | Decision |
 |---|---|---|
-| Cloud Run `parking-reservation` | rev **00064-q7r**: 2 vCPU / 2 GiB, concurrency 200, min 3 / max 10, CPU throttling on, startup CPU boost on, timeout 60 s, `DB_POOL_SIZE=10`, permits 10, no `JAVA_TOOL_OPTIONS`, image `sha256:90e76c…` | original (all Cloud Run candidates restored) |
+| Cloud Run `parking-reservation` | rev **00065-bhk** (created by the Video 04 cleanup; same as 00064-q7r except `LOADTEST_RESET`): 2 vCPU / 2 GiB, concurrency 200, min 3 / max 10, CPU throttling on, startup CPU boost on, timeout 60 s, `DB_POOL_SIZE=10`, permits 10, no `JAVA_TOOL_OPTIONS`, image `sha256:90e76c…` | original (all Cloud Run candidates restored) |
 | Cloud SQL `parking-db` | `db-custom-1-3840`, `max_connections=300`, 10 GB PD-SSD | **adopted** (E1); never roll back without a decision |
 | Memorystore `parking-redis` | Basic 1 GB, Redis 7.2 | unchanged |
 | VM `lt-k6` | **TERMINATED**, n2-standard-8 | keep 8; start only for tests |
-| Test data | batch 20261203-023958 (5,000 users); tokens valid until **3 Dec 14:40 UTC**; lot 2026-12-04 full (reset needed) | after token expiry, cleanup + seed need approval |
+| Test data | batch 20261203-120900 (5,000 users, seeded for Video 04); tokens valid until **4 Dec 00:09 UTC**; lot 2026-12-04 full (reset needed); demo data unchanged | after token expiry, cleanup + seed need approval |
 
 Reference export: `infra/load-test/vm-gcp/results/min2-study/original-service.yaml`. Live revisions differ only in the nonce and `LOADTEST_RESET`.
 

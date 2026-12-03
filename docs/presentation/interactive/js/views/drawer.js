@@ -27,7 +27,7 @@
       ['r.known', 'Does the space exist?', 'isKnownSpace  (no I/O)'],
       ['r.lookup', 'What does the cache already know?', 'HMGET s:{space} v:{vehicle} final'],
       ['r.facts', 'Do committed facts decide it?', 'answerFromCommittedFacts'],
-      ['r.db', 'One read decides', 'findDayStatus'],
+      ['r.db', "Check the car's reservation status", 'findDayStatus (this car only)'],
       ['r.lock', 'Wait for the space\'s lock', 'fair lock, wait ≤ 10 s, lease 20 s'],
       ['r.recheck', 'Check the cache again under the lock', 'lookup again'],
       ['r.permit', 'Take a database permit', 'semaphore, wait ≤ 3 s, lease 15 s'],

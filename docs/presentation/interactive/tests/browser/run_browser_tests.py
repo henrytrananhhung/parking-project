@@ -115,8 +115,8 @@ PHASES = {
     'load': {'reload': 'skipped', 'fallback': 'skipped', 'cache': 'done'},
 }
 
-# Text cut off silently inside the stage: an element that hides overflow and has more content than room,
-# unless it ends in an ellipsis or a line clamp on purpose.
+# Text cut off inside the stage: an element that hides overflow and has more content than room. An ellipsis or a
+# line clamp counts as cut too: every caption, chip and statement must be readable in full.
 JS_OVERFLOW = """
 () => {
   const bad = [];
@@ -124,11 +124,10 @@ JS_OVERFLOW = """
     if (!el.getClientRects().length) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-    const hides = /hidden|clip/.test(cs.overflowX + cs.overflowY);
-    if (!hides || cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none') continue;
-    if (el.closest('svg, .scroll, #drawer, #fullstate, #help, #scenario-pop, #evidence-pop')) continue;
+    if (!/hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+    if (el.closest('svg, .scroll, .sr, #drawer, #fullstate, #help, #scenario-pop, #evidence-pop')) continue;
     const w = el.scrollWidth - el.clientWidth, h = el.scrollHeight - el.clientHeight;
-    if (w > 2 || h > 2) bad.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${[...el.classList].join('.')} +${w}x${h}`);
+    if (w > 2 || h > 2) bad.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${[...el.classList].join('.')} +${w}x${h} "${el.textContent.trim().slice(0, 50)}"`);
   }
   return bad;
 }
@@ -193,39 +192,30 @@ def shot(page, name):
     page.screenshot(path=str(SHOTS / f'{name}.png'))
 
 
-OVERFLOW_STATES = [
-    ("PW.app.scenario('load')", None),
-    ("PW.app.scenario('load')", 'end'),
-    ("PW.app.scenario('instances')", 'end'),
-    ("PW.app.scenario('redisdown')", 'end'),
-    ("PW.app.scenario('happy')", 'mid'),
-    ("PW.app.scenario('happy')", 'end'),
-    ("PW.app.scenario('same')", 'mid'),
-    ("PW.app.scenario('same')", 'end'),
-    ("PW.app.scenario('low')", 'end'),
-    ("PW.app.scenario('lost')", 'end'),
-    ("PW.app.scenario('reserve-redisdown')", 'end'),
-    ("PW.app.scenario('closed')", 'end'),
-]
-
-
 def overflow_check(page):
+    """Every step of every scenario, both layers: nothing cut."""
+    ids = page.evaluate('PW.Scenarios.map(s => s.id)')
+    page.evaluate('PW.app.setSpeed(8)')
     bad = []
+    n = 0
     for tech in ('false', 'true'):
         page.evaluate(f'PW.app.setTech({tech})')
-        for js, where in OVERFLOW_STATES:
-            page.evaluate(js)
-            if where == 'end':
-                page.evaluate('PW.app.toEnd()')
-            elif where == 'mid':
-                page.evaluate("async () => { const s = PW.app.state(); if (s.chapter === '3b' && !s.steps.length) await PW.app.click(15); for (let i = 0; i < 8; i++) await PW.app.next(); }")
-            page.wait_for_timeout(150)
+        for sid in ids:
+            page.evaluate(f"PW.app.scenario('{sid}')")
+            for _ in range(90):
+                n += 1
+                for b in page.evaluate(JS_OVERFLOW):
+                    bad.append(f'{sid}/{"tech" if tech == "true" else "story"}: {b}')
+                if not page.evaluate('async () => await PW.app.next()'):
+                    break
+            n += 1
             for b in page.evaluate(JS_OVERFLOW):
-                bad.append(f'{js.split("(")[-1][1:-2]}/{where}/{"tech" if tech == "true" else "story"}: {b}')
-    page.evaluate('PW.app.setTech(false)')
+                bad.append(f'{sid}/{"tech" if tech == "true" else "story"}/end: {b}')
+    page.evaluate('PW.app.setTech(false); PW.app.setSpeed(4)')
     if bad:
-        raise AssertionError(f'{len(bad)} clipped: ' + '; '.join(sorted(set(bad))[:12]))
-    return f'{len(OVERFLOW_STATES) * 2} states clean'
+        uniq = sorted(set(bad))
+        raise AssertionError(f'{len(uniq)} clipped: ' + '; '.join(uniq[:12]))
+    return f'{len(ids)} scenarios, {n} states (every step, both modes) clean'
 
 
 def suite(run, browser, target, url, screenshots):
@@ -406,7 +396,7 @@ def suite(run, browser, target, url, screenshots):
 
     def overflow():
         return overflow_check(page)
-    run.check(target, 'no clipped text at 1920 x 1080 (12 states, both modes)', overflow)
+    run.check(target, 'no clipped text at 1920 x 1080 (every step of every scenario, both modes)', overflow)
 
     def fullscreen():
         page.keyboard.press('f')
@@ -524,7 +514,7 @@ def suite(run, browser, target, url, screenshots):
             shot(page, '28-1366x768-3b-outcome')
         ok(not errors, f'console: {errors[:5]}')
         return f'stage box {[round(x) for x in r]}; ' + overflow_check(page)
-    run.check(target, 'scales to 1366 x 768 without cropping or clipped text', small)
+    run.check(target, 'scales to 1366 x 768 without cropping or clipped text (every step, both modes)', small)
     ctx.close()
 
     ctx, page, errors, external = open_page(browser, url, reduced=True)

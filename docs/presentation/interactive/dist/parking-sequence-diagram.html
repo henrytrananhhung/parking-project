@@ -84,7 +84,7 @@ button, select { font: inherit; color: inherit; }
 .brand { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 21px; font-weight: 600; white-space: nowrap; }
 .psign { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 6px; background: var(--steel); font-family: var(--display); font-weight: 700; font-size: 24px; box-shadow: inset 0 0 0 2px #fff; }
 .tabs { display: flex; height: 100%; }
-.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 0 16px; color: #c9d4df; font-family: var(--display); font-size: 21px; cursor: pointer; white-space: nowrap; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 0 13px; color: #c9d4df; font-family: var(--display); font-size: 20px; cursor: pointer; white-space: nowrap; }
 .tabs button:hover { color: #fff; }
 .tabs button[aria-current='true'] { color: #fff; border-bottom-color: var(--seafoam); }
 .tabs .k { font-size: 14px; color: var(--seafoam); margin-right: 8px; }
@@ -101,6 +101,7 @@ button, select { font: inherit; color: inherit; }
 .ev-impl { background: #233a5c; color: #a9c3ea; }
 .ev-untested { background: #5c4413; color: #f3cf86; }
 .ev-sim { background: #2f3b4b; color: #b8c4d1; }
+.ev-example { background: #3a3346; color: #d6c8f0; }
 .top-right { margin-left: auto; display: flex; gap: 10px; }
 .tbtn { height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #47566b; background: transparent; color: #e3eaf1; font-family: var(--display); font-size: 17px; cursor: pointer; white-space: nowrap; }
 .tbtn kbd { font-family: var(--display); font-size: 12px; border: 1px solid #6f8093; border-radius: 4px; padding: 0 5px; margin-left: 6px; }
@@ -203,9 +204,11 @@ button, select { font: inherit; color: inherit; }
 .cl { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 2px 0; }
 .cl b { font-family: var(--display); font-size: 13px; color: var(--ink-3); font-weight: 600; }
 .cl code { font-family: var(--mono); font-size: 13.5px; line-height: 1.45; color: var(--teal-deep); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ctl { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ctl .evidence { justify-content: flex-end; }
 .controls { display: flex; gap: 10px; }
 .controls button {
-  height: 56px; padding: 0 20px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff; font-family: var(--display); font-size: 20px; cursor: pointer; white-space: nowrap;
+  height: 54px; padding: 0 20px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: #fff; font-family: var(--display); font-size: 20px; cursor: pointer; white-space: nowrap;
 }
 .controls button:hover:not(:disabled) { border-color: var(--teal); }
 .controls button:disabled { opacity: 0.4; cursor: default; }
@@ -213,6 +216,207 @@ button, select { font: inherit; color: inherit; }
 .controls button[aria-pressed='true'] { background: var(--teal-wash); border-color: var(--teal); color: var(--teal-deep); }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* css/chapters.css */
+/* Chapters 1 and 2 of the sequence page: one full-width slide instead of the diagram and the state panel.
+   Same palette, type and cards as the diagrams; plain by default, .tk only in the technical layer. */
+.slide { display: none; }
+.stage[data-kind='deck'] .main { grid-template-columns: minmax(0, 1fr); }
+.stage[data-kind='deck'] .diagram, .stage[data-kind='deck'] .panel { display: none; }
+.stage[data-kind='deck'] .slide {
+  display: flex; position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+  padding: 26px 34px; overflow: hidden; min-height: 0;
+  flex-direction: column; justify-content: safe center; font-size: 21px; line-height: 1.38; color: var(--ink);
+}
+.stage[data-tech='0'] .slide .tk { display: none !important; }
+.stage[data-tech='1'] .slide .pl { display: none !important; }
+.slide code { font-family: var(--mono); }
+.slide h4 { margin: 0 0 10px; font-family: var(--display); font-size: 22px; font-weight: 600; color: var(--ink); }
+.slide .two { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 34px; align-items: start; }
+.slide .pic { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.slide .side { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.slide .foot { margin: 0; font-size: 19px; color: var(--ink-2); }
+.slide .foot.tk { font-family: var(--mono); font-size: 15px; color: var(--teal-deep); }
+.slide .lead { margin: 0; font-size: 22px; }
+.slide .cap { margin: 0; font-size: 17px; color: var(--ink-3); }
+
+/* a key, drawn as its named parts */
+.keyline { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.seg { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.seg code { font-size: 23px; font-weight: 600; padding: 4px 8px; border-radius: 7px; background: #eef2f6; color: var(--ink); white-space: nowrap; }
+.seg small { font-family: var(--display); font-size: 15px; color: var(--ink-3); padding: 3px 8px 0; white-space: nowrap; }
+.keyline.big .seg code { font-size: 30px; padding: 6px 10px; }
+.keyline.big .seg small { font-size: 16px; }
+.seg-app code { background: #eef2f6; color: var(--ink-3); }
+.seg-what code { background: var(--teal-wash); color: var(--teal-deep); }
+.seg-day code { background: var(--amber-wash); color: var(--amber-deep); }
+.seg-space code { background: #ece7f7; color: #4f3a8c; }
+.seg-role code, .seg-size code { background: #e6edf7; color: #2f4f7f; }
+
+/* 1.1 the four families */
+.slide .one { display: flex; flex-direction: column; gap: 20px; }
+.fams { display: grid; gap: 14px; }
+.fam { display: grid; grid-template-columns: 720px minmax(0, 1fr) 330px; gap: 26px; align-items: center; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdfc; }
+.fam-t { display: flex; flex-direction: column; }
+.fam-t b { font-family: var(--display); font-size: 23px; font-weight: 600; }
+.fam-t span { font-size: 19px; color: var(--ink-2); }
+.life { justify-self: end; text-align: right; font-family: var(--display); font-size: 18px; color: var(--ink-2); background: #f1f4f7; padding: 6px 14px; border-radius: var(--r-chip); }
+
+/* fact card */
+.facts { margin: 0; display: grid; gap: 0; align-content: start; background: #f7faf9; border: 1px solid #dbe7e4; border-radius: 12px; padding: 8px 20px; }
+.facts > div { display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-bottom: 1px solid #e3ece9; }
+.facts > div:last-child { border-bottom: 0; }
+.facts dt { font-family: var(--display); font-size: 17px; font-weight: 600; color: var(--ink-3); padding-top: 2px; }
+.facts dd { margin: 0; font-size: 19px; line-height: 1.35; color: var(--ink); }
+.facts > div.tk dd { font-family: var(--mono); font-size: 15px; color: var(--teal-deep); overflow-wrap: anywhere; }
+
+.why { margin: 0; padding: 0 0 0 4px; list-style: none; display: grid; gap: 10px; }
+.why li { position: relative; padding-left: 26px; font-size: 20px; color: var(--ink-2); }
+.why li::before { content: ''; position: absolute; left: 4px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+.why b { color: var(--ink); font-weight: 600; }
+
+/* people (same colours as the diagrams) */
+.tok { display: inline-block; font-family: var(--display); font-size: 19px; font-weight: 600; padding: 4px 13px; border-radius: var(--r-chip); color: #fff; white-space: nowrap; }
+.tok.u1 { background: #1f7f7f; } .tok.u2 { background: #6a4fb3; } .tok.u3 { background: #b0641a; } .tok.u4 { background: #4a6fa5; }
+
+/* 1.2 days */
+.days { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 16px; align-items: stretch; }
+.daybox { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; background: #fff; }
+.daybox b { font-family: var(--display); font-size: 24px; }
+.daybox span { font-size: 17px; color: var(--ink-3); }
+.daybox code { font-size: 17px; background: var(--amber-wash); color: var(--amber-deep); border-radius: 6px; padding: 3px 8px; margin-top: 4px; }
+.daybox code.more { background: #f3f5f8; color: var(--ink-3); }
+.daybox.on { border-color: var(--amber); box-shadow: 0 0 0 4px var(--amber-wash); }
+.daybox.dim { opacity: 0.6; border-style: dashed; }
+
+/* 1.3 compare */
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cmp-col { border: 2px solid var(--line); border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.cmp-col.on { border-color: var(--teal); background: #f4faf9; }
+.cmp-col.dim { border-style: dashed; background: #fafbfc; }
+.cmp-col.dim .tok { opacity: 0.75; }
+.cmp-col p { margin: 0; font-size: 18px; color: var(--ink-2); }
+.lane { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.lane-n { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink-3); width: 44px; }
+.lane .then { font-style: normal; font-size: 16px; color: var(--ink-3); }
+
+/* 1.4 servers */
+.servers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.srv { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
+.srv.on { border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-wash); }
+.srv b { font-family: var(--display); font-size: 23px; }
+.srv .ok { font-family: var(--display); font-size: 18px; color: var(--teal-deep); }
+.srv .warn { font-family: var(--display); font-size: 18px; color: var(--amber-deep); }
+.srv ol { margin: 4px 0 0; padding-left: 24px; font-size: 18px; color: var(--ink-2); }
+
+/* 1.5 and 2.3 permits */
+.pool { display: flex; flex-direction: column; gap: 8px; }
+.pool > span { font-size: 20px; }
+.pool small { font-size: 16px; color: var(--ink-3); }
+.pool em { font-style: normal; font-weight: 700; padding: 0 6px; border-radius: 4px; color: #fff; }
+.pslots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; max-width: 640px; }
+.pslots i { height: 44px; border-radius: 8px; border: 2.5px solid var(--green); background: var(--green-wash); }
+.pslots i.uA, .pool em.sa { background: #1f7f7f; border-color: #1f7f7f; }
+.pslots i.uB, .pool em.sb { background: #6a4fb3; border-color: #6a4fb3; }
+.pslots i.uC, .pool em.sc { background: #b0641a; border-color: #b0641a; }
+.scale { border-collapse: collapse; font-size: 20px; max-width: 760px; }
+.scale th { text-align: left; font-family: var(--display); font-weight: 600; padding: 8px 18px 8px 0; color: var(--ink-2); }
+.scale td { text-align: center; width: 90px; padding: 8px 0; font-family: var(--display); font-size: 24px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.scale tr:first-child td { font-size: 18px; color: var(--ink-3); font-weight: 400; }
+.scale tr.dim td { color: var(--coral-deep); }
+.scale tr.on td { color: var(--teal-deep); }
+
+/* Redis structures */
+.rs { border: 1.5px solid #d6a49a; border-radius: 12px; background: #fff; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.rs header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: #fdf3f1; border-bottom: 1px solid #efd5cf; }
+.rs-name { font-family: var(--display); font-size: 21px; font-weight: 600; margin-right: auto; }
+.rs .type { font-family: var(--mono); font-size: 15px; font-weight: 700; color: #8a3b2c; background: #f8e1dc; padding: 2px 9px; border-radius: 6px; }
+.rs .ttl { font-family: var(--display); font-size: 15px; color: var(--ink-3); }
+.rs-key { padding: 8px 16px 0; font-size: 15px; color: var(--teal-deep); overflow-wrap: anywhere; }
+.rs .rt { border-collapse: collapse; margin: 6px 16px; }
+.rt th { text-align: left; vertical-align: top; padding: 9px 18px 9px 0; font-size: 19px; color: #8a3b2c; white-space: nowrap; }
+.rt td { padding: 9px 0; border-bottom: 1px solid #f1e6e3; font-size: 19px; }
+.rt tr:last-child td { border-bottom: 0; }
+.rt td > code { font-size: 19px; overflow-wrap: anywhere; }
+.rt .ex { margin-top: 6px; }
+.plain-ex { font-size: 17px; color: var(--ink-3); }
+.rs-why { margin: auto 0 0; padding: 10px 16px 12px; font-size: 17px; color: var(--ink-2); background: #fbf7f6; border-top: 1px solid #f1e6e3; }
+.rs .queue, .rs .wake, .rs .left-count { padding: 12px 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rs .queue i, .rs .wake i { font-style: normal; color: var(--ink-3); font-size: 20px; }
+.rs .qend { font-size: 15px; color: var(--ink-3); }
+.rs .wake { font-size: 18px; }
+.rs .left-count b { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--teal-deep); }
+.rs .left-count span { font-size: 18px; color: var(--ink-2); }
+.rs .pslots { padding: 0 16px 12px; max-width: none; }
+.rs .pslots i { height: 30px; }
+.mono-list { padding: 4px 16px 8px; font-family: var(--mono); font-size: 14px; color: var(--teal-deep); overflow-wrap: anywhere; }
+.code-box { font-family: var(--mono); font-size: 15px; line-height: 1.5; color: var(--teal-deep); background: #f3f7f6; border: 1px solid #dbe7e4; border-radius: 10px; padding: 12px 14px; overflow-wrap: anywhere; }
+.slide .grid4 { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 18px; }
+.slide .grid4 .rs { min-height: 300px; }
+.slide .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; align-content: start; }
+.slide .grid2 .rs { min-height: 300px; }
+
+/* value parts with their meaning underneath (colours match the source columns on 2.6) */
+.vparts { display: inline-flex; align-items: flex-start; gap: 2px; flex-wrap: wrap; }
+.vp { display: inline-flex; flex-direction: column; align-items: center; }
+.vp code { font-size: 20px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+.vp small { font-family: var(--display); font-size: 14px; color: var(--ink-3); padding-top: 2px; white-space: nowrap; }
+.vparts .colon { font-size: 20px; color: var(--ink-3); padding-top: 2px; }
+.c1 code { background: #e2f1f0; color: #155e5e; } .c2 code { background: #ece7f7; color: #4f3a8c; } .c3 code { background: #fbe9d9; color: #8a4a12; }
+.c4 code { background: #e6edf7; color: #2f4f7f; } .c5 code { background: #fde6e2; color: #8a3b2c; } .c6 code { background: #e5f3e8; color: #23683a; }
+.c7 code { background: var(--amber-wash); color: var(--amber-deep); }
+
+/* 2.4 ER diagram */
+.er { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto; gap: 96px 170px; align-content: center; padding: 0 20px; }
+.er-links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.er-links line { stroke: #9fb3d1; stroke-width: 2.5; }
+.er-links circle { fill: #9fb3d1; }
+.ert { position: relative; z-index: 1; background: #fff; border: 2px solid #9fb3d1; border-radius: 12px; overflow: hidden; align-self: start; }
+.ert h4 { margin: 0; padding: 9px 16px; background: #eef3fa; border-bottom: 1px solid #d5e0ef; font-family: var(--mono); font-size: 20px; }
+.ert ul { margin: 0; padding: 8px 16px 10px; list-style: none; }
+.ert li { font-family: var(--mono); font-size: 17px; line-height: 1.5; }
+.ert ul.tk li { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.ert small { font-family: var(--display); font-size: 14px; color: var(--ink-3); }
+.ert .pk { color: var(--ink); }
+.ert .fk { color: #2f4f7f; }
+#er-reservations { border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-wash); }
+.erl { position: absolute; z-index: 2; font-family: var(--display); font-size: 16px; color: #2f4f7f; background: #fff; border: 1px solid #c9d6e8; padding: 2px 10px; border-radius: var(--r-chip); white-space: nowrap; text-align: center; line-height: 1.25; }
+
+/* 2.5 rows and guards */
+.txbox { border: 2px dashed var(--teal); border-radius: 14px; padding: 10px 18px 14px; display: flex; flex-direction: column; gap: 12px; background: #f9fcfb; }
+.txl { font-family: var(--mono); font-weight: 700; font-size: 19px; color: var(--teal-deep); }
+.txl span { font-family: var(--display); font-weight: 400; font-size: 17px; color: var(--ink-3); margin-left: 10px; }
+.row-card { background: #fff; border: 1.5px solid #9fb3d1; border-radius: 10px; padding: 10px 16px; }
+.row-card h4 { font-family: var(--mono); font-size: 19px; margin-bottom: 4px; }
+.row-card h4 small { font-family: var(--display); font-weight: 400; font-size: 15px; color: var(--ink-3); margin-left: 8px; }
+.row-card p { margin: 0; font-size: 20px; }
+.row-card code { display: block; margin-top: 6px; font-size: 14px; color: var(--teal-deep); overflow-wrap: anywhere; }
+.guards { margin: 0; padding: 0; list-style: none; counter-reset: g; display: grid; gap: 10px; }
+.guards li { counter-increment: g; position: relative; padding: 10px 14px 10px 52px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdfc; display: flex; flex-direction: column; }
+.guards li::before { content: counter(g); position: absolute; left: 14px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: #fff; font-family: var(--display); font-weight: 700; font-size: 16px; display: grid; place-items: center; }
+.guards b { font-family: var(--display); font-size: 20px; font-weight: 600; }
+.guards span { font-size: 17px; color: var(--ink-2); }
+.guards code { font-size: 14px; color: var(--teal-deep); }
+
+/* 2.6 relation */
+.map { display: flex; flex-direction: column; gap: 14px; }
+.map-pg, .map-redis { border-radius: 12px; padding: 14px 18px; }
+.map-pg { border: 2px solid #9fb3d1; background: #f6f9fd; }
+.map-redis { border: 2px solid #d6a49a; background: #fffaf9; display: flex; flex-direction: column; gap: 12px; }
+.map-pg h4, .map-redis h4 { font-size: 20px; }
+.pgrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.pgc { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.pgc small { font-family: var(--mono); font-size: 13px; color: var(--ink-3); padding: 0 2px 2px; }
+.pgc code { font-size: 19px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #eef2f6; }
+.map-arrow { font-family: var(--display); font-size: 19px; color: var(--ink-3); padding-left: 24px; }
+.mrow { display: flex; align-items: flex-start; gap: 16px; }
+.mrow .f { font-size: 21px; font-weight: 700; color: #8a3b2c; padding-top: 2px; min-width: 64px; }
+.roles { gap: 14px; }
+.role { border-radius: 12px; padding: 12px 18px; border: 1.5px solid var(--line); }
+.role p { margin: 4px 0 0; font-size: 18.5px; color: var(--ink-2); }
+.role.pg { border-color: #9fb3d1; background: #f6f9fd; }
+.role.rd { border-color: #d6a49a; background: #fffaf9; }
+.role.lost { background: #fbfbf7; }
 
 </style>
 </head>
@@ -222,11 +426,12 @@ button, select { font: inherit; color: inherit; }
       <header class="top">
         <div class="brand"><span class="psign" aria-hidden="true">P</span>Parking reservation</div>
         <nav class="tabs" aria-label="Diagrams">
+          <button type="button" data-ch="1"><span class="k">1</span>Redis key design</button>
+          <button type="button" data-ch="2"><span class="k">2</span>Redis and PostgreSQL structures</button>
           <button type="button" data-ch="3a"><span class="k">3A</span>Reading spaces</button>
           <button type="button" data-ch="3b"><span class="k">3B</span>Reserving a space</button>
         </nav>
-        <label class="pick"><span class="sr">Scenario</span><select id="scenario" aria-label="Scenario"></select></label>
-        <div class="evidence" id="evidence" aria-label="How we know"></div>
+        <label class="pick"><span class="sr">Scenario or slide</span><select id="scenario" aria-label="Scenario or slide"></select></label>
         <div class="top-right">
           <button type="button" class="tbtn" id="tech" aria-pressed="false" title="Technical layer (T)">Technical <kbd>T</kbd></button>
           <button type="button" class="tbtn" id="fs" title="Fullscreen (F)">Fullscreen <kbd>F</kbd></button>
@@ -238,6 +443,7 @@ button, select { font: inherit; color: inherit; }
           <div class="dhead" id="dhead"></div>
           <div class="dbody scroll" id="dbody" tabindex="-1"></div>
         </section>
+        <section class="slide" id="slide" aria-label="Chapter slide"></section>
         <aside class="panel" id="panel" aria-label="Redis and PostgreSQL state">
           <button type="button" class="panel-x" id="panel-x" aria-expanded="true" title="Show or hide the state (P)"><span class="pl-open">State after this step</span><span class="pl-closed">State</span></button>
           <div class="pbody scroll" id="pbody"></div>
@@ -251,12 +457,15 @@ button, select { font: inherit; color: inherit; }
           <h2 id="title"></h2>
           <p class="note" id="note"></p>
         </div>
+        <div class="ctl">
         <div class="controls" role="toolbar" aria-label="Player">
           <button type="button" id="reset" title="Reset (Home)" aria-label="Reset">⟲ Reset</button>
           <button type="button" id="prev" title="Previous (←)" aria-label="Previous step">◀ Previous</button>
           <button type="button" id="next" class="primary" title="Next (→)" aria-label="Next step">Next ▶</button>
           <button type="button" id="play" title="Autoplay (Space)" aria-pressed="false">Autoplay</button>
           <button type="button" id="overview" title="Whole sequence (O)" aria-pressed="false">Overview</button>
+        </div>
+        <div class="evidence" id="evidence" aria-label="How we know"></div>
         </div>
       </footer>
     </div>
@@ -1193,8 +1402,8 @@ button, select { font: inherit; color: inherit; }
       yield S({
         title: complete == null ? 'No reload stamp: this copy cannot be trusted' : `Stale: the last full reload was ${sec(age)} ago`,
         note: complete == null
-          ? 'Reload it from PostgreSQL.'
-          : 'A stale copy is never shown. Reload it from PostgreSQL first.',
+          ? 'Without a reload stamp nobody knows how complete this copy is. Copy the reservations from PostgreSQL first.'
+          : 'Over 60 s since the last full copy: a reservation whose cache write failed could be missing. A stale copy is never shown; copy it again from PostgreSQL first.',
         actor: I, method: 'isFresh(complete) == false → reload(date)', src: SRC.isFresh,
         focus: { redis: [name], fields: ['complete'] }, branch: 'd.fresh', result: 'no', outcome: 'warn', ph: 'cache', pr: complete == null ? 'no stamp' : 'stale',
       });
@@ -1241,7 +1450,7 @@ button, select { font: inherit; color: inherit; }
       const holder = R.get(w, lockName).holder;
       yield S({
         title: `Instance ${holder.inst} is already reloading: do not wait for it`,
-        note: 'Try the lock once, without waiting. If it is taken, go another way.',
+        note: 'The refresh lock stops two servers rewriting the cache at once. It is tried once, never waited for: this server answers from PostgreSQL instead.',
         actor: I, method: 'tryLock(0, 10 s) == false → Optional.empty()', src: SRC.reload,
         redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → held by instance ${holder.inst}`],
         moves: [{ from: I, to: 'redis', label: 'LOCK?', kind: 'redis', back: 'busy' }],
@@ -1251,7 +1460,7 @@ button, select { font: inherit; color: inherit; }
     }
     yield S({
       title: 'Take the reload lock: only one instance reloads at a time',
-      note: 'It never waits, and the lock ends by itself after 10 s.',
+      note: 'So two servers never rewrite the cache at the same time. It is never waited for, and it ends by itself after 10 s.',
       actor: I, method: 'redisson.getLock(":reload").tryLock(0, 10 s, ms)', src: SRC.reload,
       redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → acquired`],
       moves: [{ from: I, to: 'redis', label: 'LOCK', kind: 'redis', back: 'ok' }],
@@ -1261,7 +1470,7 @@ button, select { font: inherit; color: inherit; }
       const rows = P.confirmedOn(w, date);
       yield S({
         title: `Read every reservation for ${T.shortDate(date)} from PostgreSQL`,
-        note: `${rows.length} rows. One read-only query.`,
+        note: `Redis has no complete, fresh copy, so copy the committed reservations from PostgreSQL, the source of truth. One read-only query: ${rows.length} rows.`,
         actor: I, method: 'reservations.findConfirmedOn(date)', src: SRC.reload,
         sql: [SQL.findConfirmedOn],
         moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: `${rows.length} rows` }],
@@ -1280,7 +1489,7 @@ button, select { font: inherit; color: inherit; }
       R.pexpireat(w, name, P.expiryOf(date));
       yield S({
         title: finalDay ? 'Write them into Redis, marked sold out' : 'Write them into Redis with a new reload stamp',
-        note: 'Entries are added or overwritten, never removed. The key expires 3 days after midnight UTC of that date.',
+        note: 'Entries are added or overwritten, never removed (reservations are never cancelled). The key expires 3 days after that date, 00:00 UTC.',
         actor: I, method: 'hash.putAll(fields); hash.expire(expiryOf(date))', src: SRC.reload,
         redis: [
           `HMSET ${name} (${rows.length * 2} s:/v: fields + complete=${w.t}${finalDay ? ' + final=1' : ''})`,
@@ -1322,7 +1531,7 @@ button, select { font: inherit; color: inherit; }
     if (memo && memo.date === date && w.t - memo.at < C.dbFallbackTtlMs) {
       yield S({
         title: `Reuse this instance's database answer from ${sec(w.t - memo.at)} ago`,
-        note: 'It is kept for 1 second, so a crowd of board requests costs one query per second per instance.',
+        note: 'Kept for 1 second, so a crowd of board requests costs at most one query per second on this instance.',
         actor: I, method: 'databaseFallback.isFreshFor(date)', src: SRC.dbFallback,
         focus: { mem: ['memo'] }, branch: 'd.fallback', result: 'memo', outcome: 'ok', ph: 'fallback', pr: 'reused',
       });
@@ -1332,7 +1541,7 @@ button, select { font: inherit; color: inherit; }
     inst.memo = { date, rows, at: w.t };
     yield S({
       title: 'Ask PostgreSQL directly: one query for all 80 spaces',
-      note: 'The answer is kept in this instance for 1 second.',
+      note: 'No usable copy in Redis right now. Instead of waiting or showing an old copy, read the board from PostgreSQL; this instance reuses the answer for 1 second.',
       actor: I, method: 'parkingSpaces.findOccupancy(date)  // memoised 1 s', src: SRC.dbFallback,
       sql: [SQL.findOccupancy],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: '80 rows' }],
@@ -1645,7 +1854,7 @@ button, select { font: inherit; color: inherit; }
     if (decided) return decided;
     yield S({
       title: 'Nothing committed decides this yet: compete for the space',
-      note: 'An empty cache entry means "unknown", not "free".',
+      note: 'No entry in Redis means "unknown", not "free". Only a PostgreSQL transaction can claim the space, so line up for its lock first.',
       actor: I, method: 'answerFromCommittedFacts(...) → Optional.empty()', src: SRC.committedFacts, branch: 'r.facts', result: 'compete', ph: 'cache', pr: 'undecided',
     });
     // 4. The space's queue.
@@ -1780,7 +1989,7 @@ button, select { font: inherit; color: inherit; }
         });
         return { id: held.reservationId, spaceId: sp, date, plate: owner.plate, priceCents: held.priceCents, replay: true };
       }
-      return yield* F.answerFromDatabase(w, req, date, ph);
+      return yield* F.answerFromDatabase(w, req, date, ph, 'car');
     }
     if (!facts.space) return null;
     const owner = inst.owners[veh];
@@ -1793,32 +2002,37 @@ button, select { font: inherit; color: inherit; }
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     yield S({
-      title: `Space ${sp} is taken (…${facts.space.plateSuffix}). But by this car? One read decides`,
-      note: '"This car has no reservation" is only known for a sold-out date.',
-      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'read', ph, pr: 'taken: whose?',
+      title: `Space ${sp} is already taken. No booking transaction needed.`,
+      note: 'Redis confirms the space is taken. PostgreSQL checks whether the vehicle already has another reservation to determine the correct business error.',
+      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'taken', ph, pr: 'taken: whose?',
     });
-    return yield* F.answerFromDatabase(w, req, date, ph);
+    return yield* F.answerFromDatabase(w, req, date, ph, 'space');
   };
 
-  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. */
-  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache') {
+  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. It reads only what the
+   *  cache does not hold (this car's owner and reservation that day), never the space again: a committed fact in the
+   *  cache never becomes false. `why`: 'space' (Redis says the space is taken) or 'car' (Redis says this car holds a
+   *  space, but this instance does not know the car's owner). */
+  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache', why = 'space') {
     const I = req.inst;
     const uid = req.user;
     const sp = req.spaceId;
     const st = P.dayStatus(w, req.vehicleId, date);
     yield S({
-      title: 'Read this car\'s owner and its reservation for that day',
-      note: st && st.reservationId == null ? 'The car has no reservation, so space ' + sp + ' belongs to someone else.' : null,
+      title: 'Check the vehicle\'s reservation status in PostgreSQL',
+      note: why === 'car'
+        ? 'Redis says this car already holds a space that day. This read adds the car\'s owner, to tell a repeat from someone else\'s car.'
+        : `Space ${sp} is not checked again: Redis already knows it is taken. This reads only the car: its owner and any reservation it has that day.`,
       actor: I, method: 'vehicles.findDayStatus(vehicleId, date)', src: SRC.fromDatabase,
       sql: [SQL.findDayStatus],
-      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
+      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', plain: 'Check vehicle\'s reservation status', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
       focus: { pg: ['reservations'] }, dt: NET.sql, ph, pr: '1 read',
     });
     if (!st) throw new BusinessError('VEHICLE_NOT_FOUND');
     W.rememberOwner(w, I, req.vehicleId, st.ownerId, st.plate);
     if (st.ownerId !== uid) throw new BusinessError('VEHICLE_NOT_FOUND');
     if (st.reservationId == null) {
-      yield S({ title: `Space ${sp} is someone else's: 409, and no transaction was run`, actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
+      yield S({ title: `This car has no reservation that day, so space ${sp} is someone else's: 409`, note: 'No booking transaction was run, and nothing was charged.', actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     if (st.reservationSpaceId !== sp || st.reservationUserId !== uid) {
@@ -1962,7 +2176,7 @@ button, select { font: inherit; color: inherit; }
     const k = R.get(w, name);
     yield S({
       title: `Take 1 of ${n} database permits: ${k.available} left for everyone`,
-      note: 'Caps how many reservation transactions run at once, across all instances.',
+      note: 'Caps how many reservation transactions run at once, across all instances, so scaling out does not overload PostgreSQL.',
       actor: I, method: 'semaphore.tryAcquire(3 s, 15 s, ms)', src: SRC.callWithPermit,
       redis: [`EVAL permit acquire ${name} (wait ≤ 3 s, lease 15 s)  → ${id}`, `  ZADD {${name}}:timeout ${w.t + C.permitLeaseMs} ${id}`],
       moves: [{ from: I, to: 'redis', label: 'PERMIT', kind: 'redis', back: 'granted' }],
@@ -2027,7 +2241,7 @@ button, select { font: inherit; color: inherit; }
       }
       yield S({
         title: id ? `Claim space ${sp}: row inserted` : `Claim space ${sp}: a committed row already holds it`,
-        note: id ? 'Not visible to anyone else until commit.' : 'ON CONFLICT DO NOTHING returns no row. The unique constraint decided.',
+        note: id ? 'Not visible to anyone else until commit.' : 'No row came back: a committed reservation already has this space, or this car, for that day (two unique rules). The next read tells which.',
         actor: I, method: 'reservations.insertIfFree(…)', src: SRC.book, sql: [SQL.insertIfFree],
         moves: [{ from: I, to: 'pg', label: 'INSERT', kind: 'sql', back: id ? `id ${id}` : '0 rows' }],
         focus: { tx: tx.id, pg: ['reservations'], constraints: id ? ['uk_reservations_space_date', 'uk_reservations_vehicle_date'] : [tx.conflict] },
@@ -2085,6 +2299,7 @@ button, select { font: inherit; color: inherit; }
     P.stmt(tx, 'select', 'SELECT reservations');
     yield S({
       title: existing ? 'Does this car already hold a reservation? Yes' : 'Does this car already hold a reservation? No: the space is someone else\'s',
+      note: 'The INSERT does not say which rule it hit. Reading this car\'s reservation decides the answer: a repeat of its own booking, another space (409), or none, so the space is taken (409).',
       actor: I, method: 'reservations.findByVehicleIdAndReservationDate(vehicleId, date)', src: SRC.replayOrReject, sql: [SQL.findByVehicleAndDate],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: existing ? `space ${existing.space_id}` : 'none' }],
       focus: { tx: tx.id, pg: ['reservations'] }, dt: NET.sql, ph: 'tx',
@@ -2523,8 +2738,8 @@ button, select { font: inherit; color: inherit; }
 
   /** GET /api/spaces (the 15 s board refresh) → dashboard → occupancy. The model's first caption ("15 seconds
    *  later…") follows on from the walkthrough's page load; here it gets a standalone one. Nothing else changes. */
-  function* boardFlow(w, r) {
-    const g2 = F.poll(w, r);
+  function* boardFlow(w, r, inner) {
+    const g2 = (inner || F.poll)(w, r);
     let v = g2.next();
     let first = true;
     while (!v.done) {
@@ -2541,6 +2756,8 @@ button, select { font: inherit; color: inherit; }
 
   const reserveSpec = (user, inst, spaceId, vehicleId, at, extra) => ({ req: req(user, inst, { spaceId, vehicleId, ...extra }), flow: reserveFlow, at });
   const boardSpec = (user, inst, at) => ({ req: req(user, inst), flow: boardFlow, at });
+  /** The walkthrough's own board specs, each request opened with the same standalone caption. */
+  const boardSpecsOf = (id, w) => PW.scenario(id).specs(w).map((sp) => ({ ...sp, flow: (ww, r) => boardFlow(ww, r, sp.flow) }));
 
   /** Every database permit held by other requests, for longer than the 3 s wait. */
   function fillPermits(w, ms) {
@@ -2587,13 +2804,13 @@ button, select { font: inherit; color: inherit; }
     id: 'instances', ch: '3a', group: 'adv', title: 'Three servers at once',
     blurb: 'Stale cache, three users on three servers: one refreshes, one asks PostgreSQL, one reads the new copy.',
     evidence: [I('One refresh lock per date; the others never wait for it'), SIM],
-    setup: () => base('instances'), specs: (w) => PW.scenario('instances').specs(w),
+    setup: () => base('instances'), specs: (w) => boardSpecsOf('instances', w),
   });
   L.push({
     id: 'soldout', ch: '3a', group: 'adv', title: 'Sold out: kept in server memory',
     blurb: 'All 80 spaces are taken. The answer can never change, so the server keeps it and later skips Redis.',
     evidence: [V('QueryCountIT: sold out = 0 statements'), V('ReservationCoordinationIT.soldOutDateIsTrustedOnlyWhenItsSnapshotIsComplete'), SIM],
-    setup: () => base('soldout'), specs: (w) => PW.scenario('soldout').specs(w),
+    setup: () => base('soldout'), specs: (w) => boardSpecsOf('soldout', w),
   });
   L.push({
     id: 'redisdown3a', ch: '3a', group: 'adv', title: 'Redis unavailable',
@@ -2731,6 +2948,498 @@ button, select { font: inherit; color: inherit; }
 })(globalThis);
 
 </script>
+<script>/* js/seq/chapters.js */
+/*
+ * Chapters 1 and 2 of the sequence page: short slide decks, played with the same controls as the diagrams.
+ *   1. Redis key design: why the four key families look the way they do.
+ *   2. Redis and PostgreSQL structures: how Alice's reservation of space 15 for $10 is stored.
+ * Plain text by default; elements with class "tk" appear only in the technical layer, "pl" only in plain mode.
+ * Every value comes from the model (the 3B "Successful reservation" scenario, run once, silently), so the numbers
+ * match 3B exactly. The facts were checked against the backend (develop), the Flyway migrations V1-V4,
+ * application.yaml, infra/gcp/deploy-cloud-run.ps1 and the Redisson 4.8.0 sources (see FIDELITY.md).
+ */
+(function (g) {
+  'use strict';
+  const PW = g.PW;
+  const R = PW.Redis;
+  const W = PW.World;
+  const T = PW.time;
+  const C = PW.C;
+  const money = PW.money;
+
+  const V = (text) => ({ kind: 'verified', text });
+  const I = (text) => ({ kind: 'impl', text });
+  const EX = { kind: 'example', text: 'Ids, times and values are from the 3B simulation of Alice\'s reservation (illustrative)' };
+
+  // ------------------------------------------------------------------------------------------- example data
+  let memo = null;
+  /** Alice reserves space 15 for $10: the model's own run, read once. */
+  function data() {
+    if (memo) return memo;
+    const sc = PW.seqScenario('success');
+    const w = sc.setup();
+    const w0 = PW.clone(w);
+    PW.runSilently(w, sc.specs(w));
+    const date = W.targetDate(w);
+    const hash = w.redis.keys[R.hashName(date)];
+    const res = w.pg.reservations.find((r) => r.space_id === 15 && r.reservation_date === date);
+    const veh = w.pg.vehicles.find((v) => v.id === res.vehicle_id);
+    const pay = w.pg.ledger.find((l) => l.reservation_id === res.id);
+    const n = C.permits[w.profile];
+    const t = w0.t;
+    const alice = W.person(1);
+    memo = {
+      date, t, n, alice, res, veh, pay,
+      day: `${Number(date.slice(8))} Dec`,
+      before: w0.pg.wallets.find((x) => x.user_id === 1).balance_cents,
+      after: w.pg.wallets.find((x) => x.user_id === 1).balance_cents,
+      hashName: R.hashName(date), lockName: R.lockName(date, 15), reloadName: R.reloadName(date), semName: R.semName(n),
+      s15: hash.fields['s:15'], v7: hash.fields[`v:${res.vehicle_id}`], complete: Number(hash.fields.complete),
+      fieldCount: Object.keys(hash.fields).length, expireAt: hash.expireAt,
+      taken: Object.keys(hash.fields).filter((f) => f.startsWith('s:')).length,
+      owner: (label, inst, id) => PW.SeqState.owner({ label, inst, id }),
+    };
+    return memo;
+  }
+  const clock = (t) => T.clock(t);
+  const expiry = (d) => `${Number(T.plusDays(d.date, 3).slice(8))} Dec, 00:00 UTC`;
+
+  // ------------------------------------------------------------------------------------------- small parts
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  /** A key drawn as its parts, each named underneath. parts: [[text, role, name]] */
+  const keyline = (parts, big) => `<div class="keyline${big ? ' big' : ''}">${parts.map(([t, role, name]) =>
+    `<span class="seg seg-${role}"><code>${esc(t)}</code><small>${esc(name)}</small></span>`).join('')}</div>`;
+  const KEYS = (d) => ({
+    cache: [['parking:', 'app', 'app'], ['reservations:', 'what', 'what'], [d.date, 'day', 'which day']],
+    lock: [['parking:', 'app', 'app'], ['lock:', 'what', 'what'], [`${d.date}:`, 'day', 'which day'], ['15', 'space', 'which space']],
+    reload: [['parking:', 'app', 'app'], ['reservations:', 'what', 'what'], [`${d.date}:`, 'day', 'which day'], ['reload', 'role', 'its job']],
+    sem: [['parking:', 'app', 'app'], ['permits:', 'what', 'what'], ['reservation:', 'what', 'for what'], [String(d.n), 'size', 'how many']],
+  });
+  /** The fact card on the right: [label, value, technical?] */
+  const facts = (rows) => `<dl class="facts">${rows.map(([k, v, tk]) => `<div class="${tk ? 'tk' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const who = (u, text) => `<span class="tok u${u}">${esc(text)}</span>`;
+  const bullets = (list) => `<ul class="why">${list.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  /** A Redis structure: name, type, then field / value rows (value parts can be explained underneath). */
+  const rstruct = (o) => `<section class="rs">
+      <header><span class="rs-name">${o.title}</span><span class="type">${o.type}</span>${o.ttl ? `<span class="ttl">${o.ttl}</span>` : ''}</header>
+      <div class="rs-key tk"><code>${esc(o.key)}</code></div>
+      ${o.rows ? `<table class="rt">${o.rows.map(([f, v, ex]) => `<tr><th><code>${esc(f)}</code></th><td><code>${esc(v)}</code>${ex ? `<div class="ex">${ex}</div>` : ''}</td></tr>`).join('')}</table>` : ''}
+      ${o.body || ''}
+      ${o.why ? `<p class="rs-why">${o.why}</p>` : ''}
+    </section>`;
+  /** A value split into coloured parts that match their source columns. */
+  const parts = (list) => `<span class="vparts">${list.map(([t, c, name]) => `<span class="vp c${c}"><code>${esc(t)}</code><small>${esc(name)}</small></span>`).join('<code class="colon">:</code>')}</span>`;
+
+  // ------------------------------------------------------------------------------------------- chapter 1
+  const keyDesign = {
+    id: 'keys', ch: '1', title: 'Redis key design',
+    slides: [
+      {
+        id: 'families', menu: '1. Four key families',
+        title: 'Four Redis key families, one naming rule',
+        note: 'Every key starts with "parking" and says what it holds; per-day keys also name the day. Separate keys keep each job independent, and each one ends on its own schedule.',
+        evidence: [I('Key names: ReservationStateCache, SpaceLocks, DbPermits (develop)'), EX],
+        render(d) {
+          const K = KEYS(d);
+          const row = (k, name, what, life) => `<div class="fam"><div class="fam-k">${keyline(K[k])}</div><div class="fam-t"><b>${name}</b><span>${what}</span></div><div class="life">${life}</div></div>`;
+          return `<div class="one">
+            <div class="fams">
+              ${row('cache', 'Reservation cache', 'Who holds which space on that day', `kept until ${expiry(d)}`)}
+              ${row('lock', 'Space lock', 'One request at a time for space 15', 'freed at unlock · 20 s lease')}
+              ${row('reload', 'Reload lock', 'One server at a time rebuilds the cache', 'freed at unlock · 10 s lease')}
+              ${row('sem', 'Reservation permits', `At most ${d.n} booking transactions at once`, 'no expiry · each permit 15 s')}
+            </div>
+            <p class="foot pl">The first is a <b>copy of data</b> from PostgreSQL. The other three only <b>coordinate</b> requests: they hold no reservation data.</p>
+            <p class="foot tk">Types: cache = HASH · space lock = Redisson fair lock (HASH + LIST + ZSET + one channel per waiter) · reload lock = Redisson lock (HASH) · permits = Redisson expirable semaphore (STRING + ZSET + channel). Built in ReservationStateCache.java:69/247, SpaceLocks.java:85, DbPermits.java:124.</p>
+          </div>`;
+        },
+      },
+      {
+        id: 'cache', menu: '2. Reservation cache: by date',
+        title: 'Reservations are grouped by date',
+        note: 'The 8 PM competition is always for one day. One hash per day holds what that day\'s requests need, and the whole day expires together.',
+        evidence: [I('ReservationStateCache.java:52-60 (fields), 173 (HMGET), 219 (HGETALL), 342-351 (fresh), 416-418 (expiry)'), V('QueryCountIT: board from the cache = 0 statements'), EX],
+        render(d) {
+          const K = KEYS(d);
+          const prev = T.plusDays(d.date, -1);
+          const next = T.plusDays(d.date, 1);
+          return `<div class="two">
+            <div class="pic">
+              ${keyline(K.cache, true)}
+              <div class="days">
+                <div class="daybox dim"><b>${Number(prev.slice(8))} Dec</b><span>yesterday's competition: its own key</span></div>
+                <div class="daybox on"><b>${d.day}</b><span>tomorrow: being reserved now</span>
+                  <code>s:15 → car 7 · Alice · …345</code><code>v:7 → space 15 · Alice · $10</code><code class="more">+ ${d.taken - 1} more spaces, and a "complete" stamp</code></div>
+                <div class="daybox dim"><b>${Number(next.slice(8))} Dec</b><span>no key until its day is reserved</span></div>
+              </div>
+              ${bullets([
+                '<b>One read answers both questions</b> for a reservation: is space 15 taken, and does this car already have a space that day?',
+                '<b>One read draws the board</b>: the whole day\'s hash.',
+                `<b>The day ends together</b>: the key expires ${expiry(d)}, three days after the day.`,
+              ])}
+            </div>
+            ${facts([
+              ['Holds', 'Committed reservations only, written after the commit'],
+              ['Expires', `${expiry(d)} (the date + 3 days)`],
+              ['Refresh', 'No timer. A board request that finds the copy missing or older than 60 s rebuilds it from PostgreSQL'],
+              ['Invalidation', 'Never needed: reservations are never cancelled and cars never change owner, so a stored fact stays true'],
+              ['Missing entry', 'Means "unknown", never "free": the request goes on to the lock and PostgreSQL'],
+              ['Commands', 'HMGET key s:15 v:7 final · HGETALL key · HMSET + PEXPIREAT after a commit or a reload', true],
+              ['Other rebuilds', 'When the hash reaches 2 × 80 fields, and after PostgreSQL refuses a space the cache had missed', true],
+            ])}
+          </div>`;
+        },
+      },
+      {
+        id: 'lock', menu: '3. Space lock: one per space',
+        title: 'Each parking space has its own lock',
+        note: 'Only requests for the same space wait for each other. Requests for different spaces run side by side.',
+        evidence: [V('ConcurrencyControlIT.spaceLockGrantsWaitersInArrivalOrderAcrossInstances'), V('ConcurrencyControlIT.lockWaitIsBoundedAndATimedOutWaiterLeavesTheQueue'), I('SpaceLocks.java:20-33, 85-94; application.yaml:82-83'), EX],
+        render(d) {
+          const K = KEYS(d);
+          return `<div class="two">
+            <div class="pic">
+              ${keyline(K.lock, true)}
+              <div class="cmp">
+                <div class="cmp-col dim"><h4>If one lock covered every space</h4>
+                  <div class="lane"><span class="lane-n">all</span>${who(1, 'Alice · 15')}${who(2, 'Bob · 16')}${who(3, 'Carol · 15')}${who(4, 'Dan · 42')}</div>
+                  <p>Bob and Dan would wait for requests about other spaces.</p></div>
+                <div class="cmp-col on"><h4>One lock per space and day</h4>
+                  <div class="lane"><span class="lane-n">15</span>${who(1, 'Alice')}<i class="then">then</i>${who(3, 'Carol')}</div>
+                  <div class="lane"><span class="lane-n">16</span>${who(2, 'Bob')}</div>
+                  <div class="lane"><span class="lane-n">42</span>${who(4, 'Dan')}</div>
+                  <p>Three spaces, three lines, at the same time.</p></div>
+              </div>
+              ${bullets([
+                '<b>First come, first served</b>: the line follows the order in which requests reached Redis.',
+                '<b>Waits at most 10 s</b>, then answers 503 "try again". Nothing was written.',
+                '<b>A 20 s lease</b> frees the lock if a server crashes. It frees the lock, never the space: PostgreSQL still decides.',
+              ])}
+            </div>
+            ${facts([
+              ['Protects', 'One space: only one request at a time checks and books it'],
+              ['Why the date', 'Tomorrow\'s competition never meets another day\'s'],
+              ['Lifetime', 'Deleted at unlock; the 20 s lease ends it if the holder crashes'],
+              ['Redisson call', 'getFairLock(name).tryLock(10 s wait, 20 s lease)', true],
+              ['Also in Redis', 'redisson_lock_queue:{name} LIST · redisson_lock_timeout:{name} ZSET · one wake-up channel per waiter', true],
+            ])}
+          </div>`;
+        },
+      },
+      {
+        id: 'reload', menu: '4. Reload lock: one rebuild',
+        title: 'Only one server rebuilds the cache at a time',
+        note: 'The reload lock stops two servers rewriting the same cache at once. It does not stop reads: a server that finds it taken reads the board from PostgreSQL itself.',
+        evidence: [I('ReservationStateCache.reload: tryLock(0, 10 s) (java:247, 398-405); databaseOccupancy 1 s memo (379-396)'), EX],
+        render(d) {
+          const K = KEYS(d);
+          return `<div class="two">
+            <div class="pic">
+              ${keyline(K.reload, true)}
+              <p class="lead">The cache for ${d.day} is older than 60 s. Three servers get a board request at the same moment.</p>
+              <div class="servers">
+                <div class="srv on"><b>Server A</b><span class="ok">takes the reload lock</span><ol><li>reads every reservation from PostgreSQL</li><li>rewrites the cache</li><li>releases the lock</li></ol></div>
+                <div class="srv"><b>Server B</b><span class="warn">lock taken: does not wait</span><ol><li>reads the board from PostgreSQL</li><li>reuses that answer for 1 s</li></ol></div>
+                <div class="srv"><b>Server C</b><span class="warn">lock taken: does not wait</span><ol><li>reads the board from PostgreSQL</li><li>reuses that answer for 1 s</li></ol></div>
+              </div>
+              ${bullets([
+                '<b>One writer</b>: two servers never rewrite the same cache at the same time.',
+                '<b>Nobody waits</b> for the lock: the board answer is never delayed by another server\'s rebuild.',
+                '<b>The next requests</b> read the fresh cache, with no database query.',
+              ])}
+            </div>
+            ${facts([
+              ['Protects', 'The cache rebuild, not PostgreSQL reads'],
+              ['Wait', 'None: tried once'],
+              ['Lifetime', 'Deleted at unlock; a 10 s lease ends it if the server crashes'],
+              ['Key', d.reloadName, true],
+              ['Redisson call', 'getLock(name).tryLock(0 s wait, 10 s lease)', true],
+              ['Fallback query', 'parkingSpaces.findOccupancy(date), kept 1 s per instance', true],
+            ])}
+          </div>`;
+        },
+      },
+      {
+        id: 'sem', menu: '5. Permits: shared by all',
+        title: 'All servers share one permit pool',
+        note: `At most ${d0().n} reservation transactions run at once, however many servers Cloud Run starts. A limit per server would grow with every new server.`,
+        evidence: [I('DbPermits.java:1-24 (why), 124-126 (name), 134 (tryAcquire 3 s / 15 s); deploy-cloud-run.ps1: 10 permits, pool 10, max 10 instances'), EX],
+        render(d) {
+          const K = KEYS(d);
+          const slots = (used) => `<div class="pslots">${Array.from({ length: d.n }, (_, i) => `<i class="${i < used.length ? `u${used[i]}` : ''}"></i>`).join('')}</div>`;
+          return `<div class="two">
+            <div class="pic">
+              ${keyline(K.sem, true)}
+              <div class="pool"><span>One pool in Redis, used by every server:</span>${slots(['A', 'A', 'B', 'C'])}<small>${d.n - 4} of ${d.n} free · <em class="sa">A</em> <em class="sb">B</em> <em class="sc">C</em> = the server holding the permit</small></div>
+              <table class="scale">
+                <tr><th>Servers running</th><td>1</td><td>3</td><td>10</td></tr>
+                <tr class="dim"><th>If each server had its own ${d.n}</th><td>${d.n}</td><td>${3 * d.n}</td><td>${10 * d.n}</td></tr>
+                <tr class="on"><th>One shared pool</th><td>${d.n}</td><td>${d.n}</td><td>${d.n}</td></tr>
+              </table>
+              <p class="cap">Booking transactions that may run at the same time. Cloud Run can start up to 10 servers.</p>
+            </div>
+            ${facts([
+              ['Protects', 'PostgreSQL from too many booking transactions at once'],
+              ['Size', `${d.n} on GCP (4 by default). The size is in the name, so a new size starts a new pool`],
+              ['Wait', 'Up to 3 s for a permit, then 503 "try again"'],
+              ['Lifetime', 'The key never expires. Each permit ends 15 s after it was taken, so a crashed server cannot keep one'],
+              ['Redisson call', 'getPermitExpirableSemaphore(name).tryAcquire(3 s wait, 15 s lease); tryRelease(id)', true],
+              ['Soft lease', 'A transaction still running after 15 s lets one more start; each server\'s connection pool stays the hard limit', true],
+            ])}
+          </div>`;
+        },
+      },
+    ],
+  };
+  /** Values needed while the slide list is built (the permit count). */
+  function d0() {
+    return { n: C.permits.gcp };
+  }
+
+  // ------------------------------------------------------------------------------------------- chapter 2
+  const structures = {
+    id: 'structures', ch: '2', title: 'Redis and PostgreSQL structures',
+    slides: [
+      {
+        id: 'rcache', menu: '1. Redis: the reservation',
+        title: 'Redis: Alice\'s reservation in the cache',
+        note: 'After Alice\'s transaction commits, two fields are written together: one answers "who has space 15?", the other "does car 7 have a space?".',
+        evidence: [I('ReservationStateCache.java:52-60, 116-118, 137-139, 193-199'), EX],
+        render(d) {
+          return `<div class="two">
+            <div class="pic">
+              ${rstruct({
+                title: `Reservation cache for ${d.day}`, type: 'HASH', ttl: `expires ${expiry(d)}`, key: d.hashName,
+                rows: [
+                  ['s:15', d.s15, `${parts([['7', 1, 'car id'], ['1', 2, 'Alice (user id)'], ['345', 3, 'last 3 of plate']])}`],
+                  ['v:7', d.v7, `${parts([['15', 4, 'space'], ['1', 2, 'Alice (user id)'], [String(d.res.id), 5, 'reservation id'], ['1000', 6, '$10.00 in cents']])}`],
+                  ['complete', String(d.complete), `<span class="plain-ex">time of the last full copy from PostgreSQL (${clock(d.complete)})</span>`],
+                  ['…', `${d.fieldCount - 3} more fields`, `<span class="plain-ex">the other ${d.taken - 1} reservations of that day, two fields each</span>`],
+                ],
+              })}
+              <p class="foot">No <code>final</code> field yet: it is added only when all 80 spaces are taken. The full plate is never stored.</p>
+            </div>
+            <div class="side">
+              <h4>Why a hash</h4>
+              ${bullets([
+                '<b>One key per day</b>: everything about that day in one place.',
+                '<b>Several fields in one read</b>: a reservation checks s:15 and v:7 together.',
+                '<b>One expiry</b> for the whole day.',
+              ])}
+              <div class="tk code-box">HMSET ${esc(d.hashName)} s:15 "${d.s15}" v:7 "${d.v7}"<br>PEXPIREAT ${esc(d.hashName)} ${d.expireAt}<br>HMGET ${esc(d.hashName)} s:15 v:7 final</div>
+            </div>
+          </div>`;
+        },
+      },
+      {
+        id: 'rlock', menu: '2. Redis: lock and waiting line',
+        title: 'Redis: the lock and the waiting line',
+        note: 'Alice\'s request holds space 15\'s lock; Bob and Carol wait. Redisson keeps this in three small structures, and wakes the next in line with a message.',
+        evidence: [I('Redisson 4.8.0 RedissonFairLock.java:53-61, 138-139, 188-280 (sources jar)'), V('ConcurrencyControlIT.spaceLockGrantsWaitersInArrivalOrderAcrossInstances'), EX],
+        render(d) {
+          const lease = d.t + C.lockLeaseMs;
+          const bob = lease + C.lockWaitMs;
+          const carol = bob + C.lockWaitMs;
+          const A = d.owner('Alice', 'A', 'r1');
+          const B = d.owner('Bob', 'B', 'r2');
+          const Cc = d.owner('Carol', 'C', 'r3');
+          return `<div class="grid4">
+            ${rstruct({
+              title: 'The lock', type: 'HASH', ttl: 'lease 20 s', key: d.lockName,
+              rows: [[A, '1', `<span class="plain-ex">${who(1, 'Alice\'s request')} holds it, once</span>`]],
+              why: 'A hash counts how many times the same request took the lock (re-entry). The lease removes the key if the server dies.',
+            })}
+            ${rstruct({
+              title: 'The waiting line', type: 'LIST', key: `redisson_lock_queue:{${d.lockName}}`,
+              body: `<div class="queue"><span class="qend">front</span>${who(2, 'Bob')}<i>→</i>${who(3, 'Carol')}<span class="qend">back</span></div><div class="tk mono-list">1) "${B}"<br>2) "${Cc}"</div>`,
+              why: 'A list keeps arrival order: new waiters join at the back, the front goes next.',
+            })}
+            ${rstruct({
+              title: 'Wait deadlines', type: 'ZSET', key: `redisson_lock_timeout:{${d.lockName}}`,
+              rows: [[`Bob`, clock(bob), `<span class="plain-ex">lock lease end + 10 s</span>`], [`Carol`, clock(carol), `<span class="plain-ex">Bob's deadline + 10 s</span>`]],
+              body: `<div class="tk mono-list">"${B}" → ${bob}<br>"${Cc}" → ${carol}</div>`,
+              why: 'Sorted by time. A waiter whose server died is dropped when its deadline passes; when the lock is taken, everyone\'s deadline moves 10 s earlier.',
+            })}
+            ${rstruct({
+              title: 'Wake-up message', type: 'PUB/SUB', key: `redisson_lock__channel:{${d.lockName}}:${B}`,
+              body: `<div class="wake">${who(1, 'Alice')} unlocks <i>→</i> message to <b>Bob's own channel</b> <i>→</i> ${who(2, 'Bob')} takes the lock</div>`,
+              why: 'One channel per waiter, so only the next in line wakes up. Nobody polls Redis.',
+            })}
+          </div>`;
+        },
+      },
+      {
+        id: 'rsem', menu: '3. Redis: permits',
+        title: 'Redis: the database permits',
+        note: `One shared counter says how many booking transactions may still start. Each permit taken is listed with the time it ends.`,
+        evidence: [I('Redisson 4.8.0 RedissonPermitExpirableSemaphore.java:54-56, 383-401, 612-630; DbPermits.java:86-102, 134'), EX],
+        render(d) {
+          const pid = 'e3b0c4429f8a41d2b7e6a1f0c35d9b87';
+          const ends = d.t + C.permitLeaseMs;
+          return `<div class="two">
+            <div class="pic grid2">
+              ${rstruct({
+                title: 'Permits left', type: 'STRING', ttl: 'no expiry', key: d.semName,
+                body: `<div class="left-count"><b>${d.n - 1}</b><span>of ${d.n} free while Alice's transaction runs</span></div><div class="pslots">${Array.from({ length: d.n }, (_, i) => `<i class="${i === 0 ? 'uA' : ''}"></i>`).join('')}</div>`,
+                why: 'One number for every server. Taking a permit subtracts 1, giving it back adds 1, in one atomic step.',
+              })}
+              ${rstruct({
+                title: 'Permits taken', type: 'ZSET', key: `{${d.semName}}:timeout`,
+                rows: [['Alice\'s permit', `ends ${clock(ends)}`, '<span class="plain-ex">15 s after it was taken</span>']],
+                body: `<div class="tk mono-list">"${pid}" → ${ends}<br>(16 random bytes; id illustrative)</div>`,
+                why: 'Sorted by end time. The next request first returns any permit whose time has passed, so a crashed server cannot keep one.',
+              })}
+            </div>
+            <div class="side">
+              <h4>When Alice is done</h4>
+              ${bullets([
+                '<b>Released</b> right after the transaction: the count goes back to 10.',
+                '<b>A message</b> on the pool\'s channel tells waiting servers to try again.',
+                '<b>No permit within 3 s</b>: the request answers 503 "try again", before touching PostgreSQL.',
+              ])}
+              <div class="tk code-box">channel: redisson_sc:{${esc(d.semName)}}<br>acquire: zrangebyscore … 0..now → zrem + incrby (return ended permits); decrby 1; zadd now+15000 id<br>release: zrem id → incrby 1; publish</div>
+            </div>
+          </div>`;
+        },
+      },
+      {
+        id: 'er', menu: '4. PostgreSQL: the tables',
+        title: 'PostgreSQL: the tables and how they connect',
+        note: 'Six tables. A reservation links a user, a car and a space for one date; the wallet and the payment records hold the money.',
+        evidence: [I('Flyway V1__schema.sql, V3__deposit_idempotency_key.sql, V4__entity_id_and_version.sql')],
+        render() {
+          const t = (id, name, cols, more) => `<section class="ert" id="er-${id}" data-ov="1"><h4>${name}</h4><ul class="pl">${cols.map((c) => `<li>${c}</li>`).join('')}</ul><ul class="tk">${more.map((c) => `<li>${c}</li>`).join('')}</ul></section>`;
+          const pk = (c) => `<b class="pk">${c}</b>`;
+          const fk = (c, to) => `<span class="fk">${c}</span> <small>→ ${to}</small>`;
+          return `<div class="er" id="er">
+            <svg class="er-links" aria-hidden="true"></svg>
+            ${t('vehicles', 'vehicles', [pk('id'), fk('user_id', 'users'), 'plate <small>unique</small>'],
+              [pk('id') + ' bigserial', 'user_id bigint → users', 'plate varchar(20) UNIQUE', 'created_at, version', 'idx_vehicles_user_id'])}
+            ${t('users', 'users', [pk('id'), 'username <small>unique</small>'],
+              [pk('id') + ' bigserial', 'username varchar(50) UNIQUE', 'password_cipher text', 'created_at, version'])}
+            ${t('wallets', 'wallets', [pk('id'), fk('user_id', 'users'), 'balance_cents <small>≥ 0</small>'],
+              [pk('id') + ' bigserial', 'user_id bigint → users, UNIQUE', 'balance_cents bigint, CHECK ≥ 0', 'updated_at, version'])}
+            ${t('spaces', 'parking_spaces', [pk('id') + ' <small>1 to 80</small>'],
+              [pk('id') + ' bigint identity (seeded 1-80)', 'version'])}
+            ${t('reservations', 'reservations', [pk('id'), fk('space_id', 'parking_spaces'), fk('vehicle_id', 'vehicles'), fk('user_id', 'users'), 'reservation_date', 'price_cents'],
+              [pk('id') + ' bigserial', 'space_id bigint → parking_spaces', 'vehicle_id bigint → vehicles', 'user_id bigint → users', 'reservation_date date', 'price_cents bigint', 'created_at, version', 'UNIQUE (space_id, reservation_date)', 'UNIQUE (vehicle_id, reservation_date)', 'idx_reservations_user_id'])}
+            ${t('ledger', 'wallet_transactions', [pk('id'), fk('user_id', 'users'), 'type <small>DEPOSIT or RESERVATION</small>', 'amount_cents', fk('reservation_id', 'reservations')],
+              [pk('id') + ' bigserial', 'user_id bigint → users', 'type varchar(20) CHECK', 'amount_cents bigint', 'reservation_id bigint → reservations (null for deposits)', 'idempotency_key uuid, UNIQUE (user_id, key)', 'created_at, version', 'idx_wallet_transactions_user_id'])}
+            <span class="erl" data-a="users" data-b="vehicles" data-ov="1">1 user · many cars</span>
+            <span class="erl" data-a="users" data-b="wallets" data-ov="1">1 user · 1 wallet</span>
+            <span class="erl" data-a="users" data-b="reservations" data-ov="1">1 user · many</span>
+            <span class="erl" data-a="vehicles" data-b="reservations" data-ov="1">1 car · 1 per date</span>
+            <span class="erl" data-a="spaces" data-b="reservations" data-ov="1">1 space · 1 per date</span>
+            <span class="erl" data-a="reservations" data-b="ledger" data-ov="1">1 reservation<br>1 payment</span>
+            <span class="erl" data-a="users" data-b="ledger" data-ov="1">1 user · many records</span>
+          </div>`;
+        },
+        after: drawLinks,
+      },
+      {
+        id: 'rows', menu: '5. PostgreSQL: rows and guards',
+        title: 'PostgreSQL: Alice\'s reservation and its guards',
+        note: 'One transaction writes the reservation, takes $10 and records the payment. Database rules make a double booking or a negative balance impossible.',
+        evidence: [V('ReservationConcurrencyIT.failedReservationsRollBackCompletely'), V('QueryCountIT.reservationIssuesOnlyTheStatementsItNeeds (4 statements)'), I('ReservationBookingService.java:61-110; ReservationRepository.java:33-40; WalletRepository.java:46-51; V1__schema.sql:26, 42-43'), EX],
+        render(d) {
+          return `<div class="two">
+            <div class="pic">
+              <div class="txbox"><div class="txl">BEGIN</div>
+                <div class="row-card"><h4>reservations <small>new row</small></h4><p>id <b>${d.res.id}</b> · space <b>15</b> · car <b>7</b> (${d.veh.plate}) · Alice · <b>${d.date}</b> · <b>${money(d.res.price_cents)}</b></p><code class="tk">INSERT … ON CONFLICT DO NOTHING RETURNING id → ${d.res.id}</code></div>
+                <div class="row-card"><h4>wallets <small>Alice's row</small></h4><p>balance <b>${money(d.before)}</b> → <b>${money(d.after)}</b></p><code class="tk">UPDATE wallets SET balance_cents = balance_cents - 1000 WHERE user_id = 1 AND balance_cents &gt;= 1000 → 1 row</code></div>
+                <div class="row-card"><h4>wallet_transactions <small>new row</small></h4><p>id <b>${d.pay.id}</b> · Alice · RESERVATION · <b>−${money(-d.pay.amount_cents)}</b> · for reservation <b>${d.pay.reservation_id}</b></p><code class="tk">INSERT INTO wallet_transactions (user_id, type, amount_cents, reservation_id) …</code></div>
+              <div class="txl">COMMIT <span>all three, or none</span></div></div>
+            </div>
+            <div class="side">
+              <h4>What protects it</h4>
+              <ol class="guards">
+                <li><b>One booking per space per day</b><span>unique rule on (space, date)</span><code class="tk">uk_reservations_space_date</code></li>
+                <li><b>One space per car per day</b><span>unique rule on (car, date)</span><code class="tk">uk_reservations_vehicle_date</code></li>
+                <li><b>No negative balance</b><span>take $10 only where the balance is at least $10; a check keeps it ≥ 0</span><code class="tk">ck_wallets_balance_non_negative</code></li>
+                <li><b>All or nothing</b><span>any failure rolls back all three writes</span></li>
+              </ol>
+              <p class="foot">If the insert conflicts, no row comes back. That can be either unique rule, so one read of the car's reservation tells which: a repeat of its own booking, or 409.</p>
+            </div>
+          </div>`;
+        },
+      },
+      {
+        id: 'both', menu: '6. How the two relate',
+        title: 'PostgreSQL decides; Redis remembers and coordinates',
+        note: 'Alice\'s committed row is the truth. Redis keeps a copy of it for fast answers, and coordinates requests that arrive at the same moment.',
+        evidence: [I('ReservationStateCache javadoc (java:40-66); ReservationService.java:104-140, 164-222'), V('RedisUnavailableIT.reservationsFailClosedWithoutTouchingPostgreSqlWhileDepositsKeepWorking'), V('ReservationCoordinationIT.lostCacheWriteIsRepairedFromPostgreSql'), EX],
+        render(d) {
+          const col = (name, val, c) => `<span class="pgc c${c}"><small>${name}</small><code>${esc(val)}</code></span>`;
+          return `<div class="two">
+            <div class="pic">
+              <div class="map">
+                <div class="map-pg"><h4>PostgreSQL · reservations</h4><div class="pgrow">${col('id', d.res.id, 5)}${col('space_id', 15, 4)}${col('vehicle_id', 7, 1)}${col('user_id', 1, 2)}${col('date', d.date, 7)}${col('price_cents', 1000, 6)}${col('plate (vehicles)', d.veh.plate, 3)}</div></div>
+                <div class="map-arrow">copied after the commit ↓</div>
+                <div class="map-redis"><h4>Redis · ${esc(d.hashName)}</h4>
+                  <div class="mrow"><code class="f">s:15</code>${parts([['7', 1, 'vehicle_id'], ['1', 2, 'user_id'], ['345', 3, 'end of plate']])}</div>
+                  <div class="mrow"><code class="f">v:7</code>${parts([['15', 4, 'space_id'], ['1', 2, 'user_id'], [String(d.res.id), 5, 'id'], ['1000', 6, 'price_cents']])}</div>
+                  <p class="cap">The date is in the key name.</p></div>
+              </div>
+            </div>
+            <div class="side roles">
+              <div class="role pg"><h4>PostgreSQL: the source of truth</h4><p><b>Decides</b> with unique rules, the balance check and transactions.</p><p><b>Keeps</b> every reservation and payment, for good.</p></div>
+              <div class="role rd"><h4>Redis: speed and coordination</h4><p><b>Remembers</b> a copy of committed reservations, so most answers need no database query.</p><p><b>Coordinates</b> requests with locks and permits.</p></div>
+              <div class="role lost"><h4>If Redis loses its data</h4><p>Nothing is lost: the copy is rebuilt from PostgreSQL. While Redis is down, the board reads PostgreSQL and reservations answer 503 "try again".</p></div>
+            </div>
+          </div>`;
+        },
+      },
+    ],
+  };
+
+  /** ER diagram: a line between related tables, its label at the middle (positions are read after layout). */
+  function drawLinks(el) {
+    const box = el.querySelector('#er');
+    if (!box) return;
+    const svg = box.querySelector('.er-links');
+    svg.innerHTML = '';
+    svg.setAttribute('width', box.clientWidth);
+    svg.setAttribute('height', box.clientHeight);
+    const rect = (id) => {
+      const e = box.querySelector(`#er-${id}`);
+      return { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight };
+    };
+    /** Where the segment from the box centre towards (tx, ty) leaves the box. */
+    const edge = (r, tx, ty) => {
+      const cx = r.x + r.w / 2;
+      const cy = r.y + r.h / 2;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const s = Math.min(dx ? r.w / 2 / Math.abs(dx) : Infinity, dy ? r.h / 2 / Math.abs(dy) : Infinity);
+      return [cx + dx * s, cy + dy * s];
+    };
+    for (const l of box.querySelectorAll('.erl')) {
+      const a = rect(l.dataset.a);
+      const b = rect(l.dataset.b);
+      const [x1, y1] = edge(a, b.x + b.w / 2, b.y + b.h / 2);
+      const [x2, y2] = edge(b, a.x + a.w / 2, a.y + a.h / 2);
+      const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) ln.setAttribute(k, v);
+      svg.append(ln);
+      for (const [x, y] of [[x1, y1], [x2, y2]]) {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x);
+        c.setAttribute('cy', y);
+        c.setAttribute('r', 5);
+        svg.append(c);
+      }
+      l.style.left = `${(x1 + x2) / 2 - l.offsetWidth / 2 + Number(l.dataset.dx || 0)}px`;
+      l.style.top = `${(y1 + y2) / 2 - l.offsetHeight / 2 + Number(l.dataset.dy || 0)}px`;
+    }
+  }
+
+  const CHAPTERS = [keyDesign, structures];
+  PW.SeqChapters = CHAPTERS;
+  PW.seqChapter = (id) => CHAPTERS.find((c) => c.id === id);
+  PW.seqChapterData = data;
+})(globalThis);
+
+</script>
 <script>/* js/seq/diagram.js */
 /*
  * Sequence diagram (UML style): participants, lifelines, activation bars, call and reply arrows, one row per step.
@@ -2805,20 +3514,51 @@ button, select { font: inherit; color: inherit; }
     const map = { acquired: 'you hold it', queued: 'wait in line', granted: 'granted', busy: 'busy (someone else)', OK: 'saved', ok: m.label === 'COMMIT' ? 'saved for good' : 'done', 'owner ok': 'yes', empty: 'nothing there', none: 'none' };
     return map[b] || b;
   }
-  function cut(text, n) {
-    const t = String(text || '');
-    const c = t.indexOf(':');
-    if (c >= 4 && c <= n) return t.slice(0, c);
-    return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+  /** The full text of a self-note (never shortened): the plain sentence, or the Java call without its comment. */
+  const selfLabel = (s, tech) => String(tech ? (s.method || s.title).replace(/\s+\/\/.*$/, '') : s.say || s.title);
+
+  // ---- text measuring and wrapping (a label is wrapped onto more lines, never cut)
+  let canvas = null;
+  function measure(text, font) {
+    canvas = canvas || document.createElement('canvas').getContext('2d');
+    canvas.font = font;
+    return canvas.measureText(text).width;
   }
-  const selfLabel = (s, tech) => (tech ? cut((s.method || s.title).replace(/\s+\/\/.*$/, '').replace(/\(.*?\)/g, '()'), 34) : cut(s.say || s.title, 36));
+  /** The widest state a label can take: the current row (bold, larger). */
+  function labelFont(tech) {
+    const css = getComputedStyle(document.documentElement);
+    return tech ? `700 19px ${css.getPropertyValue('--mono')}` : `700 23px ${css.getPropertyValue('--display')}`;
+  }
+  /** Greedy word wrap into lines no wider than maxW; a word longer than a line is split (code has long words). */
+  function wrap(text, maxW, font) {
+    const lines = [];
+    let line = '';
+    const push = (word) => {
+      const next = line ? `${line} ${word}` : word;
+      if (measure(next, font) <= maxW) { line = next; return; }
+      if (line) lines.push(line);
+      line = '';
+      if (measure(word, font) <= maxW) { line = word; return; }
+      let part = '';
+      for (const ch of word) {
+        if (measure(part + ch, font) > maxW && part) { lines.push(part); part = ''; }
+        part += ch;
+      }
+      line = part;
+    };
+    for (const word of String(text).split(/\s+/).filter(Boolean)) push(word);
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+  const LINE = 27;
 
   // ------------------------------------------------------------------------------------------- layout
-  function layout(steps, dk) {
+  function layout(steps, dk, selfs) {
     let y = 30;
-    return steps.map((s) => {
+    return steps.map((s, i) => {
       const moves = s.moves || [];
-      const hgt = moves.length ? dk * (ROW + (moves.some((m) => m.back) ? BACK : 0) + (moves.length - 1) * BACK) : SELF * Math.max(dk, 0.8);
+      const extra = selfs && selfs[i] ? (selfs[i].lines.length - 1) * LINE : 0;
+      const hgt = moves.length ? dk * (ROW + (moves.some((m) => m.back) ? BACK : 0) + (moves.length - 1) * BACK) : SELF * Math.max(dk, 0.8) + extra;
       const row = { step: s, y: y + 26 * dk, top: y, h: hgt };
       y += hgt;
       return row;
@@ -2837,7 +3577,20 @@ button, select { font: inherit; color: inherit; }
     const colW = (W - GUTTER - 10) / parts.length;
     const X = Object.fromEntries(parts.map((p, i) => [p.id, GUTTER + colW * (i + 0.5)]));
     const dk = ctx.dense ? 0.62 : 1; // compact overview: shorter rows, same text size
-    const rows = layout(ctx.steps, dk);
+    // self-notes: full text, on the side of the lifeline with more room, wrapped to fit (rows grow to hold them)
+    const font = labelFont(ctx.tech);
+    const LEFT_MIN = GUTTER + 40; // clear of the phase names in the gutter
+    const selfs = ctx.steps.map((s) => {
+      if ((s.moves || []).length) return null;
+      const x = X[endpoint(s, s.actor)] || X[s.req.inst];
+      const text = selfLabel(s, ctx.tech);
+      const right = W - 8 - (x + 58);
+      const leftRoom = x - 10 - LEFT_MIN;
+      const w1 = measure(text, font);
+      const left = !(w1 <= right) && leftRoom > right;
+      return { x, text, left, lines: wrap(text, left ? leftRoom : right, font) };
+    });
+    const rows = layout(ctx.steps, dk, selfs);
     const H = (rows.length ? rows[rows.length - 1].top + rows[rows.length - 1].h : 30) + 40;
     const boxW = Math.min(colW - 14, 236);
     const tight = colW < 200; // many lifelines: short titles
@@ -2900,7 +3653,8 @@ button, select { font: inherit; color: inherit; }
       const state = ctx.overview ? 'past' : e.firstI > cur ? 'future' : 'past';
       bars.append(h('svg:rect', { class: ['act', state], x: X[e.id] - 8, y: e.from, width: 16, height: Math.max(12, e.to - e.from), rx: 3, style: `stroke:${colorOf(e.req.user)}` }));
     }
-    // waiting in line: from the "queued" row to the request's next row
+    // waiting in line: from the "queued" row to the request's next row (its words are placed once the labels exist)
+    const waits = [];
     rows.forEach((r, i) => {
       const s = r.step;
       if (s.outcome !== 'wait') return;
@@ -2909,7 +3663,7 @@ button, select { font: inherit; color: inherit; }
       const x = X[s.req.inst];
       const st = ctx.overview ? 'past' : i > cur ? 'future' : 'past';
       bars.append(h('svg:rect', { class: ['waitbar', st], x: x - 8, y: r.y + 14, width: 16, height: Math.max(16, end - r.y - 14), rx: 3 }));
-      if (end - r.y > 90) bars.append(h('svg:text', { class: ['waittext', st], x: x + 16, y: (r.y + end) / 2 + 6 }, `${s.req.label} waits in line`));
+      if (end - r.y > 90) waits.push({ x: x + 16, from: r.y + 40, to: end - 8, st, text: `${s.req.label} waits in line` });
     });
     svg.append(bars);
 
@@ -2934,13 +3688,13 @@ button, select { font: inherit; color: inherit; }
       }
       const moves = s.moves || [];
       if (!moves.length) {
-        const x = X[endpoint(s, s.actor)] || X[s.req.inst];
+        const { x, text, left, lines } = selfs[i];
         const fail = s.outcome === 'reject' || s.outcome === 'rollback';
         const c = fail ? '#c2463d' : col;
-        const text = selfLabel(s, ctx.tech);
-        const left = x + 58 + text.length * 12.5 > W - 8; // no room on the right: write it to the left of the lifeline
+        const tx = left ? x - 10 : x + 58;
         grp.append(h('svg:path', { class: 'self', d: `M${x + 8} ${r.y - 12 * dk} h40 v${24 * dk} h-40`, style: `stroke:${c}`, 'marker-end': `url(#a-${c.slice(1)})` }),
-          h('svg:text', { class: ['lbl', 'self-l'], x: left ? x - 10 : x + 58, y: r.y + 6, 'text-anchor': left ? 'end' : null, style: fail ? 'fill:#a8432a' : null }, text));
+          h('svg:text', { class: ['lbl', 'self-l'], x: tx, y: r.y + 6, 'text-anchor': left ? 'end' : null, style: fail ? 'fill:#a8432a' : null, 'data-full': text },
+            ...lines.map((ln, j) => h('svg:tspan', { x: tx, dy: j ? LINE : 0 }, ln))));
       }
       moves.forEach((m, j) => {
         const y = r.y + j * BACK * dk;
@@ -2951,12 +3705,12 @@ button, select { font: inherit; color: inherit; }
         const c = m.fail ? '#c2463d' : col;
         const resp = m.kind === 'resp';
         grp.append(h('svg:line', { class: ['arrow', resp && 'reply', m.fail && 'fail'], x1: a + dir * 9, y1: y, x2: b - dir * 9, y2: y, style: `stroke:${c}`, 'marker-end': `url(#${resp ? 'o' : 'a'}-${c.slice(1)})` }));
-        const label = ctx.tech ? m.label : plainMove(m, s);
-        grp.append(h('svg:text', { class: 'lbl', x: (a + b) / 2, y: y - (dk < 1 ? 7 : 11), 'text-anchor': 'middle', style: m.fail ? 'fill:#a8432a' : null }, label + (m.fail ? '  ✕' : '')));
+        const label = (ctx.tech ? m.label : plainMove(m, s)) + (m.fail ? '  ✕' : '');
+        grp.append(h('svg:text', { class: 'lbl', x: (a + b) / 2, y: y - (dk < 1 ? 7 : 11), 'text-anchor': 'middle', style: m.fail ? 'fill:#a8432a' : null, 'data-full': label }, label));
         if (m.back) {
           const y2 = y + BACK * dk;
           grp.append(h('svg:line', { class: 'arrow reply', x1: b - dir * 9, y1: y2, x2: a + dir * 9, y2, style: `stroke:${col}`, 'marker-end': `url(#o-${k})` }),
-            h('svg:text', { class: ['lbl', 'back'], x: (a + b) / 2, y: y2 - (dk < 1 ? 6 : 10), 'text-anchor': 'middle' }, ctx.tech ? String(m.back) : plainBack(m)));
+            h('svg:text', { class: ['lbl', 'back'], x: (a + b) / 2, y: y2 - (dk < 1 ? 6 : 10), 'text-anchor': 'middle', 'data-full': ctx.tech ? String(m.back) : plainBack(m) }, ctx.tech ? String(m.back) : plainBack(m)));
           // the target is busy while it answers
           grp.append(h('svg:rect', { class: 'act tgt', x: b - 8, y: y - 8, width: 16, height: BACK * dk + 16, rx: 3, style: `stroke:${col}` }));
         }
@@ -2964,6 +3718,23 @@ button, select { font: inherit; color: inherit; }
       svg.append(grp);
     });
     bodyEl.append(svg);
+    // "… waits in line": beside its bar, at the first height (from the middle outwards) where it covers no label;
+    // if there is none, the bar and the "wait in line" arrow say it alone
+    if (waits.length) {
+      const taken = [...svg.querySelectorAll('.lbl')].map((t) => t.getBBox());
+      const wfont = `17px ${getComputedStyle(document.documentElement).getPropertyValue('--display')}`;
+      for (const wt of waits) {
+        const tw = measure(wt.text, wfont);
+        const mid = (wt.from + wt.to) / 2;
+        const free = (y) => !taken.some((b) => b.x < wt.x + tw + 6 && b.x + b.width > wt.x - 6 && b.y < y + 6 && b.y + b.height > y - 20);
+        let y = null;
+        for (let d = 0; d <= (wt.to - wt.from) / 2 && y == null; d += 6) {
+          if (free(mid + d)) y = mid + d;
+          else if (free(mid - d)) y = mid - d;
+        }
+        if (y != null) bars.append(h('svg:text', { class: ['waittext', wt.st], x: wt.x, y }, wt.text));
+      }
+    }
     return { height: H, rowTop: (i) => (rows[i] ? rows[i].top : 0), rowH: (i) => (rows[i] ? rows[i].h : 0), parts };
   }
 
@@ -3197,7 +3968,7 @@ button, select { font: inherit; color: inherit; }
     sec('pg', 'PostgreSQL', now.pgNote);
   }
 
-  PW.SeqState = { context, items, render, both };
+  PW.SeqState = { context, items, render, both, owner };
 })(globalThis);
 
 </script>
@@ -3220,7 +3991,9 @@ button, select { font: inherit; color: inherit; }
   const $ = (s) => document.querySelector(s);
   const reduced = () => g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const st = { sc: null, steps: [], snaps: [], ctx: null, cur: -1, tech: false, overview: false, playing: false, timer: null, panel: true, speed: 1 };
+  // kind: 'seq' (a 3A/3B scenario) or 'deck' (chapters 1 and 2: slides, one per press)
+  const st = { kind: 'seq', deck: null, slide: 0, sc: null, steps: [], snaps: [], ctx: null, cur: -1, tech: false, overview: false, playing: false, timer: null, panel: true, speed: 1 };
+  const isDeck = () => st.kind === 'deck';
 
   const visible = (s) => st.tech || s.tier !== 'tech';
   const shownIdx = () => st.steps.map((s, i) => (visible(s) ? i : -1)).filter((i) => i >= 0);
@@ -3250,6 +4023,17 @@ button, select { font: inherit; color: inherit; }
 
   function load(id) {
     stop();
+    const deck = PW.seqChapter(id);
+    if (deck) {
+      Object.assign(st, { kind: 'deck', deck, slide: 0, sc: null, steps: [], snaps: [], ctx: null, cur: -1, overview: false });
+      $('#stage').dataset.kind = 'deck';
+      syncTop();
+      draw();
+      return;
+    }
+    st.kind = 'seq';
+    st.deck = null;
+    $('#stage').dataset.kind = 'seq';
     const sc = PW.seqScenario(id) || PW.SeqScenarios[0];
     const w = sc.setup();
     const specs = sc.specs(w);
@@ -3271,21 +4055,39 @@ button, select { font: inherit; color: inherit; }
     draw();
   }
   function next() {
+    if (isDeck()) {
+      if (st.slide >= st.deck.slides.length - 1) return false;
+      st.slide += 1;
+      draw();
+      return true;
+    }
     const n = groups().map(endOf).find((i) => i > st.cur);
     if (n == null) return false;
     go(n);
     return true;
   }
   function prev() {
+    if (isDeck()) {
+      if (st.slide > 0) st.slide -= 1;
+      return draw();
+    }
     const ends = groups().map(endOf).filter((i) => i < st.cur);
     go(ends.length ? ends[ends.length - 1] : -1);
   }
   function reset() {
     stop();
     st.overview = false;
+    if (isDeck()) {
+      st.slide = 0;
+      return draw();
+    }
     go(-1);
   }
   function toEnd() {
+    if (isDeck()) {
+      st.slide = st.deck.slides.length - 1;
+      return draw();
+    }
     const ends = groups().map(endOf);
     go(ends.length ? ends[ends.length - 1] : -1);
   }
@@ -3326,7 +4128,7 @@ button, select { font: inherit; color: inherit; }
     draw();
   }
   function setOverview(on) {
-    st.overview = !!on;
+    st.overview = !!on && !isDeck(); // chapters 1 and 2 have no overview
     if (st.overview) stop();
     draw();
   }
@@ -3338,11 +4140,26 @@ button, select { font: inherit; color: inherit; }
   }
 
   // ------------------------------------------------------------------------------------------- drawing
+  const WORD = { verified: 'Tested', impl: 'From the code', untested: 'Untested', sim: 'Simulated timing', example: 'Example values' };
+  function evidence(list) {
+    const ev = $('#evidence');
+    ev.innerHTML = '';
+    for (const k of [...new Set(list.map((e) => e.kind))]) {
+      const texts = list.filter((e) => e.kind === k).map((e) => e.text).join('\n');
+      ev.append(PW.h('span', { class: ['ev', `ev-${k}`], title: texts }, WORD[k]));
+    }
+  }
   function syncTop() {
-    const sc = st.sc;
-    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-current', String(b.dataset.ch === sc.ch));
+    const ch = isDeck() ? st.deck.ch : st.sc.ch;
+    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-current', String(b.dataset.ch === ch));
     const sel = $('#scenario');
     sel.innerHTML = '';
+    if (isDeck()) {
+      for (const s of st.deck.slides) sel.append(PW.h('option', { value: s.id }, s.menu));
+      sel.value = st.deck.slides[st.slide].id;
+      return;
+    }
+    const sc = st.sc;
     for (const [grp, label] of [['main', 'Main flows'], ['adv', 'Advanced scenarios']]) {
       const og = document.createElement('optgroup');
       og.label = label;
@@ -3355,17 +4172,34 @@ button, select { font: inherit; color: inherit; }
       sel.append(og);
     }
     sel.value = sc.id;
-    const ev = $('#evidence');
-    ev.innerHTML = '';
-    const word = { verified: 'Tested', impl: 'From the code', untested: 'Untested', sim: 'Simulated timing' };
-    const kinds = [...new Set(sc.evidence.map((e) => e.kind))];
-    for (const k of kinds) {
-      const texts = sc.evidence.filter((e) => e.kind === k).map((e) => e.text).join('\n');
-      ev.append(PW.h('span', { class: ['ev', `ev-${k}`], title: texts }, word[k]));
-    }
+    evidence(sc.evidence);
+  }
+
+  /** Chapters 1 and 2: one slide, its caption and its evidence. */
+  function drawDeck() {
+    const deck = st.deck;
+    const sl = deck.slides[st.slide];
+    const el = $('#slide');
+    el.innerHTML = sl.render(PW.seqChapterData());
+    if (sl.after) sl.after(el);
+    el.scrollTop = 0;
+    $('#pos').textContent = String(st.slide + 1);
+    $('#total').textContent = `of ${deck.slides.length}`;
+    $('#who').textContent = `Chapter ${deck.ch} · ${deck.title}`;
+    $('#title').textContent = sl.title;
+    $('#title').classList.toggle('long', sl.title.length > 62);
+    $('#note').textContent = sl.note;
+    $('#prev').disabled = st.slide === 0;
+    $('#next').disabled = st.slide >= deck.slides.length - 1;
+    $('#overview').disabled = true;
+    $('#overview').setAttribute('aria-pressed', 'false');
+    $('#scenario').value = sl.id;
+    evidence(sl.evidence);
   }
 
   function draw() {
+    if (isDeck()) return drawDeck();
+    $('#overview').disabled = false;
     const idx = shownIdx();
     const shown = idx.map((i) => st.steps[i]);
     const grs = groups();
@@ -3463,7 +4297,7 @@ button, select { font: inherit; color: inherit; }
     else if (k === 't' || k === 'T') setTech(!st.tech);
     else if (k === 'o' || k === 'O') setOverview(!st.overview);
     else if (k === 'f' || k === 'F') fullscreen();
-    else if (k === 'p' || k === 'P') setPanel(!st.panel);
+    else if ((k === 'p' || k === 'P') && !isDeck()) setPanel(!st.panel);
     else if (k === 's' || k === 'S') $('#scenario').focus();
     else if (k === 'Escape') setOverview(false);
     else return;
@@ -3482,19 +4316,32 @@ button, select { font: inherit; color: inherit; }
     $('#tech').addEventListener('click', () => setTech(!st.tech));
     $('#fs').addEventListener('click', fullscreen);
     $('#panel-x').addEventListener('click', () => setPanel(!st.panel));
-    $('#scenario').addEventListener('change', (e) => { load(e.target.value); e.target.blur(); });
+    $('#scenario').addEventListener('change', (e) => {
+      if (isDeck()) {
+        stop();
+        st.slide = Math.max(0, st.deck.slides.findIndex((s) => s.id === e.target.value));
+        draw();
+      } else load(e.target.value);
+      e.target.blur();
+    });
     for (const b of document.querySelectorAll('.tabs button')) {
-      b.addEventListener('click', () => load(PW.SeqScenarios.find((x) => x.ch === b.dataset.ch).id));
+      b.addEventListener('click', () => {
+        const deck = PW.SeqChapters.find((c) => c.ch === b.dataset.ch);
+        load(deck ? deck.id : PW.SeqScenarios.find((x) => x.ch === b.dataset.ch).id);
+      });
     }
     const hash = (location.hash || '').slice(1);
-    load(PW.seqScenario(hash) ? hash : 'hit');
+    load(PW.seqScenario(hash) || PW.seqChapter(hash) ? hash : PW.SeqChapters[0].id);
   }
 
   PW.seq = {
     state: () => st, load, next, prev, reset, toEnd, play, stop, setTech, setOverview, setPanel,
     /** Position among the shown steps (0 = before the first). */
-    pos: () => groups().findIndex((gr) => endOf(gr) === st.cur) + 1,
-    shownCount: () => groups().length,
+    pos: () => (isDeck() ? st.slide + 1 : groups().findIndex((gr) => endOf(gr) === st.cur) + 1),
+    shownCount: () => (isDeck() ? st.deck.slides.length : groups().length),
+    /** 'seq' or 'deck'; every chapter and scenario id, in menu order (tests). */
+    kind: () => st.kind,
+    ids: () => [...PW.SeqChapters.map((c) => c.id), ...PW.SeqScenarios.map((s) => s.id)],
     /** Step indices of each Next press (tests). */
     groups: () => groups().map((gr) => gr.idx.slice()),
     decides,

@@ -71,20 +71,51 @@
     const map = { acquired: 'you hold it', queued: 'wait in line', granted: 'granted', busy: 'busy (someone else)', OK: 'saved', ok: m.label === 'COMMIT' ? 'saved for good' : 'done', 'owner ok': 'yes', empty: 'nothing there', none: 'none' };
     return map[b] || b;
   }
-  function cut(text, n) {
-    const t = String(text || '');
-    const c = t.indexOf(':');
-    if (c >= 4 && c <= n) return t.slice(0, c);
-    return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+  /** The full text of a self-note (never shortened): the plain sentence, or the Java call without its comment. */
+  const selfLabel = (s, tech) => String(tech ? (s.method || s.title).replace(/\s+\/\/.*$/, '') : s.say || s.title);
+
+  // ---- text measuring and wrapping (a label is wrapped onto more lines, never cut)
+  let canvas = null;
+  function measure(text, font) {
+    canvas = canvas || document.createElement('canvas').getContext('2d');
+    canvas.font = font;
+    return canvas.measureText(text).width;
   }
-  const selfLabel = (s, tech) => (tech ? cut((s.method || s.title).replace(/\s+\/\/.*$/, '').replace(/\(.*?\)/g, '()'), 34) : cut(s.say || s.title, 36));
+  /** The widest state a label can take: the current row (bold, larger). */
+  function labelFont(tech) {
+    const css = getComputedStyle(document.documentElement);
+    return tech ? `700 19px ${css.getPropertyValue('--mono')}` : `700 23px ${css.getPropertyValue('--display')}`;
+  }
+  /** Greedy word wrap into lines no wider than maxW; a word longer than a line is split (code has long words). */
+  function wrap(text, maxW, font) {
+    const lines = [];
+    let line = '';
+    const push = (word) => {
+      const next = line ? `${line} ${word}` : word;
+      if (measure(next, font) <= maxW) { line = next; return; }
+      if (line) lines.push(line);
+      line = '';
+      if (measure(word, font) <= maxW) { line = word; return; }
+      let part = '';
+      for (const ch of word) {
+        if (measure(part + ch, font) > maxW && part) { lines.push(part); part = ''; }
+        part += ch;
+      }
+      line = part;
+    };
+    for (const word of String(text).split(/\s+/).filter(Boolean)) push(word);
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+  const LINE = 27;
 
   // ------------------------------------------------------------------------------------------- layout
-  function layout(steps, dk) {
+  function layout(steps, dk, selfs) {
     let y = 30;
-    return steps.map((s) => {
+    return steps.map((s, i) => {
       const moves = s.moves || [];
-      const hgt = moves.length ? dk * (ROW + (moves.some((m) => m.back) ? BACK : 0) + (moves.length - 1) * BACK) : SELF * Math.max(dk, 0.8);
+      const extra = selfs && selfs[i] ? (selfs[i].lines.length - 1) * LINE : 0;
+      const hgt = moves.length ? dk * (ROW + (moves.some((m) => m.back) ? BACK : 0) + (moves.length - 1) * BACK) : SELF * Math.max(dk, 0.8) + extra;
       const row = { step: s, y: y + 26 * dk, top: y, h: hgt };
       y += hgt;
       return row;
@@ -103,7 +134,20 @@
     const colW = (W - GUTTER - 10) / parts.length;
     const X = Object.fromEntries(parts.map((p, i) => [p.id, GUTTER + colW * (i + 0.5)]));
     const dk = ctx.dense ? 0.62 : 1; // compact overview: shorter rows, same text size
-    const rows = layout(ctx.steps, dk);
+    // self-notes: full text, on the side of the lifeline with more room, wrapped to fit (rows grow to hold them)
+    const font = labelFont(ctx.tech);
+    const LEFT_MIN = GUTTER + 40; // clear of the phase names in the gutter
+    const selfs = ctx.steps.map((s) => {
+      if ((s.moves || []).length) return null;
+      const x = X[endpoint(s, s.actor)] || X[s.req.inst];
+      const text = selfLabel(s, ctx.tech);
+      const right = W - 8 - (x + 58);
+      const leftRoom = x - 10 - LEFT_MIN;
+      const w1 = measure(text, font);
+      const left = !(w1 <= right) && leftRoom > right;
+      return { x, text, left, lines: wrap(text, left ? leftRoom : right, font) };
+    });
+    const rows = layout(ctx.steps, dk, selfs);
     const H = (rows.length ? rows[rows.length - 1].top + rows[rows.length - 1].h : 30) + 40;
     const boxW = Math.min(colW - 14, 236);
     const tight = colW < 200; // many lifelines: short titles
@@ -166,7 +210,8 @@
       const state = ctx.overview ? 'past' : e.firstI > cur ? 'future' : 'past';
       bars.append(h('svg:rect', { class: ['act', state], x: X[e.id] - 8, y: e.from, width: 16, height: Math.max(12, e.to - e.from), rx: 3, style: `stroke:${colorOf(e.req.user)}` }));
     }
-    // waiting in line: from the "queued" row to the request's next row
+    // waiting in line: from the "queued" row to the request's next row (its words are placed once the labels exist)
+    const waits = [];
     rows.forEach((r, i) => {
       const s = r.step;
       if (s.outcome !== 'wait') return;
@@ -175,7 +220,7 @@
       const x = X[s.req.inst];
       const st = ctx.overview ? 'past' : i > cur ? 'future' : 'past';
       bars.append(h('svg:rect', { class: ['waitbar', st], x: x - 8, y: r.y + 14, width: 16, height: Math.max(16, end - r.y - 14), rx: 3 }));
-      if (end - r.y > 90) bars.append(h('svg:text', { class: ['waittext', st], x: x + 16, y: (r.y + end) / 2 + 6 }, `${s.req.label} waits in line`));
+      if (end - r.y > 90) waits.push({ x: x + 16, from: r.y + 40, to: end - 8, st, text: `${s.req.label} waits in line` });
     });
     svg.append(bars);
 
@@ -200,13 +245,13 @@
       }
       const moves = s.moves || [];
       if (!moves.length) {
-        const x = X[endpoint(s, s.actor)] || X[s.req.inst];
+        const { x, text, left, lines } = selfs[i];
         const fail = s.outcome === 'reject' || s.outcome === 'rollback';
         const c = fail ? '#c2463d' : col;
-        const text = selfLabel(s, ctx.tech);
-        const left = x + 58 + text.length * 12.5 > W - 8; // no room on the right: write it to the left of the lifeline
+        const tx = left ? x - 10 : x + 58;
         grp.append(h('svg:path', { class: 'self', d: `M${x + 8} ${r.y - 12 * dk} h40 v${24 * dk} h-40`, style: `stroke:${c}`, 'marker-end': `url(#a-${c.slice(1)})` }),
-          h('svg:text', { class: ['lbl', 'self-l'], x: left ? x - 10 : x + 58, y: r.y + 6, 'text-anchor': left ? 'end' : null, style: fail ? 'fill:#a8432a' : null }, text));
+          h('svg:text', { class: ['lbl', 'self-l'], x: tx, y: r.y + 6, 'text-anchor': left ? 'end' : null, style: fail ? 'fill:#a8432a' : null, 'data-full': text },
+            ...lines.map((ln, j) => h('svg:tspan', { x: tx, dy: j ? LINE : 0 }, ln))));
       }
       moves.forEach((m, j) => {
         const y = r.y + j * BACK * dk;
@@ -217,12 +262,12 @@
         const c = m.fail ? '#c2463d' : col;
         const resp = m.kind === 'resp';
         grp.append(h('svg:line', { class: ['arrow', resp && 'reply', m.fail && 'fail'], x1: a + dir * 9, y1: y, x2: b - dir * 9, y2: y, style: `stroke:${c}`, 'marker-end': `url(#${resp ? 'o' : 'a'}-${c.slice(1)})` }));
-        const label = ctx.tech ? m.label : plainMove(m, s);
-        grp.append(h('svg:text', { class: 'lbl', x: (a + b) / 2, y: y - (dk < 1 ? 7 : 11), 'text-anchor': 'middle', style: m.fail ? 'fill:#a8432a' : null }, label + (m.fail ? '  ✕' : '')));
+        const label = (ctx.tech ? m.label : plainMove(m, s)) + (m.fail ? '  ✕' : '');
+        grp.append(h('svg:text', { class: 'lbl', x: (a + b) / 2, y: y - (dk < 1 ? 7 : 11), 'text-anchor': 'middle', style: m.fail ? 'fill:#a8432a' : null, 'data-full': label }, label));
         if (m.back) {
           const y2 = y + BACK * dk;
           grp.append(h('svg:line', { class: 'arrow reply', x1: b - dir * 9, y1: y2, x2: a + dir * 9, y2, style: `stroke:${col}`, 'marker-end': `url(#o-${k})` }),
-            h('svg:text', { class: ['lbl', 'back'], x: (a + b) / 2, y: y2 - (dk < 1 ? 6 : 10), 'text-anchor': 'middle' }, ctx.tech ? String(m.back) : plainBack(m)));
+            h('svg:text', { class: ['lbl', 'back'], x: (a + b) / 2, y: y2 - (dk < 1 ? 6 : 10), 'text-anchor': 'middle', 'data-full': ctx.tech ? String(m.back) : plainBack(m) }, ctx.tech ? String(m.back) : plainBack(m)));
           // the target is busy while it answers
           grp.append(h('svg:rect', { class: 'act tgt', x: b - 8, y: y - 8, width: 16, height: BACK * dk + 16, rx: 3, style: `stroke:${col}` }));
         }
@@ -230,6 +275,23 @@
       svg.append(grp);
     });
     bodyEl.append(svg);
+    // "… waits in line": beside its bar, at the first height (from the middle outwards) where it covers no label;
+    // if there is none, the bar and the "wait in line" arrow say it alone
+    if (waits.length) {
+      const taken = [...svg.querySelectorAll('.lbl')].map((t) => t.getBBox());
+      const wfont = `17px ${getComputedStyle(document.documentElement).getPropertyValue('--display')}`;
+      for (const wt of waits) {
+        const tw = measure(wt.text, wfont);
+        const mid = (wt.from + wt.to) / 2;
+        const free = (y) => !taken.some((b) => b.x < wt.x + tw + 6 && b.x + b.width > wt.x - 6 && b.y < y + 6 && b.y + b.height > y - 20);
+        let y = null;
+        for (let d = 0; d <= (wt.to - wt.from) / 2 && y == null; d += 6) {
+          if (free(mid + d)) y = mid + d;
+          else if (free(mid - d)) y = mid - d;
+        }
+        if (y != null) bars.append(h('svg:text', { class: ['waittext', wt.st], x: wt.x, y }, wt.text));
+      }
+    }
     return { height: H, rowTop: (i) => (rows[i] ? rows[i].top : 0), rowH: (i) => (rows[i] ? rows[i].h : 0), parts };
   }
 

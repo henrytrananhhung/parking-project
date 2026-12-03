@@ -125,6 +125,28 @@ and, for some cases, adds one condition (a crashed holder, full permits, `redis.
 
 All times on this page are simulated (illustrative), not measured.
 
+## Sequence page chapters 1-2: fact → source
+
+Values on the slides come from the model's 3B "Reserve a free space" run (`PW.runSilently`), so they are the same
+numbers the diagram shows. Labels on each slide say which facts are tested, from the code, or example values.
+
+| Slide | Fact | Source |
+|---|---|---|
+| 1.1, 2.1 | `parking:reservations:<date>` hash; `s:<space>` = car:user:last 3 of plate, `v:<car>` = space:user:reservation:price, `complete`, `final` | `ReservationStateCache` (fields 52-60) |
+| 1.2 | expires the date + 3 days, 00:00 UTC; no timer: older than 60 s or no `complete` stamp → rebuilt on the next board read; never invalidated (no cancellations, cars never change owner); a missing entry means "unknown" | `ReservationStateCache` 342-351, 416-418, javadoc; `application.yml` 92 |
+| 1.2 | other rebuilds: hash ≥ 2 × 80 fields; PostgreSQL refused a space the cache missed | `ReservationStateCache.recordConfirmed`, `ReservationService` (reloadQuietly) |
+| 1.3, 2.2 | `parking:lock:<date>:<space>`, fair lock, wait 10 s, lease 20 s; queue LIST, timeout ZSET, one channel per waiter | `SpaceLocks`; Redisson 4.8 `RedissonFairLock` |
+| 2.2 | waiter deadline = previous waiter's deadline (or the lock's remaining lease) + 10 s; all deadlines drop 10 s when a waiter takes the lock; dead waiters removed when their deadline passes | Redisson 4.8 `RedissonFairLock` Lua scripts (checked in the sources jar) |
+| 1.4 | `parking:reservations:<date>:reload`, tryLock(0, 10 s): only one instance rewrites the cache; the others read PostgreSQL once and reuse it for 1 s (it does not stop all PostgreSQL reads) | `ReservationStateCache` reload, `databaseOccupancy` memo |
+| 1.5, 2.3 | `parking:permits:reservation:<n>`, shared by every instance; n = 10 on GCP (`deploy-cloud-run.ps1` ReservationPermits 10), 4 by default; wait 3 s then 503; each permit expires after 15 s and is reclaimed on the next acquire; the key never expires | `DbPermits` + javadoc; Redisson 4.8 `RedissonPermitExpirableSemaphore` |
+| 2.4 | six tables, keys, foreign keys, indexes | `V1__schema.sql` … `V4__entity_id_and_version.sql` |
+| 2.5 | `uk_reservations_space_date`, `uk_reservations_vehicle_date`, `ck_wallets_balance_non_negative`, conditional debit, one transaction; an INSERT conflict can be either unique rule, so the car's reservation is read to choose the answer | V1 schema; `ReservationService.reserve` / `answerFromDatabase`; tested (`ReservationCoordinationIT`) |
+| 2.6 | PostgreSQL decides and keeps; Redis copies after the commit and coordinates; Redis lost → rebuilt, reservations fail closed (503) | `ReservationStateCache` javadoc; scenarios `redisdown`, `oom` |
+
+**Wording rule (all scenarios).** A fact present in Redis is trusted; PostgreSQL is asked only for what Redis does not
+know. On the same-space path the read checks the car, never the space again: "Space 15 is already taken. No booking
+transaction needed." / "Check vehicle's reservation status."
+
 ## How this is checked
 
 - `tests/model/model.test.mjs`: statement counts per path (oracles taken from `QueryCountIT`), charge-once ordering
@@ -142,5 +164,11 @@ All times on this page are simulated (illustrative), not measured.
   to PostgreSQL); disk full (rollback, no charge, 500); success writes one row, one charge, one payment record.
 - `tests/browser/run_sequence_tests.py`: every scenario's end state, the Main/Advanced menu with untested labels,
   exact Next/Previous, Reset, Autoplay, Overview, the T toggle (state kept, raw keys only in technical mode), the
-  panel (diagram ~75 %), keyboard, fullscreen, no clipped text on any step of any scenario in both modes at
-  1920 × 1080 and 1366 × 768, zero console errors, zero network requests; on both `sequence.html` and the single file.
+  panel (diagram ~75 %), keyboard, fullscreen; the landing page and four tabs; chapter slide counts and controls;
+  technical words only in the technical layer; key examples and Alice's values equal to the 3B success run; the
+  agreed same-space wording; no clipped text on any slide and any step in both modes at 1920 × 1080 and
+  1366 × 768: CSS overflow and ellipsis, every SVG label shows its full text, no two SVG labels overlap, the closed
+  menu shows its whole choice, slide text stays inside the slide, ER labels never cover a table; zero console
+  errors, zero network requests; on both `sequence.html` and the single file.
+- `tests/browser/run_browser_tests.py` (walkthrough) walks every step of every scenario in both modes at both sizes
+  and counts ellipsis and line clamp as clipped.

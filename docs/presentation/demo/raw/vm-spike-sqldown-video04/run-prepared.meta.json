@@ -1,0 +1,9 @@
+{
+  "step": "run-prepared",
+  "command": "infra/load-test/vm-gcp/vm-spike-test.ps1 run-prepared vm-spike-sqldown-video04",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-03T12:21:56.761897+00:00",
+  "ended": "2026-12-03T12:30:16.886405+00:00",
+  "exitCode": 0,
+  "seconds": 500.1
+}

@@ -1,0 +1,9 @@
+{
+  "step": "sql-config",
+  "command": "docs/presentation/demo/tools/show-cloud-sql-config.ps1",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-03T12:20:25.118192+00:00",
+  "ended": "2026-12-03T12:20:27.234958+00:00",
+  "exitCode": 0,
+  "seconds": 2.1
+}

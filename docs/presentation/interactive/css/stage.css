@@ -70,12 +70,12 @@ button { font: inherit; color: inherit; }
 .outcome.reject, .outcome.rollback { background: var(--coral-wash); color: var(--coral-deep); }
 .outcome.warn, .outcome.wait { background: var(--amber-wash); color: var(--amber-deep); }
 .caption h2 {
-  margin: 0; font-family: var(--text); font-weight: 600; font-size: 36px; line-height: 1.12; letter-spacing: -0.3px;
+  margin: 0; font-family: var(--text); font-weight: 600; font-size: 36px; line-height: 1.2; letter-spacing: -0.3px;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.caption .note { margin: 0; font-size: 22px; color: var(--ink-2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .note { margin: 0; font-size: 22px; color: var(--ink-2); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .caption .tech { display: none; font-family: var(--mono); font-size: 15px; line-height: 1.45; color: var(--teal-deep); }
-.caption .tech .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .tech .ln { overflow-wrap: anywhere; }
 .caption .tech .ln b { display: inline-block; width: 52px; font-family: var(--display); font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .caption .tech .ln.code { color: var(--ink); }
 .caption .tech .ln.more { color: var(--ink-3); }
@@ -83,6 +83,14 @@ button { font: inherit; color: inherit; }
 .stage[data-tech='1'] .caption h2 { font-size: 28px; -webkit-line-clamp: 1; }
 .stage[data-tech='1'] .caption .tech { display: block; }
 .stage[data-tech='1'] .caption .note { display: none; }
+/* long text: smaller type rather than cut text (fitCaption in js/app.js) */
+.caption.fit1 h2 { font-size: 31px; }
+.caption.fit1 .note { font-size: 19.5px; }
+.caption.fit1 .tech { font-size: 14px; line-height: 1.38; }
+.caption.fit2 h2 { font-size: 27px; }
+.caption.fit2 .note { font-size: 18px; }
+.caption.fit2 .tech { font-size: 13px; line-height: 1.32; }
+.stage[data-tech='1'] .caption.fit1 h2, .stage[data-tech='1'] .caption.fit2 h2 { font-size: 25px; }
 .caption-enter { animation: caption-in var(--t-slow) var(--ease-enter); }
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 

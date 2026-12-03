@@ -223,5 +223,5 @@
     sec('pg', 'PostgreSQL', now.pgNote);
   }
 
-  PW.SeqState = { context, items, render, both };
+  PW.SeqState = { context, items, render, both, owner };
 })(globalThis);

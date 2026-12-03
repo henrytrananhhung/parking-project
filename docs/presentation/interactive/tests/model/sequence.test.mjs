@@ -141,3 +141,25 @@ test('a successful reservation writes exactly one row, one charge and one paymen
   const cache = Object.entries(w.redis.keys).find(([n]) => n.startsWith('parking:reservations:') && !n.endsWith(':reload'));
   assert.ok(cache && cache[1].fields['s:15'], 'cache entry written');
 });
+
+test('space already taken: Redis is trusted, PostgreSQL only resolves the vehicle (wording as agreed)', () => {
+  for (const id of ['same', 'fifo', 'taken']) {
+    const { steps } = run(id);
+    const sp = id === 'taken' ? 22 : 15;
+    const decided = steps.find((s) => s.title === `Space ${sp} is already taken. No booking transaction needed.`);
+    assert.ok(decided, `${id}: decision title`);
+    assert.equal(decided.note, 'Redis confirms the space is taken. PostgreSQL checks whether the vehicle already has another reservation to determine the correct business error.');
+    const read = steps.find((s) => (s.sql || []).some((q) => /VehicleDayStatus/.test(q)));
+    assert.ok(read, `${id}: the vehicle read`);
+    assert.equal(read.moves[0].plain, "Check vehicle's reservation status");
+    assert.ok(/not checked again/.test(read.note), `${id}: says the space is not rechecked`);
+    assert.ok(!steps.some((s) => /One read decides|But by this car/.test(`${s.title} ${s.say || ''}`)), `${id}: old wording gone`);
+  }
+});
+
+test('no 3A sequence scenario opens with "15 seconds later" (each caption stands alone)', () => {
+  for (const sc of PW.SeqScenarios.filter((s) => s.ch === '3a')) {
+    const { steps } = run(sc.id);
+    assert.ok(!steps.some((s) => s.tier !== 'tech' && /seconds later/.test(s.say || s.title)), sc.id);
+  }
+});

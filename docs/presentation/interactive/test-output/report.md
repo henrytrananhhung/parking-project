@@ -1,6 +1,6 @@
 # Browser test results
 
-59 of 59 checks passed (Chromium headless, file://, network blocked). Generated 2026-12-03 16:11.
+59 of 59 checks passed (Chromium headless, file://, network blocked). Generated 2026-12-03 19:31.
 
 | Target | Check | Result | Detail |
 |---|---|---|---|
@@ -28,12 +28,12 @@
 | source | clicking the 3A board reserves in 3B with the same world | pass |  |
 | source | chosen vehicle is the one reserved (plate suffix on the grid) | pass |  |
 | source | keyboard: arrows, Space, Home/End, T, G, D, S, ?, 1-8, [ ], Esc | pass |  |
-| source | no clipped text at 1920 x 1080 (12 states, both modes) | pass | 24 states clean |
+| source | no clipped text at 1920 x 1080 (every step of every scenario, both modes) | pass | 15 scenarios, 565 states (every step, both modes) clean |
 | source | F enters and leaves fullscreen | pass |  |
 | source | screenshots (1920 x 1080) | pass |  |
 | source | no console errors and no network requests | pass | no console errors or warnings, no network requests |
-| source | scales to 1366 x 768 without cropping or clipped text | pass | stage box [0, 0, 1366, 768]; 24 states clean |
-| source | reduced motion: no travelling tokens, same result | pass | 30 steps in 0.1 s with reduced motion |
+| source | scales to 1366 x 768 without cropping or clipped text (every step, both modes) | pass | stage box [0, 0, 1366, 768]; 15 scenarios, 565 states (every step, both modes) clean |
+| source | reduced motion: no travelling tokens, same result | pass | 30 steps in 0.2 s with reduced motion |
 | single-file | overview shows 3A and 3B, other chapters disabled | pass |  |
 | single-file | scenario load: end state, outcome card and phases match the code | pass | 13 steps, HTTP None, Alice 25.00 |
 | single-file | scenario empty: end state, outcome card and phases match the code | pass | 13 steps, HTTP None, Alice 25.00 |
@@ -58,8 +58,8 @@
 | single-file | clicking the 3A board reserves in 3B with the same world | pass |  |
 | single-file | chosen vehicle is the one reserved (plate suffix on the grid) | pass |  |
 | single-file | keyboard: arrows, Space, Home/End, T, G, D, S, ?, 1-8, [ ], Esc | pass |  |
-| single-file | no clipped text at 1920 x 1080 (12 states, both modes) | pass | 24 states clean |
+| single-file | no clipped text at 1920 x 1080 (every step of every scenario, both modes) | pass | 15 scenarios, 565 states (every step, both modes) clean |
 | single-file | F enters and leaves fullscreen | pass |  |
 | single-file | no console errors and no network requests | pass | no console errors or warnings, no network requests |
-| single-file | scales to 1366 x 768 without cropping or clipped text | pass | stage box [0, 0, 1366, 768]; 24 states clean |
-| single-file | reduced motion: no travelling tokens, same result | pass | 30 steps in 0.1 s with reduced motion |
+| single-file | scales to 1366 x 768 without cropping or clipped text (every step, both modes) | pass | stage box [0, 0, 1366, 768]; 15 scenarios, 565 states (every step, both modes) clean |
+| single-file | reduced motion: no travelling tokens, same result | pass | 30 steps in 0.2 s with reduced motion |

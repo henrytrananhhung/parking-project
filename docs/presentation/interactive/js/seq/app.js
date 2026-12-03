@@ -16,7 +16,9 @@
   const $ = (s) => document.querySelector(s);
   const reduced = () => g.matchMedia && g.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const st = { sc: null, steps: [], snaps: [], ctx: null, cur: -1, tech: false, overview: false, playing: false, timer: null, panel: true, speed: 1 };
+  // kind: 'seq' (a 3A/3B scenario) or 'deck' (chapters 1 and 2: slides, one per press)
+  const st = { kind: 'seq', deck: null, slide: 0, sc: null, steps: [], snaps: [], ctx: null, cur: -1, tech: false, overview: false, playing: false, timer: null, panel: true, speed: 1 };
+  const isDeck = () => st.kind === 'deck';
 
   const visible = (s) => st.tech || s.tier !== 'tech';
   const shownIdx = () => st.steps.map((s, i) => (visible(s) ? i : -1)).filter((i) => i >= 0);
@@ -46,6 +48,17 @@
 
   function load(id) {
     stop();
+    const deck = PW.seqChapter(id);
+    if (deck) {
+      Object.assign(st, { kind: 'deck', deck, slide: 0, sc: null, steps: [], snaps: [], ctx: null, cur: -1, overview: false });
+      $('#stage').dataset.kind = 'deck';
+      syncTop();
+      draw();
+      return;
+    }
+    st.kind = 'seq';
+    st.deck = null;
+    $('#stage').dataset.kind = 'seq';
     const sc = PW.seqScenario(id) || PW.SeqScenarios[0];
     const w = sc.setup();
     const specs = sc.specs(w);
@@ -67,21 +80,39 @@
     draw();
   }
   function next() {
+    if (isDeck()) {
+      if (st.slide >= st.deck.slides.length - 1) return false;
+      st.slide += 1;
+      draw();
+      return true;
+    }
     const n = groups().map(endOf).find((i) => i > st.cur);
     if (n == null) return false;
     go(n);
     return true;
   }
   function prev() {
+    if (isDeck()) {
+      if (st.slide > 0) st.slide -= 1;
+      return draw();
+    }
     const ends = groups().map(endOf).filter((i) => i < st.cur);
     go(ends.length ? ends[ends.length - 1] : -1);
   }
   function reset() {
     stop();
     st.overview = false;
+    if (isDeck()) {
+      st.slide = 0;
+      return draw();
+    }
     go(-1);
   }
   function toEnd() {
+    if (isDeck()) {
+      st.slide = st.deck.slides.length - 1;
+      return draw();
+    }
     const ends = groups().map(endOf);
     go(ends.length ? ends[ends.length - 1] : -1);
   }
@@ -122,7 +153,7 @@
     draw();
   }
   function setOverview(on) {
-    st.overview = !!on;
+    st.overview = !!on && !isDeck(); // chapters 1 and 2 have no overview
     if (st.overview) stop();
     draw();
   }
@@ -134,11 +165,26 @@
   }
 
   // ------------------------------------------------------------------------------------------- drawing
+  const WORD = { verified: 'Tested', impl: 'From the code', untested: 'Untested', sim: 'Simulated timing', example: 'Example values' };
+  function evidence(list) {
+    const ev = $('#evidence');
+    ev.innerHTML = '';
+    for (const k of [...new Set(list.map((e) => e.kind))]) {
+      const texts = list.filter((e) => e.kind === k).map((e) => e.text).join('\n');
+      ev.append(PW.h('span', { class: ['ev', `ev-${k}`], title: texts }, WORD[k]));
+    }
+  }
   function syncTop() {
-    const sc = st.sc;
-    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-current', String(b.dataset.ch === sc.ch));
+    const ch = isDeck() ? st.deck.ch : st.sc.ch;
+    for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-current', String(b.dataset.ch === ch));
     const sel = $('#scenario');
     sel.innerHTML = '';
+    if (isDeck()) {
+      for (const s of st.deck.slides) sel.append(PW.h('option', { value: s.id }, s.menu));
+      sel.value = st.deck.slides[st.slide].id;
+      return;
+    }
+    const sc = st.sc;
     for (const [grp, label] of [['main', 'Main flows'], ['adv', 'Advanced scenarios']]) {
       const og = document.createElement('optgroup');
       og.label = label;
@@ -151,17 +197,34 @@
       sel.append(og);
     }
     sel.value = sc.id;
-    const ev = $('#evidence');
-    ev.innerHTML = '';
-    const word = { verified: 'Tested', impl: 'From the code', untested: 'Untested', sim: 'Simulated timing' };
-    const kinds = [...new Set(sc.evidence.map((e) => e.kind))];
-    for (const k of kinds) {
-      const texts = sc.evidence.filter((e) => e.kind === k).map((e) => e.text).join('\n');
-      ev.append(PW.h('span', { class: ['ev', `ev-${k}`], title: texts }, word[k]));
-    }
+    evidence(sc.evidence);
+  }
+
+  /** Chapters 1 and 2: one slide, its caption and its evidence. */
+  function drawDeck() {
+    const deck = st.deck;
+    const sl = deck.slides[st.slide];
+    const el = $('#slide');
+    el.innerHTML = sl.render(PW.seqChapterData());
+    if (sl.after) sl.after(el);
+    el.scrollTop = 0;
+    $('#pos').textContent = String(st.slide + 1);
+    $('#total').textContent = `of ${deck.slides.length}`;
+    $('#who').textContent = `Chapter ${deck.ch} · ${deck.title}`;
+    $('#title').textContent = sl.title;
+    $('#title').classList.toggle('long', sl.title.length > 62);
+    $('#note').textContent = sl.note;
+    $('#prev').disabled = st.slide === 0;
+    $('#next').disabled = st.slide >= deck.slides.length - 1;
+    $('#overview').disabled = true;
+    $('#overview').setAttribute('aria-pressed', 'false');
+    $('#scenario').value = sl.id;
+    evidence(sl.evidence);
   }
 
   function draw() {
+    if (isDeck()) return drawDeck();
+    $('#overview').disabled = false;
     const idx = shownIdx();
     const shown = idx.map((i) => st.steps[i]);
     const grs = groups();
@@ -259,7 +322,7 @@
     else if (k === 't' || k === 'T') setTech(!st.tech);
     else if (k === 'o' || k === 'O') setOverview(!st.overview);
     else if (k === 'f' || k === 'F') fullscreen();
-    else if (k === 'p' || k === 'P') setPanel(!st.panel);
+    else if ((k === 'p' || k === 'P') && !isDeck()) setPanel(!st.panel);
     else if (k === 's' || k === 'S') $('#scenario').focus();
     else if (k === 'Escape') setOverview(false);
     else return;
@@ -278,19 +341,32 @@
     $('#tech').addEventListener('click', () => setTech(!st.tech));
     $('#fs').addEventListener('click', fullscreen);
     $('#panel-x').addEventListener('click', () => setPanel(!st.panel));
-    $('#scenario').addEventListener('change', (e) => { load(e.target.value); e.target.blur(); });
+    $('#scenario').addEventListener('change', (e) => {
+      if (isDeck()) {
+        stop();
+        st.slide = Math.max(0, st.deck.slides.findIndex((s) => s.id === e.target.value));
+        draw();
+      } else load(e.target.value);
+      e.target.blur();
+    });
     for (const b of document.querySelectorAll('.tabs button')) {
-      b.addEventListener('click', () => load(PW.SeqScenarios.find((x) => x.ch === b.dataset.ch).id));
+      b.addEventListener('click', () => {
+        const deck = PW.SeqChapters.find((c) => c.ch === b.dataset.ch);
+        load(deck ? deck.id : PW.SeqScenarios.find((x) => x.ch === b.dataset.ch).id);
+      });
     }
     const hash = (location.hash || '').slice(1);
-    load(PW.seqScenario(hash) ? hash : 'hit');
+    load(PW.seqScenario(hash) || PW.seqChapter(hash) ? hash : PW.SeqChapters[0].id);
   }
 
   PW.seq = {
     state: () => st, load, next, prev, reset, toEnd, play, stop, setTech, setOverview, setPanel,
     /** Position among the shown steps (0 = before the first). */
-    pos: () => groups().findIndex((gr) => endOf(gr) === st.cur) + 1,
-    shownCount: () => groups().length,
+    pos: () => (isDeck() ? st.slide + 1 : groups().findIndex((gr) => endOf(gr) === st.cur) + 1),
+    shownCount: () => (isDeck() ? st.deck.slides.length : groups().length),
+    /** 'seq' or 'deck'; every chapter and scenario id, in menu order (tests). */
+    kind: () => st.kind,
+    ids: () => [...PW.SeqChapters.map((c) => c.id), ...PW.SeqScenarios.map((s) => s.id)],
     /** Step indices of each Next press (tests). */
     groups: () => groups().map((gr) => gr.idx.slice()),
     decides,

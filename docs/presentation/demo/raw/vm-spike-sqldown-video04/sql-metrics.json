@@ -1,0 +1,1020 @@
+{
+    "fetched":  "2026-12-03T12:35:19.4673420Z",
+    "source":  "Cloud Monitoring API, 1-minute alignment (read-only)",
+    "runs":  {
+                 "before":  {
+                                "run":  "vm-spike-video03",
+                                "preparationStart":  "2026-12-01T02:59:11.0000000Z",
+                                "measuredWindowStart":  "2026-12-01T02:59:34.9610000Z",
+                                "measuredWindowEnd":  "2026-12-01T03:02:34.9610000Z",
+                                "runEnded":  "2026-12-01T03:02:39.0000000Z",
+                                "queryFrom":  "2026-12-01T02:54:11.0000000Z",
+                                "queryTo":  "2026-12-01T03:07:39.0000000Z",
+                                "series":  {
+                                               "cpu_utilization":  {
+                                                                       "metric":  "cloudsql.googleapis.com/database/cpu/utilization",
+                                                                       "aligner":  "ALIGN_MAX",
+                                                                       "points":  [
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                          "value":  0.054221816282279178
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                          "value":  0.057325528044263288
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                          "value":  0.054044533021533427
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                          "value":  0.051107001675427456
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                          "value":  0.050956664217089082
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                          "value":  0.051127744881038474
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                          "value":  0.10143450785232441
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                          "value":  0.18101033022151872
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                          "value":  0.21430736218329305
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                          "value":  0.18076479154866926
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                          "value":  0.098716227888295788
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                          "value":  0.055611245331692767
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                          "value":  0.055258579212719872
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                          "value":  0.05208351071269135
+                                                                                      }
+                                                                                  ]
+                                                                   },
+                                               "memory_usage_bytes":  {
+                                                                          "metric":  "cloudsql.googleapis.com/database/memory/usage",
+                                                                          "aligner":  "ALIGN_MAX",
+                                                                          "points":  [
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                             "value":  3807985664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                             "value":  3807580160
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                             "value":  3808043008
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                             "value":  3809636352
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                             "value":  3811549184
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                             "value":  3814633472
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                             "value":  3922489344
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                             "value":  3839107072
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                             "value":  3840823296
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                             "value":  3856560128
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                             "value":  3850178560
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                             "value":  3851804672
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                             "value":  3839799296
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                             "value":  3815477248
+                                                                                         }
+                                                                                     ]
+                                                                      },
+                                               "memory_utilization":  {
+                                                                          "metric":  "cloudsql.googleapis.com/database/memory/utilization",
+                                                                          "aligner":  "ALIGN_MAX",
+                                                                          "points":  [
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                             "value":  0.48807203241899844
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                             "value":  0.48802005870404852
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                             "value":  0.48807938223727421
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                             "value":  0.48828360218793593
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                             "value":  0.48852877112613391
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                             "value":  0.48892408635196494
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                             "value":  0.50274804455459843
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                             "value":  0.49206088379464819
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                             "value":  0.49228085335590077
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                             "value":  0.49429785348557259
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                             "value":  0.49347992370888633
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                             "value":  0.49368834355570557
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                             "value":  0.49214960660097679
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                             "value":  0.48903223367802229
+                                                                                         }
+                                                                                     ]
+                                                                      },
+                                               "memory_quota_bytes":  {
+                                                                          "metric":  "cloudsql.googleapis.com/database/memory/quota",
+                                                                          "aligner":  "ALIGN_MAX",
+                                                                          "points":  [
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                             "value":  7802097664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                             "value":  7802097664
+                                                                                         }
+                                                                                     ]
+                                                                      },
+                                               "connections_parking":  {
+                                                                           "metric":  "cloudsql.googleapis.com/database/postgresql/num_backends",
+                                                                           "aligner":  "ALIGN_MAX",
+                                                                           "points":  [
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                              "value":  60
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                              "value":  30
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                              "value":  29
+                                                                                          },
+                                                                                          {
+                                                                                              "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                              "value":  21
+                                                                                          }
+                                                                                      ]
+                                                                       },
+                                               "transactions_per_s":  {
+                                                                          "metric":  "cloudsql.googleapis.com/database/postgresql/transaction_count",
+                                                                          "aligner":  "ALIGN_RATE",
+                                                                          "points":  [
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                             "value":  4.3
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                             "value":  4.2666666666666666
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                             "value":  4.3166666666666664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                             "value":  5.0333333333333332
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                             "value":  4.2666666666666666
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                             "value":  9.0666666666666664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                             "value":  125.81666666666666
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                             "value":  156.38333333333333
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                             "value":  159.66666666666669
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                             "value":  95.15
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                             "value":  4.3999999999999995
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                             "value":  4.3666666666666663
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                             "value":  4.5666666666666664
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                             "value":  5.6833333333333336
+                                                                                         }
+                                                                                     ]
+                                                                      },
+                                               "swap_pages_out":  {
+                                                                      "metric":  "cloudsql.googleapis.com/database/swap/pages_swapped_out_count",
+                                                                      "aligner":  "ALIGN_DELTA",
+                                                                      "points":  [
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                         "value":  0
+                                                                                     }
+                                                                                 ]
+                                                                  },
+                                               "swap_bytes_used":  {
+                                                                       "metric":  "cloudsql.googleapis.com/database/swap/bytes_used",
+                                                                       "aligner":  "ALIGN_MAX",
+                                                                       "points":  [
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:54:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:55:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:56:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:57:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:58:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T02:59:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:00:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:01:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:02:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:03:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:04:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:05:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:06:39Z",
+                                                                                          "value":  0
+                                                                                      },
+                                                                                      {
+                                                                                          "minuteEnd":  "2026-12-01T03:07:39Z",
+                                                                                          "value":  0
+                                                                                      }
+                                                                                  ]
+                                                                   }
+                                           }
+                            },
+                 "after":  {
+                               "run":  "vm-spike-sqldown-video04",
+                               "preparationStart":  "2026-12-03T12:22:38.0000000Z",
+                               "measuredWindowStart":  "2026-12-03T12:23:02.1260000Z",
+                               "measuredWindowEnd":  "2026-12-03T12:26:02.1260000Z",
+                               "runEnded":  "2026-12-03T12:26:07.0000000Z",
+                               "queryFrom":  "2026-12-03T12:17:38.0000000Z",
+                               "queryTo":  "2026-12-03T12:31:07.0000000Z",
+                               "series":  {
+                                              "cpu_utilization":  {
+                                                                      "metric":  "cloudsql.googleapis.com/database/cpu/utilization",
+                                                                      "aligner":  "ALIGN_MAX",
+                                                                      "points":  [
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                         "value":  0.087887109803887142
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                         "value":  0.088928876935642623
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                         "value":  0.088730256992979165
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                         "value":  0.09712160897405131
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                         "value":  0.098525905110561016
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                         "value":  0.11014500420831913
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                         "value":  0.26576988794214834
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                         "value":  0.36031694410567072
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                         "value":  0.32217618065616688
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                         "value":  0.21701902075456017
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                         "value":  0.099527675632089085
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                         "value":  0.090794258887262919
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                         "value":  0.089301371615495853
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                         "value":  0.095840592853998416
+                                                                                     }
+                                                                                 ]
+                                                                  },
+                                              "memory_usage_bytes":  {
+                                                                         "metric":  "cloudsql.googleapis.com/database/memory/usage",
+                                                                         "aligner":  "ALIGN_MAX",
+                                                                         "points":  [
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                            "value":  1148768256
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                            "value":  1138233344
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                            "value":  1135550464
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                            "value":  1140858880
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                            "value":  1145782272
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                            "value":  1138225152
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                            "value":  1261719552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                            "value":  1162887168
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                            "value":  1158340608
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                            "value":  1162510336
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                            "value":  1155182592
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                            "value":  1146372096
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                            "value":  1160822784
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                            "value":  1158062080
+                                                                                        }
+                                                                                    ]
+                                                                     },
+                                              "memory_utilization":  {
+                                                                         "metric":  "cloudsql.googleapis.com/database/memory/utilization",
+                                                                         "aligner":  "ALIGN_MAX",
+                                                                         "points":  [
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                            "value":  0.298788062156559
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                            "value":  0.29604799171586793
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                            "value":  0.29535018995122847
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                            "value":  0.29673087863362957
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                            "value":  0.29801142477270837
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                            "value":  0.29604586102345681
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                            "value":  0.32816604912098285
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                            "value":  0.302460310527112
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                            "value":  0.30127777623894436
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                            "value":  0.30236229867620079
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                            "value":  0.30045639431446036
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                            "value":  0.29816483462630849
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                            "value":  0.30192337603951158
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                            "value":  0.30120533269696653
+                                                                                        }
+                                                                                    ]
+                                                                     },
+                                              "memory_quota_bytes":  {
+                                                                         "metric":  "cloudsql.googleapis.com/database/memory/quota",
+                                                                         "aligner":  "ALIGN_MAX",
+                                                                         "points":  [
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                            "value":  3844759552
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                            "value":  3844759552
+                                                                                        }
+                                                                                    ]
+                                                                     },
+                                              "connections_parking":  {
+                                                                          "metric":  "cloudsql.googleapis.com/database/postgresql/num_backends",
+                                                                          "aligner":  "ALIGN_MAX",
+                                                                          "points":  [
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                             "value":  80
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                             "value":  41
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                             "value":  40
+                                                                                         },
+                                                                                         {
+                                                                                             "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                             "value":  40
+                                                                                         }
+                                                                                     ]
+                                                                      },
+                                              "transactions_per_s":  {
+                                                                         "metric":  "cloudsql.googleapis.com/database/postgresql/transaction_count",
+                                                                         "aligner":  "ALIGN_RATE",
+                                                                         "points":  [
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                            "value":  4.333333333333333
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                            "value":  4.3166666666666664
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                            "value":  4.35
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                            "value":  4.4666666666666668
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                            "value":  4.5333333333333332
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                            "value":  52.36666666666666
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                            "value":  286.55000000000007
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                            "value":  158.93333333333334
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                            "value":  156.20000000000002
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                            "value":  15.233333333333334
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                            "value":  4.4333333333333327
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                            "value":  4.2833333333333332
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                            "value":  4.333333333333333
+                                                                                        },
+                                                                                        {
+                                                                                            "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                            "value":  4.35
+                                                                                        }
+                                                                                    ]
+                                                                     },
+                                              "swap_pages_out":  {
+                                                                     "metric":  "cloudsql.googleapis.com/database/swap/pages_swapped_out_count",
+                                                                     "aligner":  "ALIGN_DELTA",
+                                                                     "points":  [
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                        "value":  0
+                                                                                    },
+                                                                                    {
+                                                                                        "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                        "value":  0
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                              "swap_bytes_used":  {
+                                                                      "metric":  "cloudsql.googleapis.com/database/swap/bytes_used",
+                                                                      "aligner":  "ALIGN_MAX",
+                                                                      "points":  [
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:18:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:19:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:20:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:21:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:22:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:23:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:24:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:25:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:26:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:27:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:28:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:29:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:30:07Z",
+                                                                                         "value":  0
+                                                                                     },
+                                                                                     {
+                                                                                         "minuteEnd":  "2026-12-03T12:31:07Z",
+                                                                                         "value":  0
+                                                                                     }
+                                                                                 ]
+                                                                  }
+                                          }
+                           }
+             }
+}

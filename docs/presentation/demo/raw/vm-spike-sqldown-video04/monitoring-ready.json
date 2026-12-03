@@ -1,0 +1,92 @@
+{
+    "checked":  "2026-12-03T12:33:25.8938115Z",
+    "revision":  "parking-reservation-00065-bhk",
+    "measuredWindowStart":  "2026-12-03T12:23:02.1260000Z",
+    "measuredWindowEnd":  "2026-12-03T12:26:02.1260000Z",
+    "runStarted":  "2026-12-03T12:22:38.0000000Z",
+    "runEnded":  "2026-12-03T12:26:07.0000000Z",
+    "rangeStart":  "2026-12-03T12:17:00.0000000Z",
+    "rangeEnd":  "2026-12-03T12:31:00.0000000Z",
+    "panels":  [
+                   {
+                       "panel":  "Requests/s",
+                       "metric":  "run.googleapis.com/request_count",
+                       "points":  58,
+                       "required":  "2026-12-03T12:27:00Z",
+                       "latest":  "2026-12-03T12:33:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Server latency",
+                       "metric":  "run.googleapis.com/request_latencies",
+                       "points":  54,
+                       "required":  "2026-12-03T12:27:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Concurrent requests",
+                       "metric":  "run.googleapis.com/container/max_request_concurrencies",
+                       "points":  30,
+                       "required":  "2026-12-03T12:27:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "CPU utilization",
+                       "metric":  "run.googleapis.com/container/cpu/utilizations",
+                       "points":  15,
+                       "required":  "2026-12-03T12:27:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Memory utilization",
+                       "metric":  "run.googleapis.com/container/memory/utilizations",
+                       "points":  15,
+                       "required":  "2026-12-03T12:27:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Instances",
+                       "metric":  "run.googleapis.com/container/instance_count",
+                       "points":  30,
+                       "required":  "2026-12-03T12:31:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Cloud SQL connections",
+                       "metric":  "cloudsql.googleapis.com/database/postgresql/num_backends",
+                       "points":  60,
+                       "required":  "2026-12-03T12:31:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Cloud SQL CPU",
+                       "metric":  "cloudsql.googleapis.com/database/cpu/utilization",
+                       "points":  15,
+                       "required":  "2026-12-03T12:31:00Z",
+                       "latest":  "2026-12-03T12:32:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Redis CPU",
+                       "metric":  "redis.googleapis.com/stats/cpu_utilization",
+                       "points":  56,
+                       "required":  "2026-12-03T12:31:00Z",
+                       "latest":  "2026-12-03T12:31:00Z",
+                       "ready":  true
+                   },
+                   {
+                       "panel":  "Redis connected clients",
+                       "metric":  "redis.googleapis.com/clients/connected",
+                       "points":  14,
+                       "required":  "2026-12-03T12:31:00Z",
+                       "latest":  "2026-12-03T12:31:00Z",
+                       "ready":  true
+                   }
+               ]
+}

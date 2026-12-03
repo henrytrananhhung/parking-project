@@ -1,0 +1,56 @@
+{"t": 1796299970.877, "line": "== No k6 on lt-k6: gcp/run-load-test.ps1 reset -MinInstances 3"}
+{"t": 1796299971.552, "line": "== Reset: remove the load-test reservations (and refund them), clear their Redis cache, replace the instances."}
+{"t": 1796299971.552, "line": "   Users, vehicles, deposits and tokens stay. Demo, teammate and smoke-test rows are never selected (reset-test-data.sql)."}
+{"t": 1796299974.252, "line": "== Reset configuration"}
+{"t": 1796299974.255, "line": "   Current minimum instances   : 1"}
+{"t": 1796299974.258, "line": "   Requested minimum instances : 3 (changes with this reset)"}
+{"t": 1796299974.259, "line": "   Maximum instances           : 10"}
+{"t": 1796299978.83, "line": "  waiting 29 s: requests of the last k6 run may still be finishing on Cloud Run"}
+{"t": 1796300011.47, "line": "  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379"}
+{"t": 1796300020.199, "line": ""}
+{"t": 1796300020.199, "line": "reservations_removed charges_removed wallets_refunded reservation_dates"}
+{"t": 1796300020.199, "line": "-------------------- --------------- ---------------- -----------------"}
+{"t": 1796300020.199, "line": "0                    0               0"}
+{"t": 1796300020.204, "line": "  no load-test reservation was removed: Redis cache and instances are left as they are"}
+{"t": 1796300020.209, "line": "  service-level minimum instances -> 3 (no new revision)"}
+{"t": 1796300022.057, "line": "Updating..."}
+{"t": 1796300023.877, "line": "Done."}
+{"t": 1796300023.877, "line": "Service [parking-reservation] has been updated."}
+{"t": 1796300025.021, "line": ""}
+{"t": 1796300025.022, "line": "item                                       value"}
+{"t": 1796300025.022, "line": "----                                       -----"}
+{"t": 1796300025.022, "line": "load-test users                            5000 "}
+{"t": 1796300025.022, "line": "load-test vehicles                         5000 "}
+{"t": 1796300025.022, "line": "load-test ledger rows                      5000 "}
+{"t": 1796300025.022, "line": "load-test reservations                     none "}
+{"t": 1796300025.022, "line": "all reservations for tomorrow (2026-12-04) 0    "}
+{"t": 1796300025.022, "line": "other users                                9    "}
+{"t": 1796300025.022, "line": "other vehicles                             12   "}
+{"t": 1796300025.022, "line": "other reservations                         0    "}
+{"t": 1796300025.022, "line": "other ledger rows                          9    "}
+{"t": 1796300025.022, "line": "other balances (cents)                     90000"}
+{"t": 1796300025.042, "line": "demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)"}
+{"t": 1796300025.951, "line": "== Lot ready: 2026-12-04: 80/80 spaces free, reservation window open: True"}
+{"t": 1796300030.383, "line": "== Waiting for Cloud Run instances"}
+{"t": 1796300030.384, "line": "   Revision           : parking-reservation-00065-bhk"}
+{"t": 1796300030.384, "line": "   Required instances : 3"}
+{"t": 1796300030.387, "line": "   (Cloud Monitoring: this revision's instances, active + idle, per minute; only minutes ending after 19:13:44 and at most 5 min old; data arrive 1-3 min late)"}
+{"t": 1796300030.388, "line": ""}
+{"t": 1796300031.54, "line": "   Waiting for monitoring data (no fresh minute of this revision yet)"}
+{"t": 1796300094.59, "line": "   Observed instances : 4/3   (minute 19:13-19:14)"}
+{"t": 1796300094.593, "line": ""}
+{"t": 1796300094.594, "line": "   Minimum instance count reached (as reported by Cloud Monitoring)."}
+{"t": 1796300094.595, "line": ""}
+{"t": 1796300094.595, "line": "== RESET COMPLETED"}
+{"t": 1796300094.595, "line": "   Database reset      : DONE (no load-test reservations to remove, none left)"}
+{"t": 1796300094.596, "line": "   Wallet refunds      : none needed"}
+{"t": 1796300094.596, "line": "   Redis cache reset   : not needed (no reservation dates)"}
+{"t": 1796300094.596, "line": "   Demo data           : UNCHANGED"}
+{"t": 1796300094.597, "line": "   Available spaces    : 80/80 (2026-12-04)"}
+{"t": 1796300094.597, "line": "   Reservation window  : OPEN"}
+{"t": 1796300094.598, "line": "   Cloud Run revision  : parking-reservation-00065-bhk (unchanged, 100% of traffic)"}
+{"t": 1796300094.598, "line": "   Minimum instances   : 3 (was 1)"}
+{"t": 1796300094.599, "line": "   Observed instances  : 4/3 (Cloud Monitoring, minute 19:13-19:14)"}
+{"t": 1796300094.6, "line": "   Maximum instances   : 10"}
+{"t": 1796300094.6, "line": ""}
+{"t": 1796300094.6, "line": "   Ready for load testing."}

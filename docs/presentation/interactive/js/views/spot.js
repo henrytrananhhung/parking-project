@@ -350,6 +350,12 @@
     els.cards.classList.toggle('quiet', quiet && !!step);
     for (const k of keys) els.cards.append(BUILD[k](w, step, sub, Object.assign({}, ctx, { animate: ctx.animate })));
     if (ctx.animate) for (const c of els.cards.children) c.classList.add('enter');
+    // a card whose text does not fit gets tighter type (never cut text)
+    for (const c of els.cards.children) {
+      c.classList.remove('fit', 'fit2');
+      if (c.scrollHeight > c.clientHeight + 2) c.classList.add('fit');
+      if (c.scrollHeight > c.clientHeight + 2) c.classList.add('fit2');
+    }
 
     els.chips.innerHTML = '';
     for (const k of ORDER) {

@@ -176,8 +176,8 @@
       yield S({
         title: complete == null ? 'No reload stamp: this copy cannot be trusted' : `Stale: the last full reload was ${sec(age)} ago`,
         note: complete == null
-          ? 'Reload it from PostgreSQL.'
-          : 'A stale copy is never shown. Reload it from PostgreSQL first.',
+          ? 'Without a reload stamp nobody knows how complete this copy is. Copy the reservations from PostgreSQL first.'
+          : 'Over 60 s since the last full copy: a reservation whose cache write failed could be missing. A stale copy is never shown; copy it again from PostgreSQL first.',
         actor: I, method: 'isFresh(complete) == false → reload(date)', src: SRC.isFresh,
         focus: { redis: [name], fields: ['complete'] }, branch: 'd.fresh', result: 'no', outcome: 'warn', ph: 'cache', pr: complete == null ? 'no stamp' : 'stale',
       });
@@ -224,7 +224,7 @@
       const holder = R.get(w, lockName).holder;
       yield S({
         title: `Instance ${holder.inst} is already reloading: do not wait for it`,
-        note: 'Try the lock once, without waiting. If it is taken, go another way.',
+        note: 'The refresh lock stops two servers rewriting the cache at once. It is tried once, never waited for: this server answers from PostgreSQL instead.',
         actor: I, method: 'tryLock(0, 10 s) == false → Optional.empty()', src: SRC.reload,
         redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → held by instance ${holder.inst}`],
         moves: [{ from: I, to: 'redis', label: 'LOCK?', kind: 'redis', back: 'busy' }],
@@ -234,7 +234,7 @@
     }
     yield S({
       title: 'Take the reload lock: only one instance reloads at a time',
-      note: 'It never waits, and the lock ends by itself after 10 s.',
+      note: 'So two servers never rewrite the cache at the same time. It is never waited for, and it ends by itself after 10 s.',
       actor: I, method: 'redisson.getLock(":reload").tryLock(0, 10 s, ms)', src: SRC.reload,
       redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → acquired`],
       moves: [{ from: I, to: 'redis', label: 'LOCK', kind: 'redis', back: 'ok' }],
@@ -244,7 +244,7 @@
       const rows = P.confirmedOn(w, date);
       yield S({
         title: `Read every reservation for ${T.shortDate(date)} from PostgreSQL`,
-        note: `${rows.length} rows. One read-only query.`,
+        note: `Redis has no complete, fresh copy, so copy the committed reservations from PostgreSQL, the source of truth. One read-only query: ${rows.length} rows.`,
         actor: I, method: 'reservations.findConfirmedOn(date)', src: SRC.reload,
         sql: [SQL.findConfirmedOn],
         moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: `${rows.length} rows` }],
@@ -263,7 +263,7 @@
       R.pexpireat(w, name, P.expiryOf(date));
       yield S({
         title: finalDay ? 'Write them into Redis, marked sold out' : 'Write them into Redis with a new reload stamp',
-        note: 'Entries are added or overwritten, never removed. The key expires 3 days after midnight UTC of that date.',
+        note: 'Entries are added or overwritten, never removed (reservations are never cancelled). The key expires 3 days after that date, 00:00 UTC.',
         actor: I, method: 'hash.putAll(fields); hash.expire(expiryOf(date))', src: SRC.reload,
         redis: [
           `HMSET ${name} (${rows.length * 2} s:/v: fields + complete=${w.t}${finalDay ? ' + final=1' : ''})`,
@@ -305,7 +305,7 @@
     if (memo && memo.date === date && w.t - memo.at < C.dbFallbackTtlMs) {
       yield S({
         title: `Reuse this instance's database answer from ${sec(w.t - memo.at)} ago`,
-        note: 'It is kept for 1 second, so a crowd of board requests costs one query per second per instance.',
+        note: 'Kept for 1 second, so a crowd of board requests costs at most one query per second on this instance.',
         actor: I, method: 'databaseFallback.isFreshFor(date)', src: SRC.dbFallback,
         focus: { mem: ['memo'] }, branch: 'd.fallback', result: 'memo', outcome: 'ok', ph: 'fallback', pr: 'reused',
       });
@@ -315,7 +315,7 @@
     inst.memo = { date, rows, at: w.t };
     yield S({
       title: 'Ask PostgreSQL directly: one query for all 80 spaces',
-      note: 'The answer is kept in this instance for 1 second.',
+      note: 'No usable copy in Redis right now. Instead of waiting or showing an old copy, read the board from PostgreSQL; this instance reuses the answer for 1 second.',
       actor: I, method: 'parkingSpaces.findOccupancy(date)  // memoised 1 s', src: SRC.dbFallback,
       sql: [SQL.findOccupancy],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: '80 rows' }],
@@ -628,7 +628,7 @@
     if (decided) return decided;
     yield S({
       title: 'Nothing committed decides this yet: compete for the space',
-      note: 'An empty cache entry means "unknown", not "free".',
+      note: 'No entry in Redis means "unknown", not "free". Only a PostgreSQL transaction can claim the space, so line up for its lock first.',
       actor: I, method: 'answerFromCommittedFacts(...) → Optional.empty()', src: SRC.committedFacts, branch: 'r.facts', result: 'compete', ph: 'cache', pr: 'undecided',
     });
     // 4. The space's queue.
@@ -763,7 +763,7 @@
         });
         return { id: held.reservationId, spaceId: sp, date, plate: owner.plate, priceCents: held.priceCents, replay: true };
       }
-      return yield* F.answerFromDatabase(w, req, date, ph);
+      return yield* F.answerFromDatabase(w, req, date, ph, 'car');
     }
     if (!facts.space) return null;
     const owner = inst.owners[veh];
@@ -776,32 +776,37 @@
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     yield S({
-      title: `Space ${sp} is taken (…${facts.space.plateSuffix}). But by this car? One read decides`,
-      note: '"This car has no reservation" is only known for a sold-out date.',
-      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'read', ph, pr: 'taken: whose?',
+      title: `Space ${sp} is already taken. No booking transaction needed.`,
+      note: 'Redis confirms the space is taken. PostgreSQL checks whether the vehicle already has another reservation to determine the correct business error.',
+      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'taken', ph, pr: 'taken: whose?',
     });
-    return yield* F.answerFromDatabase(w, req, date, ph);
+    return yield* F.answerFromDatabase(w, req, date, ph, 'space');
   };
 
-  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. */
-  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache') {
+  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. It reads only what the
+   *  cache does not hold (this car's owner and reservation that day), never the space again: a committed fact in the
+   *  cache never becomes false. `why`: 'space' (Redis says the space is taken) or 'car' (Redis says this car holds a
+   *  space, but this instance does not know the car's owner). */
+  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache', why = 'space') {
     const I = req.inst;
     const uid = req.user;
     const sp = req.spaceId;
     const st = P.dayStatus(w, req.vehicleId, date);
     yield S({
-      title: 'Read this car\'s owner and its reservation for that day',
-      note: st && st.reservationId == null ? 'The car has no reservation, so space ' + sp + ' belongs to someone else.' : null,
+      title: 'Check the vehicle\'s reservation status in PostgreSQL',
+      note: why === 'car'
+        ? 'Redis says this car already holds a space that day. This read adds the car\'s owner, to tell a repeat from someone else\'s car.'
+        : `Space ${sp} is not checked again: Redis already knows it is taken. This reads only the car: its owner and any reservation it has that day.`,
       actor: I, method: 'vehicles.findDayStatus(vehicleId, date)', src: SRC.fromDatabase,
       sql: [SQL.findDayStatus],
-      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
+      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', plain: 'Check vehicle\'s reservation status', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
       focus: { pg: ['reservations'] }, dt: NET.sql, ph, pr: '1 read',
     });
     if (!st) throw new BusinessError('VEHICLE_NOT_FOUND');
     W.rememberOwner(w, I, req.vehicleId, st.ownerId, st.plate);
     if (st.ownerId !== uid) throw new BusinessError('VEHICLE_NOT_FOUND');
     if (st.reservationId == null) {
-      yield S({ title: `Space ${sp} is someone else's: 409, and no transaction was run`, actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
+      yield S({ title: `This car has no reservation that day, so space ${sp} is someone else's: 409`, note: 'No booking transaction was run, and nothing was charged.', actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     if (st.reservationSpaceId !== sp || st.reservationUserId !== uid) {
@@ -945,7 +950,7 @@
     const k = R.get(w, name);
     yield S({
       title: `Take 1 of ${n} database permits: ${k.available} left for everyone`,
-      note: 'Caps how many reservation transactions run at once, across all instances.',
+      note: 'Caps how many reservation transactions run at once, across all instances, so scaling out does not overload PostgreSQL.',
       actor: I, method: 'semaphore.tryAcquire(3 s, 15 s, ms)', src: SRC.callWithPermit,
       redis: [`EVAL permit acquire ${name} (wait ≤ 3 s, lease 15 s)  → ${id}`, `  ZADD {${name}}:timeout ${w.t + C.permitLeaseMs} ${id}`],
       moves: [{ from: I, to: 'redis', label: 'PERMIT', kind: 'redis', back: 'granted' }],
@@ -1010,7 +1015,7 @@
       }
       yield S({
         title: id ? `Claim space ${sp}: row inserted` : `Claim space ${sp}: a committed row already holds it`,
-        note: id ? 'Not visible to anyone else until commit.' : 'ON CONFLICT DO NOTHING returns no row. The unique constraint decided.',
+        note: id ? 'Not visible to anyone else until commit.' : 'No row came back: a committed reservation already has this space, or this car, for that day (two unique rules). The next read tells which.',
         actor: I, method: 'reservations.insertIfFree(…)', src: SRC.book, sql: [SQL.insertIfFree],
         moves: [{ from: I, to: 'pg', label: 'INSERT', kind: 'sql', back: id ? `id ${id}` : '0 rows' }],
         focus: { tx: tx.id, pg: ['reservations'], constraints: id ? ['uk_reservations_space_date', 'uk_reservations_vehicle_date'] : [tx.conflict] },
@@ -1068,6 +1073,7 @@
     P.stmt(tx, 'select', 'SELECT reservations');
     yield S({
       title: existing ? 'Does this car already hold a reservation? Yes' : 'Does this car already hold a reservation? No: the space is someone else\'s',
+      note: 'The INSERT does not say which rule it hit. Reading this car\'s reservation decides the answer: a repeat of its own booking, another space (409), or none, so the space is taken (409).',
       actor: I, method: 'reservations.findByVehicleIdAndReservationDate(vehicleId, date)', src: SRC.replayOrReject, sql: [SQL.findByVehicleAndDate],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: existing ? `space ${existing.space_id}` : 'none' }],
       focus: { tx: tx.id, pg: ['reservations'] }, dt: NET.sql, ph: 'tx',

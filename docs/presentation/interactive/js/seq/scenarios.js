@@ -57,8 +57,8 @@
 
   /** GET /api/spaces (the 15 s board refresh) → dashboard → occupancy. The model's first caption ("15 seconds
    *  later…") follows on from the walkthrough's page load; here it gets a standalone one. Nothing else changes. */
-  function* boardFlow(w, r) {
-    const g2 = F.poll(w, r);
+  function* boardFlow(w, r, inner) {
+    const g2 = (inner || F.poll)(w, r);
     let v = g2.next();
     let first = true;
     while (!v.done) {
@@ -75,6 +75,8 @@
 
   const reserveSpec = (user, inst, spaceId, vehicleId, at, extra) => ({ req: req(user, inst, { spaceId, vehicleId, ...extra }), flow: reserveFlow, at });
   const boardSpec = (user, inst, at) => ({ req: req(user, inst), flow: boardFlow, at });
+  /** The walkthrough's own board specs, each request opened with the same standalone caption. */
+  const boardSpecsOf = (id, w) => PW.scenario(id).specs(w).map((sp) => ({ ...sp, flow: (ww, r) => boardFlow(ww, r, sp.flow) }));
 
   /** Every database permit held by other requests, for longer than the 3 s wait. */
   function fillPermits(w, ms) {
@@ -121,13 +123,13 @@
     id: 'instances', ch: '3a', group: 'adv', title: 'Three servers at once',
     blurb: 'Stale cache, three users on three servers: one refreshes, one asks PostgreSQL, one reads the new copy.',
     evidence: [I('One refresh lock per date; the others never wait for it'), SIM],
-    setup: () => base('instances'), specs: (w) => PW.scenario('instances').specs(w),
+    setup: () => base('instances'), specs: (w) => boardSpecsOf('instances', w),
   });
   L.push({
     id: 'soldout', ch: '3a', group: 'adv', title: 'Sold out: kept in server memory',
     blurb: 'All 80 spaces are taken. The answer can never change, so the server keeps it and later skips Redis.',
     evidence: [V('QueryCountIT: sold out = 0 statements'), V('ReservationCoordinationIT.soldOutDateIsTrustedOnlyWhenItsSnapshotIsComplete'), SIM],
-    setup: () => base('soldout'), specs: (w) => PW.scenario('soldout').specs(w),
+    setup: () => base('soldout'), specs: (w) => boardSpecsOf('soldout', w),
   });
   L.push({
     id: 'redisdown3a', ch: '3a', group: 'adv', title: 'Redis unavailable',

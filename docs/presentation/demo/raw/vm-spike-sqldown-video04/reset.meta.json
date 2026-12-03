@@ -1,0 +1,9 @@
+{
+  "step": "reset",
+  "command": "infra/load-test/vm-gcp/vm-spike-test.ps1 reset -MinInstances 3",
+  "cwd": "D:\\parking-project",
+  "started": "2026-12-03T12:12:38.575443+00:00",
+  "ended": "2026-12-03T12:14:54.663104+00:00",
+  "exitCode": 0,
+  "seconds": 136.1
+}

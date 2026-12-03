@@ -1,0 +1,21 @@
+{
+  "markers": [
+    {
+      "at": 0.26,
+      "label": "top"
+    },
+    {
+      "at": 5.41,
+      "label": "instances"
+    }
+  ],
+  "captured": "2026-12-03T12:21:35.770980+00:00",
+  "url": "https://console.cloud.google.com/monitoring/dashboards/builder/e0d2af4a-98d4-43a0-9917-30af64ea532c;startTime=2026-12-03T12:02:00Z;endTime=2026-12-03T12:22:00Z;filters=type:rlabel,key:service_name,val:parking-reservation%2Btype:rlabel,key:revision_name,val:parking-reservation-00065-bhk%2Btype:rlabel,key:database_id%2Btype:rlabel,key:instance_id?project=parking-project-demo-2026",
+  "start": "2026-12-03T12:02:00Z",
+  "end": "2026-12-03T12:22:00Z",
+  "rangeShown": "7:02\u202fPM - 7:22\u202fPM",
+  "revisionChip": "revision_name: parking-reservation-00065-bhk",
+  "revision": "parking-reservation-00065-bhk",
+  "revisionFilterSet": true,
+  "seconds": 12.24441123008728
+}

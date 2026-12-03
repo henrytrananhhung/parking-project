@@ -137,12 +137,12 @@ button { font: inherit; color: inherit; }
 .outcome.reject, .outcome.rollback { background: var(--coral-wash); color: var(--coral-deep); }
 .outcome.warn, .outcome.wait { background: var(--amber-wash); color: var(--amber-deep); }
 .caption h2 {
-  margin: 0; font-family: var(--text); font-weight: 600; font-size: 36px; line-height: 1.12; letter-spacing: -0.3px;
+  margin: 0; font-family: var(--text); font-weight: 600; font-size: 36px; line-height: 1.2; letter-spacing: -0.3px;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.caption .note { margin: 0; font-size: 22px; color: var(--ink-2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .note { margin: 0; font-size: 22px; color: var(--ink-2); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .caption .tech { display: none; font-family: var(--mono); font-size: 15px; line-height: 1.45; color: var(--teal-deep); }
-.caption .tech .ln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caption .tech .ln { overflow-wrap: anywhere; }
 .caption .tech .ln b { display: inline-block; width: 52px; font-family: var(--display); font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .caption .tech .ln.code { color: var(--ink); }
 .caption .tech .ln.more { color: var(--ink-3); }
@@ -150,6 +150,14 @@ button { font: inherit; color: inherit; }
 .stage[data-tech='1'] .caption h2 { font-size: 28px; -webkit-line-clamp: 1; }
 .stage[data-tech='1'] .caption .tech { display: block; }
 .stage[data-tech='1'] .caption .note { display: none; }
+/* long text: smaller type rather than cut text (fitCaption in js/app.js) */
+.caption.fit1 h2 { font-size: 31px; }
+.caption.fit1 .note { font-size: 19.5px; }
+.caption.fit1 .tech { font-size: 14px; line-height: 1.38; }
+.caption.fit2 h2 { font-size: 27px; }
+.caption.fit2 .note { font-size: 18px; }
+.caption.fit2 .tech { font-size: 13px; line-height: 1.32; }
+.stage[data-tech='1'] .caption.fit1 h2, .stage[data-tech='1'] .caption.fit2 h2 { font-size: 25px; }
 .caption-enter { animation: caption-in var(--t-slow) var(--ease-enter); }
 @keyframes caption-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -636,7 +644,8 @@ button { font: inherit; color: inherit; }
 .stmts li .ico { color: var(--green); font-weight: 700; }
 .stmts li.bad .ico { color: var(--coral); }
 .stmts li.now { background: var(--teal-wash); box-shadow: inset 0 0 0 2px var(--teal); }
-.stmts li .s { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stmts li .s { min-width: 0; overflow-wrap: anywhere; }
+#stage[data-tech='1'] .stmts li .s { font-family: var(--mono); font-size: 14px; line-height: 1.35; }
 .stmts li .r { font-family: var(--display); font-size: 18px; color: var(--ink-2); white-space: nowrap; }
 .card.tx-rolled-back .stmts li .s { text-decoration: line-through; color: var(--ink-3); }
 .stamp-pill { font-family: var(--display); font-weight: 700; font-size: 20px; padding: 3px 16px; border-radius: 8px; letter-spacing: 0.5px; background: var(--teal-wash); color: var(--teal-deep); }
@@ -674,12 +683,12 @@ button { font: inherit; color: inherit; }
 .card.down { border-color: var(--coral) !important; box-shadow: none !important; }
 
 /* chips: every part of the system, always visible, one line */
-.chips { display: flex; gap: 8px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .chip {
   display: inline-flex; align-items: baseline; gap: 7px; height: 40px; padding: 9px 13px 0; border-radius: var(--r-chip); border: 1.5px solid var(--line-strong);
-  background: var(--paper); font-family: var(--display); font-size: 16px; color: var(--ink-3); cursor: pointer; white-space: nowrap; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis;
+  background: var(--paper); font-family: var(--display); font-size: 16px; color: var(--ink-3); cursor: pointer; white-space: nowrap; flex: none;
 }
-.chip .cl { min-width: 2ch; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.chip .cl { flex: none; }
 .chip .cv { font-weight: 600; color: var(--ink-2); flex: none; }
 /* Technical mode adds chips (reload lock, "All state"): tighter, and the label gives way before the value. */
 #stage[data-tech='1'] .chips { gap: 6px; }
@@ -734,6 +743,12 @@ button { font: inherit; color: inherit; }
 /* the page steps back while the servers work (presentation layer only) */
 .left { transition: opacity var(--t-slow) var(--ease-standard), filter var(--t-slow) var(--ease-standard); }
 .stage[data-tech='0'] .left.rest { opacity: 0.5; filter: saturate(0.5); }
+/* a card with more text than room (technical SQL): tighter type instead of cut text (js/views/spot.js) */
+.card.fit .stmts { gap: 3px; }
+.card.fit .stmts li { padding: 3px 10px; font-size: 18px; }
+#stage[data-tech='1'] .card.fit .stmts li .s { font-size: 12.5px; line-height: 1.28; }
+.card.fit2 .stmts li { padding: 2px 8px; font-size: 16.5px; }
+#stage[data-tech='1'] .card.fit2 .stmts li .s { font-size: 11.5px; line-height: 1.22; }
 
 </style>
 </head>
@@ -1762,8 +1777,8 @@ button { font: inherit; color: inherit; }
       yield S({
         title: complete == null ? 'No reload stamp: this copy cannot be trusted' : `Stale: the last full reload was ${sec(age)} ago`,
         note: complete == null
-          ? 'Reload it from PostgreSQL.'
-          : 'A stale copy is never shown. Reload it from PostgreSQL first.',
+          ? 'Without a reload stamp nobody knows how complete this copy is. Copy the reservations from PostgreSQL first.'
+          : 'Over 60 s since the last full copy: a reservation whose cache write failed could be missing. A stale copy is never shown; copy it again from PostgreSQL first.',
         actor: I, method: 'isFresh(complete) == false → reload(date)', src: SRC.isFresh,
         focus: { redis: [name], fields: ['complete'] }, branch: 'd.fresh', result: 'no', outcome: 'warn', ph: 'cache', pr: complete == null ? 'no stamp' : 'stale',
       });
@@ -1810,7 +1825,7 @@ button { font: inherit; color: inherit; }
       const holder = R.get(w, lockName).holder;
       yield S({
         title: `Instance ${holder.inst} is already reloading: do not wait for it`,
-        note: 'Try the lock once, without waiting. If it is taken, go another way.',
+        note: 'The refresh lock stops two servers rewriting the cache at once. It is tried once, never waited for: this server answers from PostgreSQL instead.',
         actor: I, method: 'tryLock(0, 10 s) == false → Optional.empty()', src: SRC.reload,
         redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → held by instance ${holder.inst}`],
         moves: [{ from: I, to: 'redis', label: 'LOCK?', kind: 'redis', back: 'busy' }],
@@ -1820,7 +1835,7 @@ button { font: inherit; color: inherit; }
     }
     yield S({
       title: 'Take the reload lock: only one instance reloads at a time',
-      note: 'It never waits, and the lock ends by itself after 10 s.',
+      note: 'So two servers never rewrite the cache at the same time. It is never waited for, and it ends by itself after 10 s.',
       actor: I, method: 'redisson.getLock(":reload").tryLock(0, 10 s, ms)', src: SRC.reload,
       redis: [`EVAL tryLock ${lockName} (wait 0, lease 10 s)  → acquired`],
       moves: [{ from: I, to: 'redis', label: 'LOCK', kind: 'redis', back: 'ok' }],
@@ -1830,7 +1845,7 @@ button { font: inherit; color: inherit; }
       const rows = P.confirmedOn(w, date);
       yield S({
         title: `Read every reservation for ${T.shortDate(date)} from PostgreSQL`,
-        note: `${rows.length} rows. One read-only query.`,
+        note: `Redis has no complete, fresh copy, so copy the committed reservations from PostgreSQL, the source of truth. One read-only query: ${rows.length} rows.`,
         actor: I, method: 'reservations.findConfirmedOn(date)', src: SRC.reload,
         sql: [SQL.findConfirmedOn],
         moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: `${rows.length} rows` }],
@@ -1849,7 +1864,7 @@ button { font: inherit; color: inherit; }
       R.pexpireat(w, name, P.expiryOf(date));
       yield S({
         title: finalDay ? 'Write them into Redis, marked sold out' : 'Write them into Redis with a new reload stamp',
-        note: 'Entries are added or overwritten, never removed. The key expires 3 days after midnight UTC of that date.',
+        note: 'Entries are added or overwritten, never removed (reservations are never cancelled). The key expires 3 days after that date, 00:00 UTC.',
         actor: I, method: 'hash.putAll(fields); hash.expire(expiryOf(date))', src: SRC.reload,
         redis: [
           `HMSET ${name} (${rows.length * 2} s:/v: fields + complete=${w.t}${finalDay ? ' + final=1' : ''})`,
@@ -1891,7 +1906,7 @@ button { font: inherit; color: inherit; }
     if (memo && memo.date === date && w.t - memo.at < C.dbFallbackTtlMs) {
       yield S({
         title: `Reuse this instance's database answer from ${sec(w.t - memo.at)} ago`,
-        note: 'It is kept for 1 second, so a crowd of board requests costs one query per second per instance.',
+        note: 'Kept for 1 second, so a crowd of board requests costs at most one query per second on this instance.',
         actor: I, method: 'databaseFallback.isFreshFor(date)', src: SRC.dbFallback,
         focus: { mem: ['memo'] }, branch: 'd.fallback', result: 'memo', outcome: 'ok', ph: 'fallback', pr: 'reused',
       });
@@ -1901,7 +1916,7 @@ button { font: inherit; color: inherit; }
     inst.memo = { date, rows, at: w.t };
     yield S({
       title: 'Ask PostgreSQL directly: one query for all 80 spaces',
-      note: 'The answer is kept in this instance for 1 second.',
+      note: 'No usable copy in Redis right now. Instead of waiting or showing an old copy, read the board from PostgreSQL; this instance reuses the answer for 1 second.',
       actor: I, method: 'parkingSpaces.findOccupancy(date)  // memoised 1 s', src: SRC.dbFallback,
       sql: [SQL.findOccupancy],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: '80 rows' }],
@@ -2214,7 +2229,7 @@ button { font: inherit; color: inherit; }
     if (decided) return decided;
     yield S({
       title: 'Nothing committed decides this yet: compete for the space',
-      note: 'An empty cache entry means "unknown", not "free".',
+      note: 'No entry in Redis means "unknown", not "free". Only a PostgreSQL transaction can claim the space, so line up for its lock first.',
       actor: I, method: 'answerFromCommittedFacts(...) → Optional.empty()', src: SRC.committedFacts, branch: 'r.facts', result: 'compete', ph: 'cache', pr: 'undecided',
     });
     // 4. The space's queue.
@@ -2349,7 +2364,7 @@ button { font: inherit; color: inherit; }
         });
         return { id: held.reservationId, spaceId: sp, date, plate: owner.plate, priceCents: held.priceCents, replay: true };
       }
-      return yield* F.answerFromDatabase(w, req, date, ph);
+      return yield* F.answerFromDatabase(w, req, date, ph, 'car');
     }
     if (!facts.space) return null;
     const owner = inst.owners[veh];
@@ -2362,32 +2377,37 @@ button { font: inherit; color: inherit; }
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     yield S({
-      title: `Space ${sp} is taken (…${facts.space.plateSuffix}). But by this car? One read decides`,
-      note: '"This car has no reservation" is only known for a sold-out date.',
-      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'read', ph, pr: 'taken: whose?',
+      title: `Space ${sp} is already taken. No booking transaction needed.`,
+      note: 'Redis confirms the space is taken. PostgreSQL checks whether the vehicle already has another reservation to determine the correct business error.',
+      actor: I, method: 'answerFromDatabase(userId, vehicleId, spaceId, date)', src: SRC.committedFacts, branch: 'r.facts', result: 'taken', ph, pr: 'taken: whose?',
     });
-    return yield* F.answerFromDatabase(w, req, date, ph);
+    return yield* F.answerFromDatabase(w, req, date, ph, 'space');
   };
 
-  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. */
-  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache') {
+  /** ReservationService.answerFromDatabase: one read-only query instead of a claim attempt. It reads only what the
+   *  cache does not hold (this car's owner and reservation that day), never the space again: a committed fact in the
+   *  cache never becomes false. `why`: 'space' (Redis says the space is taken) or 'car' (Redis says this car holds a
+   *  space, but this instance does not know the car's owner). */
+  F.answerFromDatabase = function* answerFromDatabase(w, req, date, ph = 'cache', why = 'space') {
     const I = req.inst;
     const uid = req.user;
     const sp = req.spaceId;
     const st = P.dayStatus(w, req.vehicleId, date);
     yield S({
-      title: 'Read this car\'s owner and its reservation for that day',
-      note: st && st.reservationId == null ? 'The car has no reservation, so space ' + sp + ' belongs to someone else.' : null,
+      title: 'Check the vehicle\'s reservation status in PostgreSQL',
+      note: why === 'car'
+        ? 'Redis says this car already holds a space that day. This read adds the car\'s owner, to tell a repeat from someone else\'s car.'
+        : `Space ${sp} is not checked again: Redis already knows it is taken. This reads only the car: its owner and any reservation it has that day.`,
       actor: I, method: 'vehicles.findDayStatus(vehicleId, date)', src: SRC.fromDatabase,
       sql: [SQL.findDayStatus],
-      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
+      moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', plain: 'Check vehicle\'s reservation status', back: st && st.reservationId ? `space ${st.reservationSpaceId}` : 'no reservation' }],
       focus: { pg: ['reservations'] }, dt: NET.sql, ph, pr: '1 read',
     });
     if (!st) throw new BusinessError('VEHICLE_NOT_FOUND');
     W.rememberOwner(w, I, req.vehicleId, st.ownerId, st.plate);
     if (st.ownerId !== uid) throw new BusinessError('VEHICLE_NOT_FOUND');
     if (st.reservationId == null) {
-      yield S({ title: `Space ${sp} is someone else's: 409, and no transaction was run`, actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
+      yield S({ title: `This car has no reservation that day, so space ${sp} is someone else's: 409`, note: 'No booking transaction was run, and nothing was charged.', actor: I, method: 'SPACE_ALREADY_RESERVED', src: SRC.fromDatabase, outcome: 'reject', branch: 'r.db', result: 'taken', ph, pr: 'taken' });
       throw new BusinessError('SPACE_ALREADY_RESERVED');
     }
     if (st.reservationSpaceId !== sp || st.reservationUserId !== uid) {
@@ -2531,7 +2551,7 @@ button { font: inherit; color: inherit; }
     const k = R.get(w, name);
     yield S({
       title: `Take 1 of ${n} database permits: ${k.available} left for everyone`,
-      note: 'Caps how many reservation transactions run at once, across all instances.',
+      note: 'Caps how many reservation transactions run at once, across all instances, so scaling out does not overload PostgreSQL.',
       actor: I, method: 'semaphore.tryAcquire(3 s, 15 s, ms)', src: SRC.callWithPermit,
       redis: [`EVAL permit acquire ${name} (wait ≤ 3 s, lease 15 s)  → ${id}`, `  ZADD {${name}}:timeout ${w.t + C.permitLeaseMs} ${id}`],
       moves: [{ from: I, to: 'redis', label: 'PERMIT', kind: 'redis', back: 'granted' }],
@@ -2596,7 +2616,7 @@ button { font: inherit; color: inherit; }
       }
       yield S({
         title: id ? `Claim space ${sp}: row inserted` : `Claim space ${sp}: a committed row already holds it`,
-        note: id ? 'Not visible to anyone else until commit.' : 'ON CONFLICT DO NOTHING returns no row. The unique constraint decided.',
+        note: id ? 'Not visible to anyone else until commit.' : 'No row came back: a committed reservation already has this space, or this car, for that day (two unique rules). The next read tells which.',
         actor: I, method: 'reservations.insertIfFree(…)', src: SRC.book, sql: [SQL.insertIfFree],
         moves: [{ from: I, to: 'pg', label: 'INSERT', kind: 'sql', back: id ? `id ${id}` : '0 rows' }],
         focus: { tx: tx.id, pg: ['reservations'], constraints: id ? ['uk_reservations_space_date', 'uk_reservations_vehicle_date'] : [tx.conflict] },
@@ -2654,6 +2674,7 @@ button { font: inherit; color: inherit; }
     P.stmt(tx, 'select', 'SELECT reservations');
     yield S({
       title: existing ? 'Does this car already hold a reservation? Yes' : 'Does this car already hold a reservation? No: the space is someone else\'s',
+      note: 'The INSERT does not say which rule it hit. Reading this car\'s reservation decides the answer: a repeat of its own booking, another space (409), or none, so the space is taken (409).',
       actor: I, method: 'reservations.findByVehicleIdAndReservationDate(vehicleId, date)', src: SRC.replayOrReject, sql: [SQL.findByVehicleAndDate],
       moves: [{ from: I, to: 'pg', label: 'SELECT', kind: 'sql', back: existing ? `space ${existing.space_id}` : 'none' }],
       focus: { tx: tx.id, pg: ['reservations'] }, dt: NET.sql, ph: 'tx',
@@ -4165,6 +4186,12 @@ button { font: inherit; color: inherit; }
     els.cards.classList.toggle('quiet', quiet && !!step);
     for (const k of keys) els.cards.append(BUILD[k](w, step, sub, Object.assign({}, ctx, { animate: ctx.animate })));
     if (ctx.animate) for (const c of els.cards.children) c.classList.add('enter');
+    // a card whose text does not fit gets tighter type (never cut text)
+    for (const c of els.cards.children) {
+      c.classList.remove('fit', 'fit2');
+      if (c.scrollHeight > c.clientHeight + 2) c.classList.add('fit');
+      if (c.scrollHeight > c.clientHeight + 2) c.classList.add('fit2');
+    }
 
     els.chips.innerHTML = '';
     for (const k of ORDER) {
@@ -4364,7 +4391,7 @@ button { font: inherit; color: inherit; }
       ['r.known', 'Does the space exist?', 'isKnownSpace  (no I/O)'],
       ['r.lookup', 'What does the cache already know?', 'HMGET s:{space} v:{vehicle} final'],
       ['r.facts', 'Do committed facts decide it?', 'answerFromCommittedFacts'],
-      ['r.db', 'One read decides', 'findDayStatus'],
+      ['r.db', "Check the car's reservation status", 'findDayStatus (this car only)'],
       ['r.lock', 'Wait for the space\'s lock', 'fair lock, wait ≤ 10 s, lease 20 s'],
       ['r.recheck', 'Check the cache again under the lock', 'lookup again'],
       ['r.permit', 'Take a database permit', 'semaphore, wait ≤ 3 s, lease 15 s'],
@@ -4657,11 +4684,43 @@ button { font: inherit; color: inherit; }
     if (step.method) tech.append(h('div', { class: 'ln code', title: step.method }, step.method, h('span', { class: 'src' }, step.src ? `  ${step.src}` : '')));
     const extra = [...(step.redis || []).map((x) => ['redis', x]), ...(step.sql || []).map((x) => ['sql', x.replace(/\s+/g, ' ')]), ...(step.http ? [['http', step.http]] : [])];
     for (const [k, x] of extra.slice(0, 3)) tech.append(h('div', { class: ['ln', k], title: x }, h('b', null, k === 'redis' ? 'Redis' : k === 'sql' ? 'SQL' : 'HTTP'), x));
-    if (extra.length > 3) tech.append(h('div', { class: 'ln more' }, `+${extra.length - 3} more: D → Step detail`));
+    if (extra.length > 3) tech.append(h('div', { class: 'ln more', 'data-n': extra.length - 3 }, `+${extra.length - 3} more: D → Step detail`));
     const title = st.tech ? step.title : step.say || step.title;
     const note = st.tech ? step.note : step.sayNote || step.note;
     cap.append(who, h('h2', { class: animate ? 'caption-enter' : '', title }, title), h('p', { class: 'note' }, note || ''), tech);
     cap.setAttribute('aria-live', 'polite');
+    fitCaption(cap);
+  }
+
+  /** Nothing in the caption is cut: if the text does not fit, step the type down; if the technical lines still do
+   *  not fit, the last ones move to Step detail (D), named in a "+N more" line. */
+  function fitCaption(cap) {
+    const shown = () => [...cap.children].filter((e) => e.getClientRects().length);
+    const over = () => {
+      const kids = shown();
+      const gap = parseFloat(getComputedStyle(cap).rowGap) || 0;
+      const need = kids.reduce((n, e) => n + e.offsetHeight, 0) + gap * Math.max(0, kids.length - 1);
+      return need > cap.clientHeight + 1 || [...cap.querySelectorAll('h2, .note, .ln')].some((e) => e.getClientRects().length
+        && (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2));
+    };
+    cap.classList.remove('fit1', 'fit2');
+    if (!over()) return;
+    cap.classList.add('fit1');
+    if (!over()) return;
+    cap.classList.replace('fit1', 'fit2');
+    const tech = cap.querySelector('.tech');
+    if (!tech || !tech.getClientRects().length) return;
+    let more = tech.querySelector('.ln.more');
+    let hidden = more ? Number(more.dataset.n || 0) : 0;
+    while (over()) {
+      const lines = [...tech.querySelectorAll('.ln:not(.code):not(.more)')];
+      if (!lines.length) break;
+      lines[lines.length - 1].remove();
+      hidden += 1;
+      if (!more) tech.append((more = h('div', { class: 'ln more' })));
+      more.dataset.n = String(hidden);
+      more.textContent = `+${hidden} more: D → Step detail`;
+    }
   }
 
   // ------------------------------------------------------------------------------------------ player

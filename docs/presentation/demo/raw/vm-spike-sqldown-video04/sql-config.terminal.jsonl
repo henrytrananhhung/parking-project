@@ -1,0 +1,10 @@
+{"t": 1796300425.369, "line": "== gcloud sql instances describe parking-db --project parking-project-demo-2026 (read-only)"}
+{"t": 1796300427.217, "line": "  Instance          : parking-db (RUNNABLE)"}
+{"t": 1796300427.218, "line": "  Edition           : ENTERPRISE"}
+{"t": 1796300427.218, "line": "  Machine tier      : db-custom-1-3840"}
+{"t": 1796300427.218, "line": "  vCPU              : 1 vCPU (from the tier name)"}
+{"t": 1796300427.219, "line": "  Memory            : 3.75 GB (3840 MB) (from the tier name)"}
+{"t": 1796300427.22, "line": "  max_connections   : max_connections=300"}
+{"t": 1796300427.22, "line": "  Database version  : POSTGRES_17"}
+{"t": 1796300427.221, "line": "  Disk              : 10 GB PD_SSD"}
+{"t": 1796300427.221, "line": "  Availability      : ZONAL, zone asia-southeast1-c"}
