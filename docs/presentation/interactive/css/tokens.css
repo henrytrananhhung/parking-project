@@ -1,0 +1,57 @@
+/*
+ * Design tokens. Palette: the deck's "Ocean Depths" (navy, slate, cream, teal, seafoam, coral, amber, steel).
+ * One colour = one meaning everywhere:
+ *   teal  = the request being shown / active flow      amber = waiting, leases, time limits
+ *   coral = failure, rejection, rollback               green = committed / available (the app's own green)
+ * Type: Bahnschrift (DIN, the road-sign face) for signage, numbers and labels; Segoe UI Variable for sentences;
+ * Consolas only for real code, commands and SQL. All are Windows system fonts: nothing is downloaded.
+ */
+:root {
+  --navy: #1a2332;
+  --slate: #2b3a4f;
+  --cream: #f1faee;
+  --paper: #ffffff;
+  --line: #d9e2ea;
+  --line-strong: #b9c7d3;
+  --ink: #1a2332;
+  --ink-2: #4c5b70;
+  --ink-3: #7b889a;
+  --teal: #2d8b8b;
+  --teal-deep: #1f6b6b;
+  --seafoam: #a8dadc;
+  --teal-wash: #e3f2f1;
+  --amber: #e9b44c;
+  --amber-deep: #9a6a10;
+  --amber-wash: #fbf1dc;
+  --coral: #d1603d;
+  --coral-deep: #a8432a;
+  --coral-wash: #f9e6df;
+  --steel: #4a6fa5;
+  --green: #2e9e5b;
+  --green-wash: #e8f6ee;
+
+  --display: 'Bahnschrift', 'DIN Alternate', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --text: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
+
+  /* Type scale on the 1920 x 1080 stage (meeting-room distance). */
+  --fs-xs: 14px;
+  --fs-s: 16px;
+  --fs-m: 19px;
+  --fs-l: 24px;
+  --fs-xl: 32px;
+  --fs-xxl: 44px;
+  --fs-sign: 64px;
+
+  /* Motion tokens (interaction-design skill): fast feedback, normal state change, travel for request tokens. */
+  --t-fast: 120ms;
+  --t-normal: 220ms;
+  --t-slow: 360ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --r-frame: 12px;
+  --r-node: 8px;
+  --r-chip: 999px;
+}

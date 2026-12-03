@@ -1,0 +1,119 @@
+{
+  "estimates": {
+    "A": {
+      "key": "A",
+      "title": "A original",
+      "inputs": {
+        "title": "A original",
+        "sql": [
+          2,
+          7.5
+        ],
+        "run": [
+          "2 vCPU",
+          "2 GiB"
+        ]
+      },
+      "running_totals": {
+        "Cloud SQL": 140.42,
+        "+ Redis": 187.87,
+        "+ Cloud Run min 2": 261.46,
+        "+ Cloud Run min 1": 298.25
+      },
+      "total": 298.25,
+      "cost_panel": "Cost details\nsettings\nUSD\narrow_drop_down\nAdjust currency\nadd\nAdd to estimate\nCOMPUTE\n$110.38\ndelete_forever\nDelete group\nedit\nEdit\n$73.58\nmore_vert\nMore options\nedit\nCloud Run\n$36.79\nmore_vert\nMore options\nDATABASES\n$187.87\ndelete_forever\nDelete group\nedit\nEdit\nCloud SQL\n$140.42\nmore_vert\nMore options\nedit\nEdit\nCloud Memorystore\n$47.45\nmore_vert\nMore options\nESTIMATED COST\n$298.25\n/ mo\narrow_drop_down\nplagiarism\nOpen ",
+      "deep_link": "https://cloud.google.com/products/calculator?hl=en&dl=CjhDaVF5T1RsbVl6TmhOUzAyTldNNUxUUmpaalF0T0Rnek1pMW1OVGMzTm1JMlltRTBOMlFRQVE9PRAcGiRGMTQ4RDYxNy04NDg2LTRGNkMtQjU5Ni0xQUE2RjZGMjIzNDc",
+      "cloud_run_radios": {
+        "2": [],
+        "1": []
+      },
+      "share_dialog": "person\nAlready have a Google Cloud billing account?\nLink your account to use negotiated prices for estimate calculations\nSign in\nDismiss\nCloud Run\ninfo\nView details\n$36.79/ month\nCloud Run configuration\nUse case\nUse case\nUse case\nCustom: User-defined configuration\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\ninfo\nRegion\nRegion\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\ninfo\nResource type\ninfo\nService\nJob\nWorker Pool\nInstance\nNumber of requests per month\nNumber of requests per month\nNumber of requests per month\n0\ninfo\nTraffic shape\ninfo\nSteady: Consistent traffic throughout the day\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nPeriodic pulse: Traffic spikes for 15 minutes, then scales down to zero for 45 minutes, repeating cyclically\nSingle spike: Sharp, 1-hour burst of traffic, scaling to zero when idle\nThis setting defines when and how your Cloud Run resources are consumed throughout the day, impacting your overall cost estimate\nBilling\ninfo\nCharged only when processing requests. CPU is limited outside of requests.\nCharged for the entire lifecycle of instances. Full CPU for the entire lifetime of each instance.\nCommitted use discounts\nCommitted use discounts\nCommitted use discounts\nNone\ninfo\nAdvanc",
+      "share_link": "https://cloud.google.com/products/calculator/estimate-preview/CiQyOTlmYzNhNS02NWM5LTRjZjQtODgzMi1mNTc3NmI2YmE0N2QQAQ%3D%3D",
+      "reopen": {
+        "final_url": "https://cloud.google.com/products/calculator/estimate-preview/CiQyOTlmYzNhNS02NWM5LTRjZjQtODgzMi1mNTc3NmI2YmE0N2QQAQ%3D%3D",
+        "signin_redirect": false,
+        "screenshot": "estimate-A-breakdown.png",
+        "text": "Cost Estimate Summary\nAs of Dec 3, 2026 • 4:33 PM\nPrices in USD\nPrices shown are estimates only and are not intended as actual price quotes. Actual pricing may vary depending on the type of agreement entered with Google, discounts on annual commitments, date of purchase, and the currency exchange rate.\nContact sales\nclose\nMONTHLY COST\nANNUALIZED COST\nCOMPUTE\n$110.38\n$1,324.51\nCloud Run\n$73.58\n$883.01\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n2 GiB\n$0.00\n$0.00\nMinimum number of instances\n2\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$36.79\n$441.50\nMinimum number of instances\n2\nN/A\nN/A\nMemory amount per instance\n2 GiB\n$36.79\n$441.50\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nCloud Run 2 (Cloud Run)\n$36.79\n$441.50\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n2 GiB\n$0.00\n$0.00\nMinimum number of instances\n1\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$18.40\n$220.75\nMinimum number of instances\n1\nN/A\nN/A\nMemory amount per instance\n2 GiB\n$18.40\n$220.75\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nDATABASES\n$187.87\n$2,254.48\nPostgreSQL (Cloud SQL)\n$140.42\n$1,685.08\nService type\nPostgreSQL\nN/A\nN/A\nInstance-time\n730 Hours\n$138.04\n$1,656.52\nStorage (Provisioned Amount)\n10 GiB\nN/A\nN/A\nInstance-time\n730 Hours\n$2.38\n$28.56\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nCloud SQL Edition\nEnterprise\nN/A\nN/A\nNumber of Instances\n1\nN/A\nN/A\nSQL instance type\ndb-standard-2, vCPUs: 2, RAM: 7.5 GB\nN/A\nN/A\nEnable High Availability configuration\nfalse\nN/A\nN/A\nExtended Support(Year 1 and 2)\nfalse\nN/A\nN/A\nStorage Type\nSSD\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nMemorystore for Redis (Cloud Memorystore)\n$47.45\n$569.40\nService type\nMemorystore for Redis\nN/A\nN/A\nStorage amount\n1 GiB\nN/A\nN/A\nAverage hours per month\n730 Hours\n$47.45\n$569.40\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nService tier\nBasic\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nTotal estimated cost\n$298.25\nper month\n$3,578.99\nper year*\n* ",
+        "total": 298.25,
+        "csv": "estimate-A.csv"
+      }
+    },
+    "B": {
+      "key": "B",
+      "title": "B current (adopted)",
+      "inputs": {
+        "title": "B current (adopted)",
+        "sql": [
+          1,
+          3.75
+        ],
+        "run": [
+          "2 vCPU",
+          "2 GiB"
+        ]
+      },
+      "running_totals": {
+        "Cloud SQL": 71.4,
+        "+ Redis": 118.85,
+        "+ Cloud Run min 2": 192.44,
+        "+ Cloud Run min 1": 229.23
+      },
+      "total": 229.23,
+      "cost_panel": "Cost details\nsettings\nUSD\narrow_drop_down\nAdjust currency\nadd\nAdd to estimate\nCOMPUTE\n$110.38\ndelete_forever\nDelete group\nedit\nEdit\n$73.58\nmore_vert\nMore options\nedit\nCloud Run\n$36.79\nmore_vert\nMore options\nDATABASES\n$118.85\ndelete_forever\nDelete group\nedit\nEdit\nCloud SQL\n$71.40\nmore_vert\nMore options\nedit\nEdit\nCloud Memorystore\n$47.45\nmore_vert\nMore options\nESTIMATED COST\n$229.23\n/ mo\narrow_drop_down\nplagiarism\nOpen ",
+      "deep_link": "https://cloud.google.com/products/calculator?hl=en&dl=CjhDaVF5TW1FME1tRXhOQzA1WmpSakxUUTNNVFl0T1RVMFppMDFaVGt4TVRreVl6ZzBOVGNRQVE9PRAcGiRDRDhFRjRDQS1DNERCLTQwODAtOUVFNS00MUVDNkU2RERCM0I",
+      "cloud_run_radios": {
+        "2": [],
+        "1": []
+      },
+      "share_dialog": "person\nAlready have a Google Cloud billing account?\nLink your account to use negotiated prices for estimate calculations\nSign in\nDismiss\nCloud Run\ninfo\nView details\n$36.79/ month\nCloud Run configuration\nUse case\nUse case\nUse case\nCustom: User-defined configuration\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\ninfo\nRegion\nRegion\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\ninfo\nResource type\ninfo\nService\nJob\nWorker Pool\nInstance\nNumber of requests per month\nNumber of requests per month\nNumber of requests per month\n0\ninfo\nTraffic shape\ninfo\nSteady: Consistent traffic throughout the day\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nPeriodic pulse: Traffic spikes for 15 minutes, then scales down to zero for 45 minutes, repeating cyclically\nSingle spike: Sharp, 1-hour burst of traffic, scaling to zero when idle\nThis setting defines when and how your Cloud Run resources are consumed throughout the day, impacting your overall cost estimate\nBilling\ninfo\nCharged only when processing requests. CPU is limited outside of requests.\nCharged for the entire lifecycle of instances. Full CPU for the entire lifetime of each instance.\nCommitted use discounts\nCommitted use discounts\nCommitted use discounts\nNone\ninfo\nAdvanc",
+      "share_link": "https://cloud.google.com/products/calculator/estimate-preview/CiQyMmE0MmExNC05ZjRjLTQ3MTYtOTU0Zi01ZTkxMTkyYzg0NTcQAQ%3D%3D",
+      "reopen": {
+        "final_url": "https://cloud.google.com/products/calculator/estimate-preview/CiQyMmE0MmExNC05ZjRjLTQ3MTYtOTU0Zi01ZTkxMTkyYzg0NTcQAQ%3D%3D",
+        "signin_redirect": false,
+        "screenshot": "estimate-B-breakdown.png",
+        "text": "Cost Estimate Summary\nAs of Dec 3, 2026 • 4:36 PM\nPrices in USD\nPrices shown are estimates only and are not intended as actual price quotes. Actual pricing may vary depending on the type of agreement entered with Google, discounts on annual commitments, date of purchase, and the currency exchange rate.\nContact sales\nclose\nMONTHLY COST\nANNUALIZED COST\nCOMPUTE\n$110.38\n$1,324.51\nCloud Run\n$73.58\n$883.01\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n2 GiB\n$0.00\n$0.00\nMinimum number of instances\n2\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$36.79\n$441.50\nMinimum number of instances\n2\nN/A\nN/A\nMemory amount per instance\n2 GiB\n$36.79\n$441.50\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nCloud Run 2 (Cloud Run)\n$36.79\n$441.50\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n2 GiB\n$0.00\n$0.00\nMinimum number of instances\n1\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$18.40\n$220.75\nMinimum number of instances\n1\nN/A\nN/A\nMemory amount per instance\n2 GiB\n$18.40\n$220.75\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nDATABASES\n$118.85\n$1,426.22\nPostgreSQL (Cloud SQL)\n$71.40\n$856.82\nService type\nPostgreSQL\nN/A\nN/A\nInstance-time\n730 Hours\n$69.02\n$828.26\nStorage (Provisioned Amount)\n10 GiB\nN/A\nN/A\nInstance-time\n730 Hours\n$2.38\n$28.56\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nCloud SQL Edition\nEnterprise\nN/A\nN/A\nNumber of Instances\n1\nN/A\nN/A\nSQL instance type\ndb-lightweight-1, vCPUs: 1, RAM: 3.75 GB\nN/A\nN/A\nEnable High Availability configuration\nfalse\nN/A\nN/A\nExtended Support(Year 1 and 2)\nfalse\nN/A\nN/A\nStorage Type\nSSD\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nMemorystore for Redis (Cloud Memorystore)\n$47.45\n$569.40\nService type\nMemorystore for Redis\nN/A\nN/A\nStorage amount\n1 GiB\nN/A\nN/A\nAverage hours per month\n730 Hours\n$47.45\n$569.40\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nService tier\nBasic\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nTotal estimated cost\n$229.23\nper month\n$2,750.73\nper year*\n* ",
+        "total": 229.23,
+        "csv": "estimate-B.csv"
+      }
+    },
+    "C": {
+      "key": "C",
+      "title": "C Cloud Run 1 GiB pricing reference (not a candidate)",
+      "inputs": {
+        "title": "C Cloud Run 1 GiB pricing reference (not a candidate)",
+        "sql": [
+          1,
+          3.75
+        ],
+        "run": [
+          "2 vCPU",
+          "1 GiB"
+        ]
+      },
+      "running_totals": {
+        "Cloud SQL": 71.4,
+        "+ Redis": 118.85,
+        "+ Cloud Run min 2": 174.04,
+        "+ Cloud Run min 1": 201.63
+      },
+      "total": 201.63,
+      "cost_panel": "Cost details\nsettings\nUSD\narrow_drop_down\nAdjust currency\nadd\nAdd to estimate\nCOMPUTE\n$82.78\ndelete_forever\nDelete group\nedit\nEdit\n$55.19\nmore_vert\nMore options\nedit\nCloud Run\n$27.59\nmore_vert\nMore options\nDATABASES\n$118.85\ndelete_forever\nDelete group\nedit\nEdit\nCloud SQL\n$71.40\nmore_vert\nMore options\nedit\nEdit\nCloud Memorystore\n$47.45\nmore_vert\nMore options\nESTIMATED COST\n$201.63\n/ mo\narrow_drop_down\nplagiarism\nOpen ",
+      "deep_link": "https://cloud.google.com/products/calculator?hl=en&dl=CjhDaVF3WWpneE16WXpNQzFoTkdGakxUUXpNamd0T1RjMk5DMHpaR1kwWXpjeVptRTRNVEVRQVE9PRAcGiQ3MDM1Qjg5Qi1FQzNCLTRFREEtQkNCNC04M0JGMzgxNTlCRTI",
+      "cloud_run_radios": {
+        "2": [],
+        "1": []
+      },
+      "share_dialog": "person\nAlready have a Google Cloud billing account?\nLink your account to use negotiated prices for estimate calculations\nSign in\nDismiss\nCloud Run\ninfo\nView details\n$27.59/ month\nCloud Run configuration\nUse case\nUse case\nUse case\nCustom: User-defined configuration\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\nSelect a \"Use case\" to quickly apply recommended Cloud Run settings and usage estimates, or choose Custom for full control\ninfo\nRegion\nRegion\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\ninfo\nResource type\ninfo\nService\nJob\nWorker Pool\nInstance\nNumber of requests per month\nNumber of requests per month\nNumber of requests per month\n0\ninfo\nTraffic shape\ninfo\nSteady: Consistent traffic throughout the day\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nPeriodic pulse: Traffic spikes for 15 minutes, then scales down to zero for 45 minutes, repeating cyclically\nSingle spike: Sharp, 1-hour burst of traffic, scaling to zero when idle\nThis setting defines when and how your Cloud Run resources are consumed throughout the day, impacting your overall cost estimate\nBilling\ninfo\nCharged only when processing requests. CPU is limited outside of requests.\nCharged for the entire lifecycle of instances. Full CPU for the entire lifetime of each instance.\nCommitted use discounts\nCommitted use discounts\nCommitted use discounts\nNone\ninfo\nAdvanc",
+      "share_link": "https://cloud.google.com/products/calculator/estimate-preview/CiQwYjgxMzYzMC1hNGFjLTQzMjgtOTc2NC0zZGY0YzcyZmE4MTEQAQ%3D%3D",
+      "reopen": {
+        "final_url": "https://cloud.google.com/products/calculator/estimate-preview/CiQwYjgxMzYzMC1hNGFjLTQzMjgtOTc2NC0zZGY0YzcyZmE4MTEQAQ%3D%3D",
+        "signin_redirect": false,
+        "screenshot": "estimate-C-breakdown.png",
+        "text": "Cost Estimate Summary\nAs of Dec 3, 2026 • 4:38 PM\nPrices in USD\nPrices shown are estimates only and are not intended as actual price quotes. Actual pricing may vary depending on the type of agreement entered with Google, discounts on annual commitments, date of purchase, and the currency exchange rate.\nContact sales\nclose\nMONTHLY COST\nANNUALIZED COST\nCOMPUTE\n$82.78\n$993.38\nCloud Run\n$55.19\n$662.26\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n1 GiB\n$0.00\n$0.00\nMinimum number of instances\n2\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$36.79\n$441.50\nMinimum number of instances\n2\nN/A\nN/A\nMemory amount per instance\n1 GiB\n$18.40\n$220.75\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nCloud Run 2 (Cloud Run)\n$27.59\n$331.13\nService type\nCloud Run\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$0.00\n$0.00\nMemory amount per instance\n1 GiB\n$0.00\n$0.00\nMinimum number of instances\n1\nN/A\nN/A\nCPU amount per instance\n2 vCPU\n$18.40\n$220.75\nMinimum number of instances\n1\nN/A\nN/A\nMemory amount per instance\n1 GiB\n$9.20\n$110.38\nNumber of requests per month\n0\n$0.00\n$0.00\nUse case\nCustom: User-defined configuration\nN/A\nN/A\nRegion\nasia-southeast1 (Singapore) - Tier 2 - GPU Supported\nN/A\nN/A\nResource type\nService\nN/A\nN/A\nTraffic shape\nDaily peak and trough: Traffic builds and fades over 12 hours daily, becoming idle for the remaining 12 hours\nN/A\nN/A\nBilling\nCharged only when processing requests. CPU is limited outside of requests.\nN/A\nN/A\nCommitted use discounts\nNone\nN/A\nN/A\nAdvanced options\ntrue\nN/A\nN/A\nNumber of resources (e.g., services, jobs, or worker pools)\n1\nN/A\nN/A\nDATABASES\n$118.85\n$1,426.22\nPostgreSQL (Cloud SQL)\n$71.40\n$856.82\nService type\nPostgreSQL\nN/A\nN/A\nInstance-time\n730 Hours\n$69.02\n$828.26\nStorage (Provisioned Amount)\n10 GiB\nN/A\nN/A\nInstance-time\n730 Hours\n$2.38\n$28.56\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nCloud SQL Edition\nEnterprise\nN/A\nN/A\nNumber of Instances\n1\nN/A\nN/A\nSQL instance type\ndb-lightweight-1, vCPUs: 1, RAM: 3.75 GB\nN/A\nN/A\nEnable High Availability configuration\nfalse\nN/A\nN/A\nExtended Support(Year 1 and 2)\nfalse\nN/A\nN/A\nStorage Type\nSSD\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nMemorystore for Redis (Cloud Memorystore)\n$47.45\n$569.40\nService type\nMemorystore for Redis\nN/A\nN/A\nStorage amount\n1 GiB\nN/A\nN/A\nAverage hours per month\n730 Hours\n$47.45\n$569.40\nRegion\nSingapore (asia-southeast1)\nN/A\nN/A\nService tier\nBasic\nN/A\nN/A\nCommitted use discount options\nNone\nN/A\nN/A\nTotal estimated cost\n$201.63\nper month\n$2,419.60\nper year*\n* ",
+        "total": 201.63,
+        "csv": "estimate-C.csv"
+      }
+    }
+  },
+  "captured_utc": "2026-12-03T09:31:01+00:00"
+}

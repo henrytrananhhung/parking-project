@@ -1,0 +1,415 @@
+[
+  {
+    "target": "source",
+    "test": "overview shows 3A and 3B, other chapters disabled",
+    "ok": true,
+    "ms": 735,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "scenario load: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 46,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario empty: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 21,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario stale: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 19,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario busy: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 35,
+    "detail": "18 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario soldout: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 39,
+    "detail": "17 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario redisdown: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 40,
+    "detail": "14 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario instances: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 21,
+    "detail": "25 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario happy: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 70,
+    "detail": "30 steps, HTTP 201, Alice 15.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario low: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 37,
+    "detail": "28 steps, HTTP 409, Alice 6.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario taken: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 34,
+    "detail": "19 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario same: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 36,
+    "detail": "45 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario retry: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 34,
+    "detail": "15 steps, HTTP 201, Alice 15.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario lost: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 36,
+    "detail": "33 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario reserve-redisdown: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 41,
+    "detail": "16 steps, HTTP 503, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "scenario closed: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 24,
+    "detail": "6 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "source",
+    "test": "stepping and jumping reach the same state, both modes",
+    "ok": true,
+    "ms": 49964,
+    "detail": "same/story 32 clicks, instances/story 19 clicks, lost/story 23 clicks, same/tech 45 clicks, instances/tech 25 clicks, lost/tech 33 clicks"
+  },
+  {
+    "target": "source",
+    "test": "story steps are an ordered subset of the technical steps",
+    "ok": true,
+    "ms": 6754,
+    "detail": "20 story steps of 30"
+  },
+  {
+    "target": "source",
+    "test": "T switches the layer mid-scenario without changing the world",
+    "ok": true,
+    "ms": 1240,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "\"Previous\" restores the exact earlier state, both modes",
+    "ok": true,
+    "ms": 8136,
+    "detail": "story back to 10, tech back to 10"
+  },
+  {
+    "target": "source",
+    "test": "page load animates 4 parallel requests on the map",
+    "ok": true,
+    "ms": 1555,
+    "detail": "4 tickets in flight at once"
+  },
+  {
+    "target": "source",
+    "test": "clicking the 3A board reserves in 3B with the same world",
+    "ok": true,
+    "ms": 6811,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "chosen vehicle is the one reserved (plate suffix on the grid)",
+    "ok": true,
+    "ms": 6778,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "keyboard: arrows, Space, Home/End, T, G, D, S, ?, 1-8, [ ], Esc",
+    "ok": true,
+    "ms": 1120,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "no clipped text at 1920 x 1080 (12 states, both modes)",
+    "ok": true,
+    "ms": 11959,
+    "detail": "24 states clean"
+  },
+  {
+    "target": "source",
+    "test": "F enters and leaves fullscreen",
+    "ok": true,
+    "ms": 625,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "screenshots (1920 x 1080)",
+    "ok": true,
+    "ms": 129091,
+    "detail": ""
+  },
+  {
+    "target": "source",
+    "test": "no console errors and no network requests",
+    "ok": true,
+    "ms": 0,
+    "detail": "no console errors or warnings, no network requests"
+  },
+  {
+    "target": "source",
+    "test": "scales to 1366 x 768 without cropping or clipped text",
+    "ok": true,
+    "ms": 33478,
+    "detail": "stage box [0, 0, 1366, 768]; 24 states clean"
+  },
+  {
+    "target": "source",
+    "test": "reduced motion: no travelling tokens, same result",
+    "ok": true,
+    "ms": 114,
+    "detail": "30 steps in 0.1 s with reduced motion"
+  },
+  {
+    "target": "single-file",
+    "test": "overview shows 3A and 3B, other chapters disabled",
+    "ok": true,
+    "ms": 27,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "scenario load: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 66,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario empty: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 7,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario stale: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 27,
+    "detail": "13 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario busy: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 28,
+    "detail": "18 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario soldout: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 40,
+    "detail": "17 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario redisdown: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 47,
+    "detail": "14 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario instances: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 21,
+    "detail": "25 steps, HTTP None, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario happy: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 63,
+    "detail": "30 steps, HTTP 201, Alice 15.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario low: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 33,
+    "detail": "28 steps, HTTP 409, Alice 6.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario taken: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 40,
+    "detail": "19 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario same: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 39,
+    "detail": "45 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario retry: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 21,
+    "detail": "15 steps, HTTP 201, Alice 15.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario lost: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 33,
+    "detail": "33 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario reserve-redisdown: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 37,
+    "detail": "16 steps, HTTP 503, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario closed: end state, outcome card and phases match the code",
+    "ok": true,
+    "ms": 22,
+    "detail": "6 steps, HTTP 409, Alice 25.00"
+  },
+  {
+    "target": "single-file",
+    "test": "stepping and jumping reach the same state, both modes",
+    "ok": true,
+    "ms": 50767,
+    "detail": "same/story 32 clicks, instances/story 19 clicks, lost/story 23 clicks, same/tech 45 clicks, instances/tech 25 clicks, lost/tech 33 clicks"
+  },
+  {
+    "target": "single-file",
+    "test": "story steps are an ordered subset of the technical steps",
+    "ok": true,
+    "ms": 6790,
+    "detail": "20 story steps of 30"
+  },
+  {
+    "target": "single-file",
+    "test": "T switches the layer mid-scenario without changing the world",
+    "ok": true,
+    "ms": 1240,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "\"Previous\" restores the exact earlier state, both modes",
+    "ok": true,
+    "ms": 8020,
+    "detail": "story back to 10, tech back to 10"
+  },
+  {
+    "target": "single-file",
+    "test": "page load animates 4 parallel requests on the map",
+    "ok": true,
+    "ms": 1557,
+    "detail": "4 tickets in flight at once"
+  },
+  {
+    "target": "single-file",
+    "test": "clicking the 3A board reserves in 3B with the same world",
+    "ok": true,
+    "ms": 6820,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "chosen vehicle is the one reserved (plate suffix on the grid)",
+    "ok": true,
+    "ms": 6879,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "keyboard: arrows, Space, Home/End, T, G, D, S, ?, 1-8, [ ], Esc",
+    "ok": true,
+    "ms": 1205,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "no clipped text at 1920 x 1080 (12 states, both modes)",
+    "ok": true,
+    "ms": 12082,
+    "detail": "24 states clean"
+  },
+  {
+    "target": "single-file",
+    "test": "F enters and leaves fullscreen",
+    "ok": true,
+    "ms": 636,
+    "detail": ""
+  },
+  {
+    "target": "single-file",
+    "test": "no console errors and no network requests",
+    "ok": true,
+    "ms": 0,
+    "detail": "no console errors or warnings, no network requests"
+  },
+  {
+    "target": "single-file",
+    "test": "scales to 1366 x 768 without cropping or clipped text",
+    "ok": true,
+    "ms": 32814,
+    "detail": "stage box [0, 0, 1366, 768]; 24 states clean"
+  },
+  {
+    "target": "single-file",
+    "test": "reduced motion: no travelling tokens, same result",
+    "ok": true,
+    "ms": 93,
+    "detail": "30 steps in 0.1 s with reduced motion"
+  }
+]

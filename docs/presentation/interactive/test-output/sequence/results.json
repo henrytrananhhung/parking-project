@@ -1,0 +1,247 @@
+[
+  {
+    "target": "source",
+    "test": "every scenario reaches its expected end (HTTP, wallets, locks)",
+    "ok": true,
+    "ms": 494,
+    "detail": "21 scenarios"
+  },
+  {
+    "target": "source",
+    "test": "scenario menu: two diagrams, Main flows / Advanced, untested labelled",
+    "ok": true,
+    "ms": 110,
+    "detail": "3A 8 + 3B 13 scenarios, grouped Main / Advanced, untested labelled"
+  },
+  {
+    "target": "source",
+    "test": "Next / Previous restore the exact state",
+    "ok": true,
+    "ms": 311,
+    "detail": "12 forward, 11 back, identical states"
+  },
+  {
+    "target": "source",
+    "test": "Presentation groups: execution order kept, decisions end a group, technical = one step per press",
+    "ok": true,
+    "ms": 501,
+    "detail": "FIFO 41 -> 26 presses; hit 5->3, miss 9->4, stale 9->4, busy 13->10, instances 19->13, soldout 10->6, redisdown3a 5->4, oom3a 7->5, success 15->7, same 27->16, parallel 30->27, permits 8->7, low 13->8, locktimeout 21->12, lost 18->9, redisdown 3->3, oom 6->5, diskfull 12->8, retry 4->3, taken 6->3"
+  },
+  {
+    "target": "source",
+    "test": "Captions, changed-first state panel, \"Final state\" label",
+    "ok": true,
+    "ms": 526,
+    "detail": "standalone 3A caption; simultaneous requests named; changed items on top; \"Final state\" in overview"
+  },
+  {
+    "target": "source",
+    "test": "Overview of a long scenario stays readable",
+    "ok": true,
+    "ms": 44,
+    "detail": "long scenario: compact rows, labels 16 px, not scaled; short scenario: normal layout"
+  },
+  {
+    "target": "source",
+    "test": "Reset and the first/last step",
+    "ok": true,
+    "ms": 73,
+    "detail": "Reset to 0; Previous disabled at start, Next at the end"
+  },
+  {
+    "target": "source",
+    "test": "Autoplay runs to the end and stops",
+    "ok": true,
+    "ms": 263,
+    "detail": "plays to the end, then stops"
+  },
+  {
+    "target": "source",
+    "test": "Overview shows the whole sequence; Esc leaves it",
+    "ok": true,
+    "ms": 78,
+    "detail": "27 arrows rows shown at once"
+  },
+  {
+    "target": "source",
+    "test": "Technical toggle keeps the state and shows raw keys only on demand",
+    "ok": true,
+    "ms": 131,
+    "detail": "26 story steps / 51 technical steps; raw keys only in technical mode"
+  },
+  {
+    "target": "source",
+    "test": "State panel collapses and reopens; diagram ~75 %",
+    "ok": true,
+    "ms": 63,
+    "detail": "diagram 73% of the width with the panel open"
+  },
+  {
+    "target": "source",
+    "test": "Keyboard controls",
+    "ok": true,
+    "ms": 72,
+    "detail": "\u2192 \u2190 End Home O S Esc"
+  },
+  {
+    "target": "source",
+    "test": "Fullscreen button",
+    "ok": true,
+    "ms": 263,
+    "detail": "button calls the Fullscreen API without errors"
+  },
+  {
+    "target": "source",
+    "test": "Every step readable at 1920x1080 (no clipped caption, title, panel or label)",
+    "ok": true,
+    "ms": 6791,
+    "detail": "604 states, nothing clipped"
+  },
+  {
+    "target": "source",
+    "test": "Every step readable at 1366x768 (no clipped caption, title, panel or label)",
+    "ok": true,
+    "ms": 7089,
+    "detail": "604 states, nothing clipped"
+  },
+  {
+    "target": "source",
+    "test": "1366x768: stage scales, arrow labels stay legible",
+    "ok": true,
+    "ms": 203,
+    "detail": "stage scale 0.71; arrow labels 13.5 px on screen"
+  },
+  {
+    "target": "source",
+    "test": "Screenshots",
+    "ok": true,
+    "ms": 7610,
+    "detail": "19 screenshots in test-output/sequence/screens"
+  },
+  {
+    "target": "source",
+    "test": "No console errors, no network requests (works offline)",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  },
+  {
+    "target": "single-file",
+    "test": "every scenario reaches its expected end (HTTP, wallets, locks)",
+    "ok": true,
+    "ms": 483,
+    "detail": "21 scenarios"
+  },
+  {
+    "target": "single-file",
+    "test": "scenario menu: two diagrams, Main flows / Advanced, untested labelled",
+    "ok": true,
+    "ms": 114,
+    "detail": "3A 8 + 3B 13 scenarios, grouped Main / Advanced, untested labelled"
+  },
+  {
+    "target": "single-file",
+    "test": "Next / Previous restore the exact state",
+    "ok": true,
+    "ms": 266,
+    "detail": "12 forward, 11 back, identical states"
+  },
+  {
+    "target": "single-file",
+    "test": "Presentation groups: execution order kept, decisions end a group, technical = one step per press",
+    "ok": true,
+    "ms": 549,
+    "detail": "FIFO 41 -> 26 presses; hit 5->3, miss 9->4, stale 9->4, busy 13->10, instances 19->13, soldout 10->6, redisdown3a 5->4, oom3a 7->5, success 15->7, same 27->16, parallel 30->27, permits 8->7, low 13->8, locktimeout 21->12, lost 18->9, redisdown 3->3, oom 6->5, diskfull 12->8, retry 4->3, taken 6->3"
+  },
+  {
+    "target": "single-file",
+    "test": "Captions, changed-first state panel, \"Final state\" label",
+    "ok": true,
+    "ms": 541,
+    "detail": "standalone 3A caption; simultaneous requests named; changed items on top; \"Final state\" in overview"
+  },
+  {
+    "target": "single-file",
+    "test": "Overview of a long scenario stays readable",
+    "ok": true,
+    "ms": 45,
+    "detail": "long scenario: compact rows, labels 16 px, not scaled; short scenario: normal layout"
+  },
+  {
+    "target": "single-file",
+    "test": "Reset and the first/last step",
+    "ok": true,
+    "ms": 73,
+    "detail": "Reset to 0; Previous disabled at start, Next at the end"
+  },
+  {
+    "target": "single-file",
+    "test": "Autoplay runs to the end and stops",
+    "ok": true,
+    "ms": 275,
+    "detail": "plays to the end, then stops"
+  },
+  {
+    "target": "single-file",
+    "test": "Overview shows the whole sequence; Esc leaves it",
+    "ok": true,
+    "ms": 78,
+    "detail": "27 arrows rows shown at once"
+  },
+  {
+    "target": "single-file",
+    "test": "Technical toggle keeps the state and shows raw keys only on demand",
+    "ok": true,
+    "ms": 122,
+    "detail": "26 story steps / 51 technical steps; raw keys only in technical mode"
+  },
+  {
+    "target": "single-file",
+    "test": "State panel collapses and reopens; diagram ~75 %",
+    "ok": true,
+    "ms": 52,
+    "detail": "diagram 73% of the width with the panel open"
+  },
+  {
+    "target": "single-file",
+    "test": "Keyboard controls",
+    "ok": true,
+    "ms": 61,
+    "detail": "\u2192 \u2190 End Home O S Esc"
+  },
+  {
+    "target": "single-file",
+    "test": "Fullscreen button",
+    "ok": true,
+    "ms": 252,
+    "detail": "button calls the Fullscreen API without errors"
+  },
+  {
+    "target": "single-file",
+    "test": "Every step readable at 1920x1080 (no clipped caption, title, panel or label)",
+    "ok": true,
+    "ms": 6907,
+    "detail": "604 states, nothing clipped"
+  },
+  {
+    "target": "single-file",
+    "test": "Every step readable at 1366x768 (no clipped caption, title, panel or label)",
+    "ok": true,
+    "ms": 6808,
+    "detail": "604 states, nothing clipped"
+  },
+  {
+    "target": "single-file",
+    "test": "1366x768: stage scales, arrow labels stay legible",
+    "ok": true,
+    "ms": 201,
+    "detail": "stage scale 0.71; arrow labels 13.5 px on screen"
+  },
+  {
+    "target": "single-file",
+    "test": "No console errors, no network requests (works offline)",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  }
+]

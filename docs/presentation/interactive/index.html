@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parking reservation: how it works</title>
+  <!-- build:css -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/stage.css">
+  <link rel="stylesheet" href="css/replica.css">
+  <link rel="stylesheet" href="css/system.css">
+  <link rel="stylesheet" href="css/story.css">
+  <!-- /build:css -->
+</head>
+<body>
+  <div id="viewport">
+    <div class="stage" id="stage" data-tech="0">
+      <header class="rail">
+        <div class="brand"><span class="psign" aria-hidden="true">P</span>Parking reservation, inside</div>
+        <nav class="chapters" aria-label="Chapters">
+          <button type="button" data-ch="intro"><span class="k">0</span>Overview</button>
+          <button type="button" class="later" disabled title="After the prototype review"><span class="k">1</span>Keys</button>
+          <button type="button" class="later" disabled title="After the prototype review"><span class="k">2</span>Structures</button>
+          <button type="button" data-ch="3a"><span class="k">3A</span>Reading the board</button>
+          <button type="button" data-ch="3b"><span class="k">3B</span>Reserving a space</button>
+          <button type="button" class="later" disabled title="After the prototype review"><span class="k">4</span>FIFO</button>
+          <button type="button" class="later" disabled title="After the prototype review"><span class="k">5</span>Cache</button>
+          <button type="button" class="later" disabled title="After the prototype review"><span class="k">6</span>Failures</button>
+        </nav>
+        <div class="rail-right">
+          <div class="simclock" title="Simulated time in Asia/Ho_Chi_Minh"><small>simulated</small><b id="clock">20:00:03.000</b><small>ICT</small></div>
+          <button type="button" class="toggle" id="tech" aria-pressed="false">Technical layer <kbd>T</kbd></button>
+          <button type="button" class="toggle" id="fs" aria-label="Fullscreen (F)">Fullscreen <kbd>F</kbd></button>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="left" id="replica"></div>
+        <div class="right" id="system">
+          <div class="map" id="map"></div>
+          <div class="phases" id="phases" aria-label="Where each request is"></div>
+          <div class="spot" id="spot"></div>
+          <div class="fullstate" id="fullstate" hidden>
+            <div class="fullstate-h"><b>All state</b><span>instance memory · Redis · PostgreSQL</span><button type="button" class="tbtn" id="fullstate-x" aria-label="Close (G)">Close <kbd>G</kbd></button></div>
+            <div class="board" id="board"></div>
+          </div>
+          <aside class="drawer" id="drawer" aria-label="Sequence and decisions"></aside>
+        </div>
+      </main>
+
+      <footer class="captionbar">
+        <div class="stepsign idle" id="stepsign" aria-hidden="true"><span class="n" id="stepn">—</span><span class="of" id="stepof"></span><i class="prog" id="stepprog"></i></div>
+        <div class="caption" id="caption" aria-live="polite"></div>
+        <div class="controls">
+          <button type="button" class="scenario-btn" id="scenario-btn" aria-haspopup="true" aria-label="Scenario (S)">
+            <span class="lbl">Scenario</span><span class="val" id="scenario-val"></span><span class="chev" aria-hidden="true">▴</span>
+          </button>
+          <div class="transport">
+            <button type="button" class="tbtn" id="reset" aria-label="Reset (Home)" title="Reset (Home)">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M4 3v3h3"/></svg>
+            </button>
+            <button type="button" class="tbtn" id="prev" aria-label="Previous step (Left arrow)" title="Previous step (←)">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="tbtn primary" id="play" aria-label="Play (Space)">Play</button>
+            <button type="button" class="tbtn" id="next" aria-label="Next step (Right arrow)" title="Next step (→)">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg>
+            </button>
+            <button type="button" class="tbtn" id="end" aria-label="Jump to the end (End)" title="Jump to the end (End)">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l6 6-6 6"/><path d="M15 4v12"/></svg>
+            </button>
+            <button type="button" class="tbtn" id="seq" aria-label="Sequence and decisions (D)" title="Sequence and decisions (D)">D</button>
+            <div class="speed" role="group" aria-label="Speed">
+              <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+              <button type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-speed="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+          <button type="button" class="evidence" id="evidence" aria-label="What backs this scenario"></button>
+        </div>
+      </footer>
+
+      <section class="intro" id="intro" hidden></section>
+      <div class="popover scenario-pop" id="scenario-pop" role="menu" hidden></div>
+      <div class="popover evidence-pop" id="evidence-pop" hidden></div>
+      <div class="help" id="help" hidden>
+        <div class="help-card" role="dialog" aria-label="Keyboard">
+          <h3>Keyboard</h3>
+          <dl>
+            <dt><kbd>→</kbd><kbd>Enter</kbd></dt><dd>Next step</dd>
+            <dt><kbd>←</kbd></dt><dd>Previous step (exact replay)</dd>
+            <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+            <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Reset the scenario / jump to its end</dd>
+            <dt><kbd>1</kbd>–<kbd>8</kbd>, <kbd>S</kbd></dt><dd>Pick a scenario</dd>
+            <dt><kbd>[</kbd> <kbd>]</kbd>, <kbd>O</kbd></dt><dd>Previous / next chapter, overview</dd>
+            <dt><kbd>T</kbd></dt><dd>Technical layer: every step, methods, Redis commands, SQL, file:line</dd>
+            <dt><kbd>G</kbd></dt><dd>All state at once (technical layer)</dd>
+            <dt><kbd>D</kbd></dt><dd>Sequence diagram, decisions, step detail</dd>
+            <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Speed</dd>
+            <dt><kbd>F</kbd></dt><dd>Fullscreen</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Close panels</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- build:js -->
+  <script src="js/core/pw.js"></script>
+  <script src="js/model/constants.js"></script>
+  <script src="js/model/stores.js"></script>
+  <script src="js/model/world.js"></script>
+  <script src="js/model/flows.js"></script>
+  <script src="js/model/sched.js"></script>
+  <script src="js/model/scenarios.js"></script>
+  <script src="js/views/replica.js"></script>
+  <script src="js/views/map.js"></script>
+  <script src="js/views/board.js"></script>
+  <script src="js/views/phase.js"></script>
+  <script src="js/views/spot.js"></script>
+  <script src="js/views/outcome.js"></script>
+  <script src="js/views/drawer.js"></script>
+  <script src="js/app.js"></script>
+  <!-- /build:js -->
+</body>
+</html>
