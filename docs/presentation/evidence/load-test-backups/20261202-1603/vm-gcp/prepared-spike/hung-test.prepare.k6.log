@@ -1,0 +1,107 @@
+time="2026-12-02T01:41:48Z" level=info msg="setup-check-at=1796175708724" source=console
+time="2026-12-02T01:41:48Z" level=info msg="seed batch 20261202-013327: 5000 users; 2026-12-03: 80/80 spaces free" source=console
+time="2026-12-02T01:42:08Z" level=info msg="after the run: 0/80 spaces reserved for 2026-12-03" source=console
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations
+    ✓ 'count>=0' count=0
+
+    http_req_duration{name:prepare-spaces}
+    ✓ 'max>=0' max=38.88ms
+
+    http_req_duration{name:prepare-wallet}
+    ✓ 'max>=0' max=46.26ms
+
+    http_req_failed{name:prepare-spaces}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{name:prepare-wallet}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_reqs{name:prepare-spaces}
+    ✓ 'count>=0' count=2108
+
+    http_reqs{name:prepare-wallet}
+    ✓ 'count>=0' count=1892
+
+    http_reqs{name:setup}
+    ✓ 'count>=0' count=2
+
+    iterations
+    ✓ 'count>=0' count=4000
+
+    prepare_responses{name:prepare-spaces,class:2xx}
+    ✓ 'count>=0' count=2108
+
+    prepare_responses{name:prepare-spaces,class:3xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-spaces,class:4xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-spaces,class:5xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-spaces,class:none}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-wallet,class:2xx}
+    ✓ 'count>=0' count=1892
+
+    prepare_responses{name:prepare-wallet,class:3xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-wallet,class:4xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-wallet,class:5xx}
+    ✓ 'count>=0' count=0
+
+    prepare_responses{name:prepare-wallet,class:none}
+    ✓ 'count>=0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    prepare_responses......................: 4000   199.340905/s
+      { name:prepare-spaces,class:2xx }....: 2108   105.052657/s
+      { name:prepare-spaces,class:3xx }....: 0      0/s
+      { name:prepare-spaces,class:4xx }....: 0      0/s
+      { name:prepare-spaces,class:5xx }....: 0      0/s
+      { name:prepare-spaces,class:none }...: 0      0/s
+      { name:prepare-wallet,class:2xx }....: 1892   94.288248/s
+      { name:prepare-wallet,class:3xx }....: 0      0/s
+      { name:prepare-wallet,class:4xx }....: 0      0/s
+      { name:prepare-wallet,class:5xx }....: 0      0/s
+      { name:prepare-wallet,class:none }...: 0      0/s
+
+    HTTP
+    http_req_duration......................: avg=12.01ms min=8.17ms med=11.71ms p(95)=14.84ms p(99)=20.93ms max=46.26ms
+      { expected_response:true }...........: avg=12.01ms min=8.17ms med=11.71ms p(95)=14.84ms p(99)=20.93ms max=46.26ms
+      { name:prepare-spaces }..............: avg=11.38ms min=8.17ms med=11.1ms  p(95)=13.63ms p(99)=20.37ms max=38.88ms
+      { name:prepare-wallet }..............: avg=12.71ms min=8.63ms med=12.55ms p(95)=15.36ms p(99)=21.52ms max=46.26ms
+    http_req_failed........................: 0.00%  0 out of 4002
+      { name:prepare-spaces }..............: 0.00%  0 out of 2108
+      { name:prepare-wallet }..............: 0.00%  0 out of 1892
+    http_reqs..............................: 4002   199.440576/s
+      { name:prepare-spaces }..............: 2108   105.052657/s
+      { name:prepare-wallet }..............: 1892   94.288248/s
+      { name:setup }.......................: 2      0.09967/s
+
+    EXECUTION
+    dropped_iterations.....................: 0      0/s
+    iteration_duration.....................: avg=12.31ms min=8.4ms  med=11.93ms p(95)=15.22ms p(99)=23.27ms max=48.79ms
+    iterations.............................: 4000   199.340905/s
+    vus....................................: 2      min=2         max=3 
+    vus_max................................: 50     min=50        max=50
+
+    NETWORK
+    data_received..........................: 12 MB  574 kB/s
+    data_sent..............................: 1.3 MB 62 kB/s
+
+
+
+k6 exit code: 0

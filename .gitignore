@@ -12,8 +12,10 @@ out/
 # ---------- Backend (Gradle / Java / Kotlin) ----------
 .gradle/
 **/build/
-# Not build output: the presentation deck's sources (build-deck.js, notes.js, evidence.json, build.sh).
+# Not build output: the two decks' sources (build-deck.js, notes.js, evidence.json, build.sh, ...).
 !docs/presentation/build/
+!docs/presentation/cost-optimization/build/
+docs/presentation/cost-optimization/build/qa/
 backend/bin/
 .kotlin/
 !gradle/wrapper/gradle-wrapper.jar
@@ -34,6 +36,9 @@ yarn-error.log*
 
 # ---------- Logs ----------
 *.log
+# Evidence logs (k6 run logs, masked terminal captures of the recorded runs) are kept.
+!docs/presentation/evidence/**/*.log
+!docs/presentation/demo/raw/**/*.log
 logs/
 
 # ---------- Secrets / local env ----------

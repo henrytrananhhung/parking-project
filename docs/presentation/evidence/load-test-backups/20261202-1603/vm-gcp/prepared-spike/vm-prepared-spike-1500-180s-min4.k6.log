@@ -1,0 +1,2579 @@
+time="2026-11-30T12:07:48Z" level=info msg="setup-check-at=1796040468166" source=console
+time="2026-11-30T12:07:48Z" level=info msg="seed batch 20261130-020656: 5000 users; 2026-12-01: 80/80 spaces free" source=console
+time="2026-11-30T12:07:48Z" level=info msg="window-start=1796040468198" source=console
+time="2026-11-30T12:07:51Z" level=warning msg="Insufficient VUs, reached 4000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:08:18Z" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-30T12:10:48Z" level=info msg="after the run: 80/80 spaces reserved for 2026-12-01" source=console
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=186928
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=184035
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=2893
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=186928
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+    capacity
+    ✓ 'count>=0' count=3
+
+      {name:deposit}
+      ✓ 'count>=0' count=1
+
+      {name:reserve}
+      ✓ 'count>=0' count=2
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=3
+
+    completed_by_second{sec:0}
+    ✓ 'count>=0' count=85
+
+    completed_by_second{sec:1}
+    ✓ 'count>=0' count=184
+
+    completed_by_second{sec:10}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:100}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:101}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:102}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:103}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:104}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:105}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:106}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:107}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:108}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:109}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:11}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:110}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:111}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:112}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:113}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:114}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:115}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:116}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:117}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:118}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:119}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:12}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:120}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:121}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:122}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:123}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:124}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:125}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:126}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:127}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:128}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:129}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:13}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:130}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:131}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:132}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:133}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:134}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:135}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:136}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:137}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:138}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:139}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:14}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:140}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:141}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:142}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:143}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:144}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:145}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:146}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:147}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:148}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:149}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:15}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:150}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:151}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:152}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:153}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:154}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:155}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:156}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:157}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:158}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:159}
+    ✓ 'count>=0' count=1504
+
+    completed_by_second{sec:16}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:160}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:161}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:162}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:163}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:164}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:165}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:166}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:167}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:168}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:169}
+    ✓ 'count>=0' count=1505
+
+    completed_by_second{sec:17}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:170}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:171}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:172}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:173}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:174}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:175}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:176}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:177}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:178}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:179}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:18}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:180}
+    ✓ 'count>=0' count=16
+
+    completed_by_second{sec:181}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:182}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:183}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:184}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:185}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:186}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:187}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:188}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:189}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:19}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:190}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:191}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:192}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:193}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:194}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:195}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:196}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:197}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:198}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:199}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:2}
+    ✓ 'count>=0' count=349
+
+    completed_by_second{sec:20}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:200}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:201}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:202}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:203}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:204}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:205}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:206}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:207}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:208}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:209}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:21}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:210}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:211}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:212}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:213}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:214}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:215}
+    ✓ 'count>=0' count=0
+
+    completed_by_second{sec:22}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:23}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:24}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:25}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:26}
+    ✓ 'count>=0' count=1507
+
+    completed_by_second{sec:27}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:28}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:29}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:3}
+    ✓ 'count>=0' count=259
+
+    completed_by_second{sec:30}
+    ✓ 'count>=0' count=1518
+
+    completed_by_second{sec:31}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:32}
+    ✓ 'count>=0' count=1492
+
+    completed_by_second{sec:33}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:34}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:35}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:36}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:37}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:38}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:39}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:4}
+    ✓ 'count>=0' count=188
+
+    completed_by_second{sec:40}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:41}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:42}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:43}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:44}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:45}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:46}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:47}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:48}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:49}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:5}
+    ✓ 'count>=0' count=531
+
+    completed_by_second{sec:50}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:51}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:52}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:53}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:54}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:55}
+    ✓ 'count>=0' count=1510
+
+    completed_by_second{sec:56}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:57}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:58}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:59}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:6}
+    ✓ 'count>=0' count=5156
+
+    completed_by_second{sec:60}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:61}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:62}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:63}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:64}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:65}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:66}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:67}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:68}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:69}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:7}
+    ✓ 'count>=0' count=1720
+
+    completed_by_second{sec:70}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:71}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:72}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:73}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:74}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:75}
+    ✓ 'count>=0' count=1498
+
+    completed_by_second{sec:76}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:77}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:78}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:79}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:8}
+    ✓ 'count>=0' count=1620
+
+    completed_by_second{sec:80}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:81}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:82}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:83}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:84}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:85}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:86}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:87}
+    ✓ 'count>=0' count=1499
+
+    completed_by_second{sec:88}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:89}
+    ✓ 'count>=0' count=1496
+
+    completed_by_second{sec:9}
+    ✓ 'count>=0' count=1509
+
+    completed_by_second{sec:90}
+    ✓ 'count>=0' count=1506
+
+    completed_by_second{sec:91}
+    ✓ 'count>=0' count=1497
+
+    completed_by_second{sec:92}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:93}
+    ✓ 'count>=0' count=1502
+
+    completed_by_second{sec:94}
+    ✓ 'count>=0' count=1493
+
+    completed_by_second{sec:95}
+    ✓ 'count>=0' count=1503
+
+    completed_by_second{sec:96}
+    ✓ 'count>=0' count=1500
+
+    completed_by_second{sec:97}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:98}
+    ✓ 'count>=0' count=1501
+
+    completed_by_second{sec:99}
+    ✓ 'count>=0' count=1500
+
+    completed_requests{name:deposit}
+    ✓ 'count>=0' count=26730
+
+    completed_requests{name:reserve}
+    ✓ 'count>=0' count=187054
+
+    completed_requests{name:spaces}
+    ✓ 'count>=0' count=52852
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=16
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=266620
+
+    dropped_iterations
+    ✓ 'count>=0' count=3365
+
+    failure
+    ✓ 'count>=0' count=17
+
+      {kind:no_response}
+      ✓ 'count>=0' count=17
+
+      {kind:unexpected_http}
+      ✓ 'count>=0' count=0
+
+      {name:deposit,kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve,kind:no_response}
+      ✓ 'count>=0' count=17
+
+      {name:reserve}
+      ✓ 'count>=0' count=17
+
+      {name:spaces,kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+    http_req_blocked{phase:open}
+    ✓ 'max>=0' max=4.17s
+
+    http_req_blocked{phase:steady}
+    ✓ 'max>=0' max=313.84µs
+
+    http_req_connecting{phase:open}
+    ✓ 'max>=0' max=2.19s
+
+    http_req_connecting{phase:steady}
+    ✓ 'max>=0' max=0s
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=3.95s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=23.37s
+
+    http_req_duration{name:deposit}
+    ✓ 'max>=0' max=23.37s
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=29.9s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=23.18s
+
+    http_req_duration{name:reserve}
+    ✓ 'max>=0' max=29.9s
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=3.17s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=22.65s
+
+    http_req_duration{name:spaces}
+    ✓ 'max>=0' max=22.65s
+
+    http_req_failed{scenario:load}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:0}
+    ✓ 'rate>=0' rate=1.20%
+
+    http_req_failed{sent_sec:1}
+    ✓ 'rate>=0' rate=0.14%
+
+    http_req_failed{sent_sec:10}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:100}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:101}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:102}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:103}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:104}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:105}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:106}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:107}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:108}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:109}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:11}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:110}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:111}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:112}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:113}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:114}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:115}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:116}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:117}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:118}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:119}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:12}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:120}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:121}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:122}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:123}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:124}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:125}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:126}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:127}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:128}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:129}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:13}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:130}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:131}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:132}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:133}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:134}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:135}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:136}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:137}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:138}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:139}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:14}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:140}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:141}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:142}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:143}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:144}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:145}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:146}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:147}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:148}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:149}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:15}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:150}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:151}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:152}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:153}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:154}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:155}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:156}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:157}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:158}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:159}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:16}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:160}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:161}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:162}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:163}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:164}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:165}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:166}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:167}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:168}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:169}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:17}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:170}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:171}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:172}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:173}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:174}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:175}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:176}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:177}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:178}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:179}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:18}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:180}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:19}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:2}
+    ✓ 'rate>=0' rate=0.06%
+
+    http_req_failed{sent_sec:20}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:21}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:22}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:23}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:24}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:25}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:26}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:27}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:28}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:29}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:3}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:30}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:31}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:32}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:33}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:34}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:35}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:36}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:37}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:38}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:39}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:4}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:40}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:41}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:42}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:43}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:44}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:45}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:46}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:47}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:48}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:49}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:5}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:50}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:51}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:52}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:53}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:54}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:55}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:56}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:57}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:58}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:59}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:6}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:60}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:61}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:62}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:63}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:64}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:65}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:66}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:67}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:68}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:69}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:7}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:70}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:71}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:72}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:73}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:74}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:75}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:76}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:77}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:78}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:79}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:8}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:80}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:81}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:82}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:83}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:84}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:85}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:86}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:87}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:88}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:89}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:9}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:90}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:91}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:92}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:93}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:94}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:95}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:96}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:97}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:98}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{sent_sec:99}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_tls_handshaking{phase:open}
+    ✓ 'max>=0' max=3.89s
+
+    http_req_tls_handshaking{phase:steady}
+    ✓ 'max>=0' max=0s
+
+    http_req_waiting{phase:open}
+    ✓ 'max>=0' max=29.9s
+
+    http_req_waiting{phase:steady}
+    ✓ 'max>=0' max=23.37s
+
+    http_reqs{name:setup}
+    ✓ 'count>=0' count=2
+
+    sent_by_second{sec:0}
+    ✓ 'count>=0' count=1413
+
+    sent_by_second{sec:1}
+    ✓ 'count>=0' count=1390
+
+    sent_by_second{sec:10}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:100}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:101}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:102}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:103}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:104}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:105}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:106}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:107}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:108}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:109}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:11}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:110}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:111}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:112}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:113}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:114}
+    ✓ 'count>=0' count=1498
+
+    sent_by_second{sec:115}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:116}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:117}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:118}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:119}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:12}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:120}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:121}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:122}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:123}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:124}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:125}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:126}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:127}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:128}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:129}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:13}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:130}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:131}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:132}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:133}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:134}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:135}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:136}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:137}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:138}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:139}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:14}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:140}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:141}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:142}
+    ✓ 'count>=0' count=1498
+
+    sent_by_second{sec:143}
+    ✓ 'count>=0' count=1502
+
+    sent_by_second{sec:144}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:145}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:146}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:147}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:148}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:149}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:15}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:150}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:151}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:152}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:153}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:154}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:155}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:156}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:157}
+    ✓ 'count>=0' count=1498
+
+    sent_by_second{sec:158}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:159}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:16}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:160}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:161}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:162}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:163}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:164}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:165}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:166}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:167}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:168}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:169}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:17}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:170}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:171}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:172}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:173}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:174}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:175}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:176}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:177}
+    ✓ 'count>=0' count=1502
+
+    sent_by_second{sec:178}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:179}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:18}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:180}
+    ✓ 'count>=0' count=0
+
+    sent_by_second{sec:19}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:2}
+    ✓ 'count>=0' count=1666
+
+    sent_by_second{sec:20}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:21}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:22}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:23}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:24}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:25}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:26}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:27}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:28}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:29}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:3}
+    ✓ 'count>=0' count=405
+
+    sent_by_second{sec:30}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:31}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:32}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:33}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:34}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:35}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:36}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:37}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:38}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:39}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:4}
+    ✓ 'count>=0' count=150
+
+    sent_by_second{sec:40}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:41}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:42}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:43}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:44}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:45}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:46}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:47}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:48}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:49}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:5}
+    ✓ 'count>=0' count=447
+
+    sent_by_second{sec:50}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:51}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:52}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:53}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:54}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:55}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:56}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:57}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:58}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:59}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:6}
+    ✓ 'count>=0' count=1664
+
+    sent_by_second{sec:60}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:61}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:62}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:63}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:64}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:65}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:66}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:67}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:68}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:69}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:7}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:70}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:71}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:72}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:73}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:74}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:75}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:76}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:77}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:78}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:79}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:8}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:80}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:81}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:82}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:83}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:84}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:85}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:86}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:87}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:88}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:89}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:9}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:90}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:91}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:92}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:93}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:94}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:95}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:96}
+    ✓ 'count>=0' count=1500
+
+    sent_by_second{sec:97}
+    ✓ 'count>=0' count=1499
+
+    sent_by_second{sec:98}
+    ✓ 'count>=0' count=1501
+
+    sent_by_second{sec:99}
+    ✓ 'count>=0' count=1499
+
+    started_iterations
+    ✓ 'count>=0' count=266636
+
+      {name:deposit}
+      ✓ 'count>=0' count=26730
+
+      {name:reserve}
+      ✓ 'count>=0' count=187054
+
+      {name:spaces}
+      ✓ 'count>=0' count=52852
+
+    success
+    ✓ 'count>=0' count=79688
+
+      {name:deposit}
+      ✓ 'count>=0' count=26729
+
+      {name:reserve}
+      ✓ 'count>=0' count=107
+
+      {name:spaces}
+      ✓ 'count>=0' count=52852
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 186928 1038.106375/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 184035 1022.040073/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 2893   16.066302/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 186928 1038.106375/s
+      { name:spaces }.....................: 0      0/s
+    capacity..............................: 3      0.016661/s
+      { name:deposit }....................: 1      0.005554/s
+      { name:reserve }....................: 2      0.011107/s
+      { name:spaces }.....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 3      0.016661/s
+    completed_by_second...................: 266636 1480.76549/s
+      { sec:0 }...........................: 85     0.472048/s
+      { sec:1 }...........................: 184    1.021846/s
+      { sec:10 }..........................: 1500   8.330264/s
+      { sec:100 }.........................: 1500   8.330264/s
+      { sec:101 }.........................: 1498   8.319157/s
+      { sec:102 }.........................: 1502   8.341371/s
+      { sec:103 }.........................: 1500   8.330264/s
+      { sec:104 }.........................: 1502   8.341371/s
+      { sec:105 }.........................: 1497   8.313603/s
+      { sec:106 }.........................: 1499   8.32471/s
+      { sec:107 }.........................: 1501   8.335817/s
+      { sec:108 }.........................: 1500   8.330264/s
+      { sec:109 }.........................: 1500   8.330264/s
+      { sec:11 }..........................: 1500   8.330264/s
+      { sec:110 }.........................: 1502   8.341371/s
+      { sec:111 }.........................: 1497   8.313603/s
+      { sec:112 }.........................: 1500   8.330264/s
+      { sec:113 }.........................: 1501   8.335817/s
+      { sec:114 }.........................: 1501   8.335817/s
+      { sec:115 }.........................: 1501   8.335817/s
+      { sec:116 }.........................: 1499   8.32471/s
+      { sec:117 }.........................: 1500   8.330264/s
+      { sec:118 }.........................: 1499   8.32471/s
+      { sec:119 }.........................: 1498   8.319157/s
+      { sec:12 }..........................: 1502   8.341371/s
+      { sec:120 }.........................: 1500   8.330264/s
+      { sec:121 }.........................: 1503   8.346924/s
+      { sec:122 }.........................: 1498   8.319157/s
+      { sec:123 }.........................: 1501   8.335817/s
+      { sec:124 }.........................: 1502   8.341371/s
+      { sec:125 }.........................: 1497   8.313603/s
+      { sec:126 }.........................: 1502   8.341371/s
+      { sec:127 }.........................: 1497   8.313603/s
+      { sec:128 }.........................: 1503   8.346924/s
+      { sec:129 }.........................: 1498   8.319157/s
+      { sec:13 }..........................: 1502   8.341371/s
+      { sec:130 }.........................: 1502   8.341371/s
+      { sec:131 }.........................: 1500   8.330264/s
+      { sec:132 }.........................: 1500   8.330264/s
+      { sec:133 }.........................: 1498   8.319157/s
+      { sec:134 }.........................: 1502   8.341371/s
+      { sec:135 }.........................: 1502   8.341371/s
+      { sec:136 }.........................: 1498   8.319157/s
+      { sec:137 }.........................: 1498   8.319157/s
+      { sec:138 }.........................: 1500   8.330264/s
+      { sec:139 }.........................: 1499   8.32471/s
+      { sec:14 }..........................: 1496   8.30805/s
+      { sec:140 }.........................: 1501   8.335817/s
+      { sec:141 }.........................: 1502   8.341371/s
+      { sec:142 }.........................: 1499   8.32471/s
+      { sec:143 }.........................: 1502   8.341371/s
+      { sec:144 }.........................: 1499   8.32471/s
+      { sec:145 }.........................: 1502   8.341371/s
+      { sec:146 }.........................: 1498   8.319157/s
+      { sec:147 }.........................: 1498   8.319157/s
+      { sec:148 }.........................: 1502   8.341371/s
+      { sec:149 }.........................: 1500   8.330264/s
+      { sec:15 }..........................: 1501   8.335817/s
+      { sec:150 }.........................: 1498   8.319157/s
+      { sec:151 }.........................: 1502   8.341371/s
+      { sec:152 }.........................: 1499   8.32471/s
+      { sec:153 }.........................: 1499   8.32471/s
+      { sec:154 }.........................: 1501   8.335817/s
+      { sec:155 }.........................: 1499   8.32471/s
+      { sec:156 }.........................: 1499   8.32471/s
+      { sec:157 }.........................: 1501   8.335817/s
+      { sec:158 }.........................: 1500   8.330264/s
+      { sec:159 }.........................: 1504   8.352478/s
+      { sec:16 }..........................: 1501   8.335817/s
+      { sec:160 }.........................: 1497   8.313603/s
+      { sec:161 }.........................: 1502   8.341371/s
+      { sec:162 }.........................: 1500   8.330264/s
+      { sec:163 }.........................: 1498   8.319157/s
+      { sec:164 }.........................: 1501   8.335817/s
+      { sec:165 }.........................: 1500   8.330264/s
+      { sec:166 }.........................: 1500   8.330264/s
+      { sec:167 }.........................: 1498   8.319157/s
+      { sec:168 }.........................: 1500   8.330264/s
+      { sec:169 }.........................: 1505   8.358031/s
+      { sec:17 }..........................: 1500   8.330264/s
+      { sec:170 }.........................: 1497   8.313603/s
+      { sec:171 }.........................: 1501   8.335817/s
+      { sec:172 }.........................: 1499   8.32471/s
+      { sec:173 }.........................: 1501   8.335817/s
+      { sec:174 }.........................: 1496   8.30805/s
+      { sec:175 }.........................: 1501   8.335817/s
+      { sec:176 }.........................: 1503   8.346924/s
+      { sec:177 }.........................: 1499   8.32471/s
+      { sec:178 }.........................: 1499   8.32471/s
+      { sec:179 }.........................: 1501   8.335817/s
+      { sec:18 }..........................: 1499   8.32471/s
+      { sec:180 }.........................: 16     0.088856/s
+      { sec:181 }.........................: 0      0/s
+      { sec:182 }.........................: 0      0/s
+      { sec:183 }.........................: 0      0/s
+      { sec:184 }.........................: 0      0/s
+      { sec:185 }.........................: 0      0/s
+      { sec:186 }.........................: 0      0/s
+      { sec:187 }.........................: 0      0/s
+      { sec:188 }.........................: 0      0/s
+      { sec:189 }.........................: 0      0/s
+      { sec:19 }..........................: 1499   8.32471/s
+      { sec:190 }.........................: 0      0/s
+      { sec:191 }.........................: 0      0/s
+      { sec:192 }.........................: 0      0/s
+      { sec:193 }.........................: 0      0/s
+      { sec:194 }.........................: 0      0/s
+      { sec:195 }.........................: 0      0/s
+      { sec:196 }.........................: 0      0/s
+      { sec:197 }.........................: 0      0/s
+      { sec:198 }.........................: 0      0/s
+      { sec:199 }.........................: 0      0/s
+      { sec:2 }...........................: 349    1.938175/s
+      { sec:20 }..........................: 1501   8.335817/s
+      { sec:200 }.........................: 0      0/s
+      { sec:201 }.........................: 0      0/s
+      { sec:202 }.........................: 0      0/s
+      { sec:203 }.........................: 0      0/s
+      { sec:204 }.........................: 0      0/s
+      { sec:205 }.........................: 0      0/s
+      { sec:206 }.........................: 0      0/s
+      { sec:207 }.........................: 0      0/s
+      { sec:208 }.........................: 0      0/s
+      { sec:209 }.........................: 0      0/s
+      { sec:21 }..........................: 1501   8.335817/s
+      { sec:210 }.........................: 0      0/s
+      { sec:211 }.........................: 0      0/s
+      { sec:212 }.........................: 0      0/s
+      { sec:213 }.........................: 0      0/s
+      { sec:214 }.........................: 0      0/s
+      { sec:215 }.........................: 0      0/s
+      { sec:22 }..........................: 1499   8.32471/s
+      { sec:23 }..........................: 1501   8.335817/s
+      { sec:24 }..........................: 1498   8.319157/s
+      { sec:25 }..........................: 1496   8.30805/s
+      { sec:26 }..........................: 1507   8.369138/s
+      { sec:27 }..........................: 1499   8.32471/s
+      { sec:28 }..........................: 1499   8.32471/s
+      { sec:29 }..........................: 1500   8.330264/s
+      { sec:3 }...........................: 259    1.438359/s
+      { sec:30 }..........................: 1518   8.430227/s
+      { sec:31 }..........................: 1500   8.330264/s
+      { sec:32 }..........................: 1492   8.285836/s
+      { sec:33 }..........................: 1498   8.319157/s
+      { sec:34 }..........................: 1500   8.330264/s
+      { sec:35 }..........................: 1498   8.319157/s
+      { sec:36 }..........................: 1500   8.330264/s
+      { sec:37 }..........................: 1502   8.341371/s
+      { sec:38 }..........................: 1501   8.335817/s
+      { sec:39 }..........................: 1500   8.330264/s
+      { sec:4 }...........................: 188    1.04406/s
+      { sec:40 }..........................: 1500   8.330264/s
+      { sec:41 }..........................: 1497   8.313603/s
+      { sec:42 }..........................: 1501   8.335817/s
+      { sec:43 }..........................: 1502   8.341371/s
+      { sec:44 }..........................: 1496   8.30805/s
+      { sec:45 }..........................: 1503   8.346924/s
+      { sec:46 }..........................: 1499   8.32471/s
+      { sec:47 }..........................: 1499   8.32471/s
+      { sec:48 }..........................: 1501   8.335817/s
+      { sec:49 }..........................: 1500   8.330264/s
+      { sec:5 }...........................: 531    2.948913/s
+      { sec:50 }..........................: 1500   8.330264/s
+      { sec:51 }..........................: 1503   8.346924/s
+      { sec:52 }..........................: 1497   8.313603/s
+      { sec:53 }..........................: 1499   8.32471/s
+      { sec:54 }..........................: 1500   8.330264/s
+      { sec:55 }..........................: 1510   8.385799/s
+      { sec:56 }..........................: 1501   8.335817/s
+      { sec:57 }..........................: 1502   8.341371/s
+      { sec:58 }..........................: 1498   8.319157/s
+      { sec:59 }..........................: 1500   8.330264/s
+      { sec:6 }...........................: 5156   28.633894/s
+      { sec:60 }..........................: 1499   8.32471/s
+      { sec:61 }..........................: 1501   8.335817/s
+      { sec:62 }..........................: 1501   8.335817/s
+      { sec:63 }..........................: 1499   8.32471/s
+      { sec:64 }..........................: 1498   8.319157/s
+      { sec:65 }..........................: 1502   8.341371/s
+      { sec:66 }..........................: 1497   8.313603/s
+      { sec:67 }..........................: 1503   8.346924/s
+      { sec:68 }..........................: 1500   8.330264/s
+      { sec:69 }..........................: 1501   8.335817/s
+      { sec:7 }...........................: 1720   9.552036/s
+      { sec:70 }..........................: 1499   8.32471/s
+      { sec:71 }..........................: 1501   8.335817/s
+      { sec:72 }..........................: 1499   8.32471/s
+      { sec:73 }..........................: 1503   8.346924/s
+      { sec:74 }..........................: 1498   8.319157/s
+      { sec:75 }..........................: 1498   8.319157/s
+      { sec:76 }..........................: 1503   8.346924/s
+      { sec:77 }..........................: 1496   8.30805/s
+      { sec:78 }..........................: 1502   8.341371/s
+      { sec:79 }..........................: 1501   8.335817/s
+      { sec:8 }...........................: 1620   8.996685/s
+      { sec:80 }..........................: 1501   8.335817/s
+      { sec:81 }..........................: 1501   8.335817/s
+      { sec:82 }..........................: 1496   8.30805/s
+      { sec:83 }..........................: 1501   8.335817/s
+      { sec:84 }..........................: 1501   8.335817/s
+      { sec:85 }..........................: 1499   8.32471/s
+      { sec:86 }..........................: 1501   8.335817/s
+      { sec:87 }..........................: 1499   8.32471/s
+      { sec:88 }..........................: 1500   8.330264/s
+      { sec:89 }..........................: 1496   8.30805/s
+      { sec:9 }...........................: 1509   8.380245/s
+      { sec:90 }..........................: 1506   8.363585/s
+      { sec:91 }..........................: 1497   8.313603/s
+      { sec:92 }..........................: 1502   8.341371/s
+      { sec:93 }..........................: 1502   8.341371/s
+      { sec:94 }..........................: 1493   8.291389/s
+      { sec:95 }..........................: 1503   8.346924/s
+      { sec:96 }..........................: 1500   8.330264/s
+      { sec:97 }..........................: 1501   8.335817/s
+      { sec:98 }..........................: 1501   8.335817/s
+      { sec:99 }..........................: 1500   8.330264/s
+    completed_requests....................: 266636 1480.76549/s
+      { name:deposit }....................: 26730  148.445302/s
+      { name:reserve }....................: 187054 1038.806118/s
+      { name:spaces }.....................: 52852  293.51407/s
+      { window:drain }....................: 16     0.088856/s
+      { window:measure }..................: 266620 1480.676634/s
+    completion_offset_ms..................: 180010 min=291          max=180010
+    failure...............................: 17     0.09441/s
+      { kind:no_response }................: 17     0.09441/s
+      { kind:unexpected_http }............: 0      0/s
+      { name:deposit,kind:no_response }...: 0      0/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve,kind:no_response }...: 17     0.09441/s
+      { name:reserve }....................: 17     0.09441/s
+      { name:spaces,kind:no_response }....: 0      0/s
+      { name:spaces }.....................: 0      0/s
+    send_offset_ms........................: 179999 min=57           max=179999
+    sent_by_second........................: 266636 1480.76549/s
+      { sec:0 }...........................: 1413   7.847109/s
+      { sec:1 }...........................: 1390   7.719378/s
+      { sec:10 }..........................: 1499   8.32471/s
+      { sec:100 }.........................: 1501   8.335817/s
+      { sec:101 }.........................: 1500   8.330264/s
+      { sec:102 }.........................: 1501   8.335817/s
+      { sec:103 }.........................: 1499   8.32471/s
+      { sec:104 }.........................: 1500   8.330264/s
+      { sec:105 }.........................: 1501   8.335817/s
+      { sec:106 }.........................: 1499   8.32471/s
+      { sec:107 }.........................: 1500   8.330264/s
+      { sec:108 }.........................: 1501   8.335817/s
+      { sec:109 }.........................: 1500   8.330264/s
+      { sec:11 }..........................: 1501   8.335817/s
+      { sec:110 }.........................: 1499   8.32471/s
+      { sec:111 }.........................: 1500   8.330264/s
+      { sec:112 }.........................: 1500   8.330264/s
+      { sec:113 }.........................: 1501   8.335817/s
+      { sec:114 }.........................: 1498   8.319157/s
+      { sec:115 }.........................: 1501   8.335817/s
+      { sec:116 }.........................: 1500   8.330264/s
+      { sec:117 }.........................: 1499   8.32471/s
+      { sec:118 }.........................: 1501   8.335817/s
+      { sec:119 }.........................: 1500   8.330264/s
+      { sec:12 }..........................: 1500   8.330264/s
+      { sec:120 }.........................: 1500   8.330264/s
+      { sec:121 }.........................: 1500   8.330264/s
+      { sec:122 }.........................: 1500   8.330264/s
+      { sec:123 }.........................: 1500   8.330264/s
+      { sec:124 }.........................: 1501   8.335817/s
+      { sec:125 }.........................: 1499   8.32471/s
+      { sec:126 }.........................: 1500   8.330264/s
+      { sec:127 }.........................: 1499   8.32471/s
+      { sec:128 }.........................: 1501   8.335817/s
+      { sec:129 }.........................: 1500   8.330264/s
+      { sec:13 }..........................: 1500   8.330264/s
+      { sec:130 }.........................: 1500   8.330264/s
+      { sec:131 }.........................: 1501   8.335817/s
+      { sec:132 }.........................: 1499   8.32471/s
+      { sec:133 }.........................: 1500   8.330264/s
+      { sec:134 }.........................: 1500   8.330264/s
+      { sec:135 }.........................: 1500   8.330264/s
+      { sec:136 }.........................: 1500   8.330264/s
+      { sec:137 }.........................: 1501   8.335817/s
+      { sec:138 }.........................: 1500   8.330264/s
+      { sec:139 }.........................: 1499   8.32471/s
+      { sec:14 }..........................: 1499   8.32471/s
+      { sec:140 }.........................: 1500   8.330264/s
+      { sec:141 }.........................: 1501   8.335817/s
+      { sec:142 }.........................: 1498   8.319157/s
+      { sec:143 }.........................: 1502   8.341371/s
+      { sec:144 }.........................: 1500   8.330264/s
+      { sec:145 }.........................: 1499   8.32471/s
+      { sec:146 }.........................: 1500   8.330264/s
+      { sec:147 }.........................: 1501   8.335817/s
+      { sec:148 }.........................: 1499   8.32471/s
+      { sec:149 }.........................: 1501   8.335817/s
+      { sec:15 }..........................: 1501   8.335817/s
+      { sec:150 }.........................: 1499   8.32471/s
+      { sec:151 }.........................: 1501   8.335817/s
+      { sec:152 }.........................: 1499   8.32471/s
+      { sec:153 }.........................: 1500   8.330264/s
+      { sec:154 }.........................: 1500   8.330264/s
+      { sec:155 }.........................: 1500   8.330264/s
+      { sec:156 }.........................: 1501   8.335817/s
+      { sec:157 }.........................: 1498   8.319157/s
+      { sec:158 }.........................: 1501   8.335817/s
+      { sec:159 }.........................: 1501   8.335817/s
+      { sec:16 }..........................: 1500   8.330264/s
+      { sec:160 }.........................: 1500   8.330264/s
+      { sec:161 }.........................: 1499   8.32471/s
+      { sec:162 }.........................: 1499   8.32471/s
+      { sec:163 }.........................: 1501   8.335817/s
+      { sec:164 }.........................: 1500   8.330264/s
+      { sec:165 }.........................: 1501   8.335817/s
+      { sec:166 }.........................: 1500   8.330264/s
+      { sec:167 }.........................: 1500   8.330264/s
+      { sec:168 }.........................: 1500   8.330264/s
+      { sec:169 }.........................: 1499   8.32471/s
+      { sec:17 }..........................: 1500   8.330264/s
+      { sec:170 }.........................: 1501   8.335817/s
+      { sec:171 }.........................: 1499   8.32471/s
+      { sec:172 }.........................: 1500   8.330264/s
+      { sec:173 }.........................: 1501   8.335817/s
+      { sec:174 }.........................: 1500   8.330264/s
+      { sec:175 }.........................: 1499   8.32471/s
+      { sec:176 }.........................: 1499   8.32471/s
+      { sec:177 }.........................: 1502   8.341371/s
+      { sec:178 }.........................: 1499   8.32471/s
+      { sec:179 }.........................: 1501   8.335817/s
+      { sec:18 }..........................: 1500   8.330264/s
+      { sec:180 }.........................: 0      0/s
+      { sec:19 }..........................: 1500   8.330264/s
+      { sec:2 }...........................: 1666   9.252146/s
+      { sec:20 }..........................: 1500   8.330264/s
+      { sec:21 }..........................: 1500   8.330264/s
+      { sec:22 }..........................: 1500   8.330264/s
+      { sec:23 }..........................: 1500   8.330264/s
+      { sec:24 }..........................: 1500   8.330264/s
+      { sec:25 }..........................: 1500   8.330264/s
+      { sec:26 }..........................: 1500   8.330264/s
+      { sec:27 }..........................: 1500   8.330264/s
+      { sec:28 }..........................: 1500   8.330264/s
+      { sec:29 }..........................: 1500   8.330264/s
+      { sec:3 }...........................: 405    2.249171/s
+      { sec:30 }..........................: 1500   8.330264/s
+      { sec:31 }..........................: 1500   8.330264/s
+      { sec:32 }..........................: 1500   8.330264/s
+      { sec:33 }..........................: 1500   8.330264/s
+      { sec:34 }..........................: 1500   8.330264/s
+      { sec:35 }..........................: 1499   8.32471/s
+      { sec:36 }..........................: 1501   8.335817/s
+      { sec:37 }..........................: 1500   8.330264/s
+      { sec:38 }..........................: 1499   8.32471/s
+      { sec:39 }..........................: 1501   8.335817/s
+      { sec:4 }...........................: 150    0.833026/s
+      { sec:40 }..........................: 1500   8.330264/s
+      { sec:41 }..........................: 1500   8.330264/s
+      { sec:42 }..........................: 1500   8.330264/s
+      { sec:43 }..........................: 1500   8.330264/s
+      { sec:44 }..........................: 1500   8.330264/s
+      { sec:45 }..........................: 1500   8.330264/s
+      { sec:46 }..........................: 1500   8.330264/s
+      { sec:47 }..........................: 1500   8.330264/s
+      { sec:48 }..........................: 1500   8.330264/s
+      { sec:49 }..........................: 1500   8.330264/s
+      { sec:5 }...........................: 447    2.482419/s
+      { sec:50 }..........................: 1500   8.330264/s
+      { sec:51 }..........................: 1500   8.330264/s
+      { sec:52 }..........................: 1500   8.330264/s
+      { sec:53 }..........................: 1500   8.330264/s
+      { sec:54 }..........................: 1500   8.330264/s
+      { sec:55 }..........................: 1500   8.330264/s
+      { sec:56 }..........................: 1500   8.330264/s
+      { sec:57 }..........................: 1500   8.330264/s
+      { sec:58 }..........................: 1499   8.32471/s
+      { sec:59 }..........................: 1501   8.335817/s
+      { sec:6 }...........................: 1664   9.241039/s
+      { sec:60 }..........................: 1500   8.330264/s
+      { sec:61 }..........................: 1500   8.330264/s
+      { sec:62 }..........................: 1500   8.330264/s
+      { sec:63 }..........................: 1500   8.330264/s
+      { sec:64 }..........................: 1500   8.330264/s
+      { sec:65 }..........................: 1500   8.330264/s
+      { sec:66 }..........................: 1499   8.32471/s
+      { sec:67 }..........................: 1501   8.335817/s
+      { sec:68 }..........................: 1500   8.330264/s
+      { sec:69 }..........................: 1500   8.330264/s
+      { sec:7 }...........................: 1499   8.32471/s
+      { sec:70 }..........................: 1500   8.330264/s
+      { sec:71 }..........................: 1500   8.330264/s
+      { sec:72 }..........................: 1500   8.330264/s
+      { sec:73 }..........................: 1500   8.330264/s
+      { sec:74 }..........................: 1500   8.330264/s
+      { sec:75 }..........................: 1500   8.330264/s
+      { sec:76 }..........................: 1500   8.330264/s
+      { sec:77 }..........................: 1499   8.32471/s
+      { sec:78 }..........................: 1501   8.335817/s
+      { sec:79 }..........................: 1500   8.330264/s
+      { sec:8 }...........................: 1501   8.335817/s
+      { sec:80 }..........................: 1500   8.330264/s
+      { sec:81 }..........................: 1500   8.330264/s
+      { sec:82 }..........................: 1500   8.330264/s
+      { sec:83 }..........................: 1500   8.330264/s
+      { sec:84 }..........................: 1500   8.330264/s
+      { sec:85 }..........................: 1500   8.330264/s
+      { sec:86 }..........................: 1500   8.330264/s
+      { sec:87 }..........................: 1500   8.330264/s
+      { sec:88 }..........................: 1500   8.330264/s
+      { sec:89 }..........................: 1500   8.330264/s
+      { sec:9 }...........................: 1500   8.330264/s
+      { sec:90 }..........................: 1499   8.32471/s
+      { sec:91 }..........................: 1500   8.330264/s
+      { sec:92 }..........................: 1501   8.335817/s
+      { sec:93 }..........................: 1501   8.335817/s
+      { sec:94 }..........................: 1499   8.32471/s
+      { sec:95 }..........................: 1500   8.330264/s
+      { sec:96 }..........................: 1500   8.330264/s
+      { sec:97 }..........................: 1499   8.32471/s
+      { sec:98 }..........................: 1501   8.335817/s
+      { sec:99 }..........................: 1499   8.32471/s
+    started_iterations....................: 266636 1480.76549/s
+      { name:deposit }....................: 26730  148.445302/s
+      { name:reserve }....................: 187054 1038.806118/s
+      { name:spaces }.....................: 52852  293.51407/s
+    success...............................: 79688  442.548044/s
+      { name:deposit }....................: 26729  148.439749/s
+      { name:reserve }....................: 107    0.594225/s
+      { name:spaces }.....................: 52852  293.51407/s
+
+    HTTP
+    http_req_duration.....................: avg=55.04ms  min=6.07ms  med=9.47ms   p(95)=29.09ms p(99)=1.98s   max=29.9s 
+      { expected_response:true }..........: avg=53.11ms  min=6.07ms  med=9.47ms   p(95)=29.01ms p(99)=1.97s   max=23.37s
+      { name:deposit,phase:open }.........: avg=1.06s    min=16.3ms  med=812.45ms p(95)=2.92s   p(99)=3.13s   max=3.95s 
+      { name:deposit,phase:steady }.......: avg=20.45ms  min=12.52ms med=16.53ms  p(95)=21.94ms p(99)=53.28ms max=23.37s
+      { name:deposit }....................: avg=65.43ms  min=12.52ms med=16.6ms   p(95)=46.63ms p(99)=1.99s   max=23.37s
+      { name:reserve,phase:open }.........: avg=1.08s    min=7.13ms  med=191.43ms p(95)=3.69s   p(99)=5.26s   max=29.9s 
+      { name:reserve,phase:steady }.......: avg=10.67ms  min=6.07ms  med=9.21ms   p(95)=12.67ms p(99)=35.7ms  max=23.18s
+      { name:reserve }....................: avg=57.69ms  min=6.07ms  med=9.27ms   p(95)=27.43ms p(99)=2.15s   max=29.9s 
+      { name:spaces,phase:open }..........: avg=692.82ms min=7.46ms  med=144.66ms p(95)=2.72s   p(99)=2.93s   max=3.17s 
+      { name:spaces,phase:steady }........: avg=11.08ms  min=6.38ms  med=9.39ms   p(95)=12.89ms p(99)=35.57ms max=22.65s
+      { name:spaces }.....................: avg=40.44ms  min=6.38ms  med=9.45ms   p(95)=26.09ms p(99)=1.2s    max=22.65s
+    http_req_failed.......................: 0.00%  20 out of 266638
+      { scenario:load }...................: 0.00%  20 out of 266636
+      { sent_sec:0 }......................: 1.20%  17 out of 1413
+      { sent_sec:1 }......................: 0.14%  2 out of 1390
+      { sent_sec:10 }.....................: 0.00%  0 out of 1499
+      { sent_sec:100 }....................: 0.00%  0 out of 1501
+      { sent_sec:101 }....................: 0.00%  0 out of 1500
+      { sent_sec:102 }....................: 0.00%  0 out of 1501
+      { sent_sec:103 }....................: 0.00%  0 out of 1499
+      { sent_sec:104 }....................: 0.00%  0 out of 1500
+      { sent_sec:105 }....................: 0.00%  0 out of 1501
+      { sent_sec:106 }....................: 0.00%  0 out of 1499
+      { sent_sec:107 }....................: 0.00%  0 out of 1500
+      { sent_sec:108 }....................: 0.00%  0 out of 1501
+      { sent_sec:109 }....................: 0.00%  0 out of 1500
+      { sent_sec:11 }.....................: 0.00%  0 out of 1501
+      { sent_sec:110 }....................: 0.00%  0 out of 1499
+      { sent_sec:111 }....................: 0.00%  0 out of 1500
+      { sent_sec:112 }....................: 0.00%  0 out of 1500
+      { sent_sec:113 }....................: 0.00%  0 out of 1501
+      { sent_sec:114 }....................: 0.00%  0 out of 1498
+      { sent_sec:115 }....................: 0.00%  0 out of 1501
+      { sent_sec:116 }....................: 0.00%  0 out of 1500
+      { sent_sec:117 }....................: 0.00%  0 out of 1499
+      { sent_sec:118 }....................: 0.00%  0 out of 1501
+      { sent_sec:119 }....................: 0.00%  0 out of 1500
+      { sent_sec:12 }.....................: 0.00%  0 out of 1500
+      { sent_sec:120 }....................: 0.00%  0 out of 1500
+      { sent_sec:121 }....................: 0.00%  0 out of 1500
+      { sent_sec:122 }....................: 0.00%  0 out of 1500
+      { sent_sec:123 }....................: 0.00%  0 out of 1500
+      { sent_sec:124 }....................: 0.00%  0 out of 1501
+      { sent_sec:125 }....................: 0.00%  0 out of 1499
+      { sent_sec:126 }....................: 0.00%  0 out of 1500
+      { sent_sec:127 }....................: 0.00%  0 out of 1499
+      { sent_sec:128 }....................: 0.00%  0 out of 1501
+      { sent_sec:129 }....................: 0.00%  0 out of 1500
+      { sent_sec:13 }.....................: 0.00%  0 out of 1500
+      { sent_sec:130 }....................: 0.00%  0 out of 1500
+      { sent_sec:131 }....................: 0.00%  0 out of 1501
+      { sent_sec:132 }....................: 0.00%  0 out of 1499
+      { sent_sec:133 }....................: 0.00%  0 out of 1500
+      { sent_sec:134 }....................: 0.00%  0 out of 1500
+      { sent_sec:135 }....................: 0.00%  0 out of 1500
+      { sent_sec:136 }....................: 0.00%  0 out of 1500
+      { sent_sec:137 }....................: 0.00%  0 out of 1501
+      { sent_sec:138 }....................: 0.00%  0 out of 1500
+      { sent_sec:139 }....................: 0.00%  0 out of 1499
+      { sent_sec:14 }.....................: 0.00%  0 out of 1499
+      { sent_sec:140 }....................: 0.00%  0 out of 1500
+      { sent_sec:141 }....................: 0.00%  0 out of 1501
+      { sent_sec:142 }....................: 0.00%  0 out of 1498
+      { sent_sec:143 }....................: 0.00%  0 out of 1502
+      { sent_sec:144 }....................: 0.00%  0 out of 1500
+      { sent_sec:145 }....................: 0.00%  0 out of 1499
+      { sent_sec:146 }....................: 0.00%  0 out of 1500
+      { sent_sec:147 }....................: 0.00%  0 out of 1501
+      { sent_sec:148 }....................: 0.00%  0 out of 1499
+      { sent_sec:149 }....................: 0.00%  0 out of 1501
+      { sent_sec:15 }.....................: 0.00%  0 out of 1501
+      { sent_sec:150 }....................: 0.00%  0 out of 1499
+      { sent_sec:151 }....................: 0.00%  0 out of 1501
+      { sent_sec:152 }....................: 0.00%  0 out of 1499
+      { sent_sec:153 }....................: 0.00%  0 out of 1500
+      { sent_sec:154 }....................: 0.00%  0 out of 1500
+      { sent_sec:155 }....................: 0.00%  0 out of 1500
+      { sent_sec:156 }....................: 0.00%  0 out of 1501
+      { sent_sec:157 }....................: 0.00%  0 out of 1498
+      { sent_sec:158 }....................: 0.00%  0 out of 1501
+      { sent_sec:159 }....................: 0.00%  0 out of 1501
+      { sent_sec:16 }.....................: 0.00%  0 out of 1500
+      { sent_sec:160 }....................: 0.00%  0 out of 1500
+      { sent_sec:161 }....................: 0.00%  0 out of 1499
+      { sent_sec:162 }....................: 0.00%  0 out of 1499
+      { sent_sec:163 }....................: 0.00%  0 out of 1501
+      { sent_sec:164 }....................: 0.00%  0 out of 1500
+      { sent_sec:165 }....................: 0.00%  0 out of 1501
+      { sent_sec:166 }....................: 0.00%  0 out of 1500
+      { sent_sec:167 }....................: 0.00%  0 out of 1500
+      { sent_sec:168 }....................: 0.00%  0 out of 1500
+      { sent_sec:169 }....................: 0.00%  0 out of 1499
+      { sent_sec:17 }.....................: 0.00%  0 out of 1500
+      { sent_sec:170 }....................: 0.00%  0 out of 1501
+      { sent_sec:171 }....................: 0.00%  0 out of 1499
+      { sent_sec:172 }....................: 0.00%  0 out of 1500
+      { sent_sec:173 }....................: 0.00%  0 out of 1501
+      { sent_sec:174 }....................: 0.00%  0 out of 1500
+      { sent_sec:175 }....................: 0.00%  0 out of 1499
+      { sent_sec:176 }....................: 0.00%  0 out of 1499
+      { sent_sec:177 }....................: 0.00%  0 out of 1502
+      { sent_sec:178 }....................: 0.00%  0 out of 1499
+      { sent_sec:179 }....................: 0.00%  0 out of 1501
+      { sent_sec:18 }.....................: 0.00%  0 out of 1500
+      { sent_sec:180 }....................: 0.00%  0 out of 0
+      { sent_sec:19 }.....................: 0.00%  0 out of 1500
+      { sent_sec:2 }......................: 0.06%  1 out of 1666
+      { sent_sec:20 }.....................: 0.00%  0 out of 1500
+      { sent_sec:21 }.....................: 0.00%  0 out of 1500
+      { sent_sec:22 }.....................: 0.00%  0 out of 1500
+      { sent_sec:23 }.....................: 0.00%  0 out of 1500
+      { sent_sec:24 }.....................: 0.00%  0 out of 1500
+      { sent_sec:25 }.....................: 0.00%  0 out of 1500
+      { sent_sec:26 }.....................: 0.00%  0 out of 1500
+      { sent_sec:27 }.....................: 0.00%  0 out of 1500
+      { sent_sec:28 }.....................: 0.00%  0 out of 1500
+      { sent_sec:29 }.....................: 0.00%  0 out of 1500
+      { sent_sec:3 }......................: 0.00%  0 out of 405
+      { sent_sec:30 }.....................: 0.00%  0 out of 1500
+      { sent_sec:31 }.....................: 0.00%  0 out of 1500
+      { sent_sec:32 }.....................: 0.00%  0 out of 1500
+      { sent_sec:33 }.....................: 0.00%  0 out of 1500
+      { sent_sec:34 }.....................: 0.00%  0 out of 1500
+      { sent_sec:35 }.....................: 0.00%  0 out of 1499
+      { sent_sec:36 }.....................: 0.00%  0 out of 1501
+      { sent_sec:37 }.....................: 0.00%  0 out of 1500
+      { sent_sec:38 }.....................: 0.00%  0 out of 1499
+      { sent_sec:39 }.....................: 0.00%  0 out of 1501
+      { sent_sec:4 }......................: 0.00%  0 out of 150
+      { sent_sec:40 }.....................: 0.00%  0 out of 1500
+      { sent_sec:41 }.....................: 0.00%  0 out of 1500
+      { sent_sec:42 }.....................: 0.00%  0 out of 1500
+      { sent_sec:43 }.....................: 0.00%  0 out of 1500
+      { sent_sec:44 }.....................: 0.00%  0 out of 1500
+      { sent_sec:45 }.....................: 0.00%  0 out of 1500
+      { sent_sec:46 }.....................: 0.00%  0 out of 1500
+      { sent_sec:47 }.....................: 0.00%  0 out of 1500
+      { sent_sec:48 }.....................: 0.00%  0 out of 1500
+      { sent_sec:49 }.....................: 0.00%  0 out of 1500
+      { sent_sec:5 }......................: 0.00%  0 out of 447
+      { sent_sec:50 }.....................: 0.00%  0 out of 1500
+      { sent_sec:51 }.....................: 0.00%  0 out of 1500
+      { sent_sec:52 }.....................: 0.00%  0 out of 1500
+      { sent_sec:53 }.....................: 0.00%  0 out of 1500
+      { sent_sec:54 }.....................: 0.00%  0 out of 1500
+      { sent_sec:55 }.....................: 0.00%  0 out of 1500
+      { sent_sec:56 }.....................: 0.00%  0 out of 1500
+      { sent_sec:57 }.....................: 0.00%  0 out of 1500
+      { sent_sec:58 }.....................: 0.00%  0 out of 1499
+      { sent_sec:59 }.....................: 0.00%  0 out of 1501
+      { sent_sec:6 }......................: 0.00%  0 out of 1664
+      { sent_sec:60 }.....................: 0.00%  0 out of 1500
+      { sent_sec:61 }.....................: 0.00%  0 out of 1500
+      { sent_sec:62 }.....................: 0.00%  0 out of 1500
+      { sent_sec:63 }.....................: 0.00%  0 out of 1500
+      { sent_sec:64 }.....................: 0.00%  0 out of 1500
+      { sent_sec:65 }.....................: 0.00%  0 out of 1500
+      { sent_sec:66 }.....................: 0.00%  0 out of 1499
+      { sent_sec:67 }.....................: 0.00%  0 out of 1501
+      { sent_sec:68 }.....................: 0.00%  0 out of 1500
+      { sent_sec:69 }.....................: 0.00%  0 out of 1500
+      { sent_sec:7 }......................: 0.00%  0 out of 1499
+      { sent_sec:70 }.....................: 0.00%  0 out of 1500
+      { sent_sec:71 }.....................: 0.00%  0 out of 1500
+      { sent_sec:72 }.....................: 0.00%  0 out of 1500
+      { sent_sec:73 }.....................: 0.00%  0 out of 1500
+      { sent_sec:74 }.....................: 0.00%  0 out of 1500
+      { sent_sec:75 }.....................: 0.00%  0 out of 1500
+      { sent_sec:76 }.....................: 0.00%  0 out of 1500
+      { sent_sec:77 }.....................: 0.00%  0 out of 1499
+      { sent_sec:78 }.....................: 0.00%  0 out of 1501
+      { sent_sec:79 }.....................: 0.00%  0 out of 1500
+      { sent_sec:8 }......................: 0.00%  0 out of 1501
+      { sent_sec:80 }.....................: 0.00%  0 out of 1500
+      { sent_sec:81 }.....................: 0.00%  0 out of 1500
+      { sent_sec:82 }.....................: 0.00%  0 out of 1500
+      { sent_sec:83 }.....................: 0.00%  0 out of 1500
+      { sent_sec:84 }.....................: 0.00%  0 out of 1500
+      { sent_sec:85 }.....................: 0.00%  0 out of 1500
+      { sent_sec:86 }.....................: 0.00%  0 out of 1500
+      { sent_sec:87 }.....................: 0.00%  0 out of 1500
+      { sent_sec:88 }.....................: 0.00%  0 out of 1500
+      { sent_sec:89 }.....................: 0.00%  0 out of 1500
+      { sent_sec:9 }......................: 0.00%  0 out of 1500
+      { sent_sec:90 }.....................: 0.00%  0 out of 1499
+      { sent_sec:91 }.....................: 0.00%  0 out of 1500
+      { sent_sec:92 }.....................: 0.00%  0 out of 1501
+      { sent_sec:93 }.....................: 0.00%  0 out of 1501
+      { sent_sec:94 }.....................: 0.00%  0 out of 1499
+      { sent_sec:95 }.....................: 0.00%  0 out of 1500
+      { sent_sec:96 }.....................: 0.00%  0 out of 1500
+      { sent_sec:97 }.....................: 0.00%  0 out of 1499
+      { sent_sec:98 }.....................: 0.00%  0 out of 1501
+      { sent_sec:99 }.....................: 0.00%  0 out of 1499
+    http_reqs.............................: 266638 1480.776597/s
+      { name:setup }......................: 2      0.011107/s
+
+    EXECUTION
+    dropped_iterations....................: 3365   18.687559/s
+    iteration_duration....................: avg=85.5ms   min=6.27ms  med=9.81ms   p(95)=29.48ms p(99)=3.78s   max=30s   
+    iterations............................: 266636 1480.76549/s
+    vus...................................: 17     min=0            max=3982  
+    vus_max...............................: 4000   min=1093         max=4000  
+
+    NETWORK
+    data_received.........................: 367 MB 2.0 MB/s
+    data_sent.............................: 95 MB  529 kB/s
+
+
+
+k6 exit code: 0

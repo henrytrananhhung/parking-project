@@ -1,0 +1,13 @@
+# console-after: Cloud Monitoring API checks before recording (record-03-performance-demo.ps1 console-after)
+# first capture (clip later re-recorded with shorter panel holds; same range, revision and plan titles):
+Revision parking-reservation-00035-8s6; measured window 02:59:34-03:02:34 UTC; Console range 02:54-03:07 UTC
+[03:07:50] Cloud Monitoring: 6/10 panels have points up to their required minute; waiting for: Instances (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z), Cloud SQL CPU (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z), Redis CPU (latest 2026-12-01T03:05:00Z, need 2026-12-01T03:07:00Z), Redis connected clients (latest 2026-12-01T03:05:00Z, need 2026-12-01T03:07:00Z)
+[03:08:24] Cloud Monitoring: 8/10 panels have points up to their required minute; waiting for: Redis CPU (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z), Redis connected clients (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z)
+[03:08:59] Cloud Monitoring: 8/10 panels have points up to their required minute; waiting for: Redis CPU (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z), Redis connected clients (latest 2026-12-01T03:06:00Z, need 2026-12-01T03:07:00Z)
+[03:09:32] Cloud Monitoring: 10/10 panels have points up to their required minute
+[console] time range shown: 9:54 AM - 10:07 AM; revision chip: revision_name: parking-reservation-00035-8s6; billing banner hidden: True; masks: 1
+[console] D:\parking-project\docs\presentation\demo\raw\vm-spike-video03\console-after.mp4 (63.1 s)
+# final capture:
+[03:18:09] Cloud Monitoring: 10/10 panels have points up to their required minute
+[console] time range shown: 9:54 AM - 10:07 AM; revision chip: revision_name: parking-reservation-00035-8s6; billing banner hidden: True; masks: 1
+[console] console-after.mp4 (53.5 s)

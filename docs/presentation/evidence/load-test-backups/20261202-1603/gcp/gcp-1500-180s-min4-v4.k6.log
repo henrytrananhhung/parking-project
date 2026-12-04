@@ -1,0 +1,13 @@
+﻿k6 exit code: 255
+time="2026-11-28T07:07:19+07:00" level=info msg="seed batch 20261127-143506: 5000 users; 2026-11-29: 80/80 spaces free" source=console
+time="2026-11-28T07:07:19+07:00" level=info msg="connect phase: 110/s for 20 s (GET /api/wallet, name:connect), then the window" source=console
+time="2026-11-28T07:07:19+07:00" level=info msg="window-start=1795824459722" source=console
+time="2026-11-28T07:07:41+07:00" level=warning msg="Insufficient VUs, reached 2000 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=load
+time="2026-11-28T07:08:21+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": request timeout"
+time="2026-11-28T07:08:47+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-28T07:08:52+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-28T07:09:18+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/wallet/deposits\": request timeout"
+time="2026-11-28T07:09:49+07:00" level=warning msg="Request Failed" error="Get \"https://parking-reservation-b34av3twqa-as.a.run.app/api/spaces\": request timeout"
+time="2026-11-28T07:10:21+07:00" level=warning msg="Request Failed" error="Post \"https://parking-reservation-b34av3twqa-as.a.run.app/api/reservations\": request timeout"
+time="2026-11-28T07:10:43+07:00" level=info msg="after the run: 80/80 spaces reserved for 2026-11-29" source=console
+time="2026-11-28T07:10:43+07:00" level=error msg="thresholds on metrics 'dropped_iterations, failure, http_req_duration{name:deposit}, http_req_duration{name:reserve}, started_iterations' have been crossed"

@@ -1,7 +1,7 @@
 """Recording kit for presentation Videos 02 and 03.
 
-Reused unchanged from Video 01: recorder/record_functional_demo.py's CDP screencast (frames + compositor timestamps,
-cut intervals, scene markers) and recorder/overlay.js (step captions, highlight rings, zoom insets, title/end cards,
+Reused unchanged from Video 01: record_functional_demo.py's CDP screencast (frames + compositor timestamps,
+cut intervals, scene markers) and overlay.js, both in this folder (step captions, highlight rings, zoom insets, title/end cards,
 visible cursor). Added here:
 
 - Stage: a 1920x1080 page in Video 01's style (white top bar, left caption panel, a SOURCE box) with one main panel:
@@ -31,14 +31,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEMO = HERE.parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(DEMO / "recorder"))
+sys.path.insert(0, str(HERE))  # record_functional_demo.py sits next to this file
 from record_functional_demo import Screencast, probe  # noqa: E402  (Video 01, unchanged)
 
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 COLUMN = 456                      # caption column width; live clips are WIDTH - COLUMN wide
 LIVE_WIDTH = WIDTH - COLUMN
 ICT = timezone(timedelta(hours=7))  # Asia/Ho_Chi_Minh, no DST
-OVERLAY = (DEMO / "recorder" / "overlay.js").read_text(encoding="utf-8")
+OVERLAY = (HERE / "overlay.js").read_text(encoding="utf-8")
 
 
 def ffmpeg_exe() -> str:

@@ -1,0 +1,10 @@
+== gcloud sql instances describe parking-db --project parking-project-demo-2026 (read-only)
+  Instance          : parking-db (RUNNABLE)
+  Edition           : ENTERPRISE
+  Machine tier      : db-custom-1-3840
+  vCPU              : 1 vCPU (from the tier name)
+  Memory            : 3.75 GB (3840 MB) (from the tier name)
+  max_connections   : max_connections=300
+  Database version  : POSTGRES_17
+  Disk              : 10 GB PD_SSD
+  Availability      : ZONAL, zone asia-southeast1-c

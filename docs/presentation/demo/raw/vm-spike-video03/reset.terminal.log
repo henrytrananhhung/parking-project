@@ -1,0 +1,59 @@
+== No k6 on lt-k6: gcp/run-load-test.ps1 reset -MinInstances 3
+== Reset: remove the load-test reservations (and refund them), clear their Redis cache, replace the instances.
+   Users, vehicles, deposits and tokens stay. Demo, teammate and smoke-test rows are never selected (reset-test-data.sql).
+== Reset configuration
+   Current minimum instances   : 3
+   Requested minimum instances : 3 (unchanged)
+   Maximum instances           : 10
+  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379
+
+reservations_removed charges_removed wallets_refunded reservation_dates
+-------------------- --------------- ---------------- -----------------
+80                   80              80               2026-12-02
+  redis: DEL parking:reservations:2026-12-02 -> :1
+  new revision of parking-reservation (same image and settings, LOADTEST_RESET=20261201024226) to replace the instances
+Deploying...
+Creating Revision....................................................................................................................................................................................................done
+Routing traffic.....done
+Done.
+Service [parking-reservation] revision [parking-reservation-00035-8s6] has been deployed and is serving 100 percent of traffic.
+Service URL: https://parking-reservation-866340516434.asia-southeast1.run.app
+
+item                                       value
+----                                       -----
+load-test users                            5000 
+load-test vehicles                         5000 
+load-test ledger rows                      5000 
+load-test reservations                     none 
+all reservations for tomorrow (2026-12-02) 0    
+other users                                9    
+other vehicles                             12   
+other reservations                         0    
+other ledger rows                          9    
+other balances (cents)                     90000
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)
+== Lot ready: 2026-12-02: 80/80 spaces free, reservation window open: True
+== Waiting for Cloud Run instances
+   Revision           : parking-reservation-00035-8s6
+   Required instances : 3
+   (Cloud Monitoring: this revision's instances, active + idle, per minute; only minutes ending after 09:42:30 and at most 5 min old; data arrive 1-3 min late)
+
+   Waiting for monitoring data (no fresh minute of this revision yet)
+   Observed instances : 0/3   (minute 09:42-09:43)
+   Observed instances : 3/3   (minute 09:43-09:44)
+
+   Minimum instance count reached (as reported by Cloud Monitoring).
+
+== RESET COMPLETED
+   Database reset      : DONE (80 load-test reservations removed, none left)
+   Wallet refunds      : DONE (80 charges removed, 80 wallets refunded)
+   Redis cache reset   : DONE (parking:reservations:2026-12-02)
+   Demo data           : UNCHANGED
+   Available spaces    : 80/80 (2026-12-02)
+   Reservation window  : OPEN
+   Cloud Run revision  : parking-reservation-00035-8s6 (new, 100% of traffic)
+   Minimum instances   : 3
+   Observed instances  : 3/3 (Cloud Monitoring, minute 09:43-09:44)
+   Maximum instances   : 10
+
+   Ready for load testing.

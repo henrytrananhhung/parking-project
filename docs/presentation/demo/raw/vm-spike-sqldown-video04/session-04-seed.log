@@ -1,0 +1,11 @@
+﻿  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432
+== Seeding 5000 users (batch 20261203-120900, 50 in parallel) on https://parking-reservation-b34av3twqa-as.a.run.app
+   registration runs BCrypt + Cloud KMS per user: more instances seed faster (--min 8)
+time="2026-12-03T19:10:05+07:00" level=info msg="seeded 1000/5000 users (64 s)" source=console
+time="2026-12-03T19:10:52+07:00" level=info msg="seeded 2000/5000 users (111 s)" source=console
+time="2026-12-03T19:11:30+07:00" level=info msg="seeded 3000/5000 users (149 s)" source=console
+time="2026-12-03T19:11:57+07:00" level=info msg="seeded 4000/5000 users (177 s)" source=console
+time="2026-12-03T19:12:26+07:00" level=info msg="seeded 5000/5000 users (206 s)" source=console
+seeded 5000 users, batch 20261203-120900; tokens valid until 2026-12-04T00:09:04.000Z
+== Seeded 5000 users; tokens valid until 2026-12-04T00:09:04.000Z.
+== Lot ready: 2026-12-04: 80/80 spaces free, reservation window open: True

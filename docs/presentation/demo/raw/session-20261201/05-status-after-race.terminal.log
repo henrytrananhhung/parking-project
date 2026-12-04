@@ -1,0 +1,6 @@
+== VM lt-k6 (asia-southeast1-c): RUNNING, n2-standard-4, external IP 136.85.25.3 (outbound only), created 2026-11-27T23:07:08.770-08:00
+== k6 on the VM: no k6 container
+   run folders on the VM: none; k6 image: present; sudo: yes; 4 vCPUs, 15999 MB memory
+   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\infra\load-test\vm-gcp\vm-load-test.ps1 stop
+== This machine: no active run
+   last VM k6 run ended 2026-12-01T02:09:51Z

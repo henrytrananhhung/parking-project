@@ -1,0 +1,233 @@
+time="2026-11-28T10:44:13Z" level=info msg="seed batch 20261128-034341: 5000 users; 2026-11-29: 80/80 spaces free" source=console
+time="2026-11-28T10:44:13Z" level=info msg="connect phase: 220/s for 20 s (GET /api/wallet, name:connect), then the window" source=console
+time="2026-11-28T10:44:13Z" level=info msg="window-start=1795862673908" source=console
+time="2026-11-28T10:47:33Z" level=info msg="after the run: 80/80 spaces reserved for 2026-11-29" source=console
+time="2026-11-28T10:47:34Z" level=error msg="thresholds on metrics 'http_req_duration{name:deposit}, http_req_duration{name:reserve}' have been crossed"
+
+
+  █ THRESHOLDS 
+
+    business
+    ✓ 'count>=0' count=188908
+
+      {code:INSUFFICIENT_BALANCE}
+      ✓ 'count>=0' count=0
+
+      {code:SPACE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=186001
+
+      {code:VEHICLE_ALREADY_RESERVED}
+      ✓ 'count>=0' count=2907
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=188908
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+    capacity
+    ✓ 'count>=0' count=13
+
+      {name:deposit}
+      ✓ 'count>=0' count=1
+
+      {name:reserve}
+      ✓ 'count>=0' count=12
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+      {status:429}
+      ✓ 'count>=0' count=0
+
+      {status:503}
+      ✓ 'count>=0' count=13
+
+    completed_requests{name:deposit}
+    ✓ 'count>=0' count=26872
+
+    completed_requests{name:reserve}
+    ✓ 'count>=0' count=189041
+
+    completed_requests{name:spaces}
+    ✓ 'count>=0' count=54025
+
+    completed_requests{window:drain}
+    ✓ 'count>=0' count=14
+
+    completed_requests{window:measure}
+    ✓ 'count>=0' count=269924
+
+    dropped_iterations
+    ✓ 'count<=270' count=0
+
+    failure
+    ✓ 'count==0' count=0
+
+      {kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {kind:unexpected_http}
+      ✓ 'count>=0' count=0
+
+      {name:deposit,kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {name:deposit}
+      ✓ 'count>=0' count=0
+
+      {name:reserve,kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {name:reserve}
+      ✓ 'count>=0' count=0
+
+      {name:spaces,kind:no_response}
+      ✓ 'count>=0' count=0
+
+      {name:spaces}
+      ✓ 'count>=0' count=0
+
+    http_req_duration{name:connect}
+    ✓ 'max>=0' max=675.49ms
+
+    http_req_duration{name:deposit,phase:open}
+    ✓ 'max>=0' max=5.03s
+
+    http_req_duration{name:deposit,phase:steady}
+    ✓ 'max>=0' max=185.84ms
+
+    http_req_duration{name:deposit}
+    ✓ 'p(95)<1000' p(95)=43.17ms
+    ✗ 'p(99)<2000' p(99)=2.88s
+
+    http_req_duration{name:reserve,phase:open}
+    ✓ 'max>=0' max=7.29s
+
+    http_req_duration{name:reserve,phase:steady}
+    ✓ 'max>=0' max=397.03ms
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<1000' p(95)=23.79ms
+    ✗ 'p(99)<2000' p(99)=2.28s
+
+    http_req_duration{name:spaces,phase:open}
+    ✓ 'max>=0' max=2.49s
+
+    http_req_duration{name:spaces,phase:steady}
+    ✓ 'max>=0' max=3.23s
+
+    http_req_duration{name:spaces}
+    ✓ 'p(95)<1000' p(95)=22.2ms
+    ✓ 'p(99)<2000' p(99)=1.97s
+
+    http_req_failed{name:connect}
+    ✓ 'rate>=0' rate=0.00%
+
+    http_req_failed{stage:window}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{name:connect}
+    ✓ 'count>=0' count=4389
+
+    started_iterations
+    ✓ 'count>=267300' count=269938
+
+      {name:deposit}
+      ✓ 'count>=0' count=26872
+
+      {name:reserve}
+      ✓ 'count>=0' count=189041
+
+      {name:spaces}
+      ✓ 'count>=0' count=54025
+
+    success
+    ✓ 'count>=0' count=81017
+
+      {name:deposit}
+      ✓ 'count>=0' count=26871
+
+      {name:reserve}
+      ✓ 'count>=0' count=121
+
+      {name:spaces}
+      ✓ 'count>=0' count=54025
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    business..............................: 188908 942.548069/s
+      { code:INSUFFICIENT_BALANCE }.......: 0      0/s
+      { code:SPACE_ALREADY_RESERVED }.....: 186001 928.043722/s
+      { code:VEHICLE_ALREADY_RESERVED }...: 2907   14.504347/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve }....................: 188908 942.548069/s
+      { name:spaces }.....................: 0      0/s
+    capacity..............................: 13     0.064863/s
+      { name:deposit }....................: 1      0.004989/s
+      { name:reserve }....................: 12     0.059873/s
+      { name:spaces }.....................: 0      0/s
+      { status:429 }......................: 0      0/s
+      { status:503 }......................: 13     0.064863/s
+    completed_requests....................: 269938 1346.843652/s
+      { name:deposit }....................: 26872  134.07665/s
+      { name:reserve }....................: 189041 943.211667/s
+      { name:spaces }.....................: 54025  269.555336/s
+      { window:drain }....................: 14     0.069852/s
+      { window:measure }..................: 269924 1346.7738/s
+    failure...............................: 0      0/s
+      { kind:no_response }................: 0      0/s
+      { kind:unexpected_http }............: 0      0/s
+      { name:deposit,kind:no_response }...: 0      0/s
+      { name:deposit }....................: 0      0/s
+      { name:reserve,kind:no_response }...: 0      0/s
+      { name:reserve }....................: 0      0/s
+      { name:spaces,kind:no_response }....: 0      0/s
+      { name:spaces }.....................: 0      0/s
+    started_iterations....................: 269938 1346.843652/s
+      { name:deposit }....................: 26872  134.07665/s
+      { name:reserve }....................: 189041 943.211667/s
+      { name:spaces }.....................: 54025  269.555336/s
+    success...............................: 81017  404.23072/s
+      { name:deposit }....................: 26871  134.07166/s
+      { name:reserve }....................: 121    0.603724/s
+      { name:spaces }.....................: 54025  269.555336/s
+
+    HTTP
+    http_req_duration.....................: avg=78.51ms  med=9.21ms   p(95)=25.56ms p(99)=2.22s   max=7.29s   
+      { expected_response:true }..........: avg=78.26ms  med=9.21ms   p(95)=25.49ms p(99)=2.21s   max=7.29s   
+      { name:connect }....................: avg=18.93ms  med=15.56ms  p(95)=22.74ms p(99)=39.67ms max=675.49ms
+      { name:deposit,phase:open }.........: avg=1.57s    med=1.51s    p(95)=3.88s   p(99)=4.36s   max=5.03s   
+      { name:deposit,phase:steady }.......: avg=16.92ms  med=16.36ms  p(95)=20.07ms p(99)=30.75ms max=185.84ms
+      { name:deposit }....................: avg=103.64ms med=16.45ms  p(95)=43.17ms p(99)=2.88s   max=5.03s   
+      { name:reserve,phase:open }.........: avg=1.31s    med=1.23s    p(95)=3.52s   p(99)=4.8s    max=7.29s   
+      { name:reserve,phase:steady }.......: avg=9.23ms   med=8.93ms   p(95)=11.13ms p(99)=16.3ms  max=397.03ms
+      { name:reserve }....................: avg=81.82ms  med=8.99ms   p(95)=23.79ms p(99)=2.28s   max=7.29s   
+      { name:spaces,phase:open }..........: avg=928.06ms med=740.01ms p(95)=2.2s    p(99)=2.28s   max=2.49s   
+      { name:spaces,phase:steady }........: avg=9.49ms   med=9.1ms    p(95)=11.33ms p(99)=16.49ms max=3.23s   
+      { name:spaces }.....................: avg=59.24ms  med=9.17ms   p(95)=22.2ms  p(99)=1.97s   max=3.23s   
+    http_req_failed.......................: 0.00%  13 out of 274329
+      { name:connect }....................: 0.00%  0 out of 4389
+      { stage:window }....................: 0.00%  13 out of 269938
+    http_reqs.............................: 274329 1368.752352/s
+      { name:connect }....................: 4389   21.89872/s
+
+    EXECUTION
+    dropped_iterations....................: 0      0/s
+    iteration_duration....................: avg=78.77ms  med=9.39ms   p(95)=27.34ms p(99)=2.22s   max=7.29s   
+    iterations............................: 274327 1368.742373/s
+    vus...................................: 15     min=0            max=3847
+    vus_max...............................: 4000   min=1900         max=4000
+
+    NETWORK
+    data_received.........................: 374 MB 1.9 MB/s
+    data_sent.............................: 98 MB  487 kB/s
+
+
+
+k6 exit code: 99 (thresholds crossed)

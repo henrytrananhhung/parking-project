@@ -43,7 +43,7 @@ Labels: **[M]** measured (result file or GCP read), **[D]** Google documentation
 | `.../sql-downgrade/memory-and-swap-findings.md` | raw memory and swap samples |
 | `.../sql-downgrade/original/` | configuration captured before any change (Cloud Run, Cloud SQL, Redis, VMs, `pg_settings`, data state) |
 | `.../sql-downgrade/ds-a1-sus-1/`, `ds-a1-race-1/`, `ds-a1-spike-1/`, `ds-a1-spike-2/` | the validation runs (copies of the files in `results/` and `results/prepared-spike/`) |
-| `infra/load-test/vm-gcp/results/vm-1500-180s-min3.*`, `demo-race-1.*`, `prepared-spike/conc200-n2s8.*` | the historical baselines (unchanged). Committed copies of the first two exist in `infra/load-test/vm-gcp/results-backup-20261202-1603/`; `conc200-n2s8` exists locally only |
+| `infra/load-test/vm-gcp/results/vm-1500-180s-min3.*`, `demo-race-1.*`, `prepared-spike/conc200-n2s8.*` | the historical baselines (unchanged). Committed copies of the first two exist in `docs/presentation/evidence/load-test-backups/20261202-1603/vm-gcp/`; `conc200-n2s8` exists locally only |
 
 ## 1. Objective and requirements
 

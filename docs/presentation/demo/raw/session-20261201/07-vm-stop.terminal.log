@@ -1,0 +1,5 @@
+== Stopping lt-k6
+  Stopping instance(s) lt-k6...
+  ..................................................................................done.
+  Updated [https://compute.googleapis.com/compute/v1/projects/parking-project-demo-2026/zones/asia-southeast1-c/instances/lt-k6].
+== lt-k6 stopped: no vCPU or memory charge; its 20 GB disk is still billed (about $2-3 a month). End of the project: .\infra\load-test\vm-gcp\vm-load-test.ps1 delete

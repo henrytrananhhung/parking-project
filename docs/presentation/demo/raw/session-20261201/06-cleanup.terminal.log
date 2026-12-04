@@ -1,0 +1,53 @@
+== lt-k6: run folders and the k6 container removed
+== gcp/run-load-test.ps1 cleanup -Force (every load-test user, reservation and token; minimum instances back to 1)
+== Cleanup (end of session): minimum instances back to 1; removes ALL load-test users (gcplt-*) and their vehicles,
+   wallets, ledger rows and reservations; clears the Redis cache of their dates and replaces the instances.
+   Demo, teammate and smoke-test data are never selected (strict username pattern, cleanup-test-data.sql).
+  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379
+
+item                                       value        
+----                                       -----        
+load-test users                            5000         
+load-test vehicles                         5000         
+load-test ledger rows                      32028        
+load-test reservations                     2026-12-02=80
+all reservations for tomorrow (2026-12-02) 80           
+other users                                9            
+other vehicles                             12           
+other reservations                         0            
+other ledger rows                          9            
+other balances (cents)                     90000
+  minimum instances back to 1
+Updating...
+Done.
+Service [parking-reservation] has been updated.
+
+users_removed reservations_removed vehicles_removed wallets_removed ledger_rows_removed reservation_dates
+------------- -------------------- ---------------- --------------- ------------------- -----------------
+5000          80                   5000             5000            32028               2026-12-02
+  redis: DEL parking:reservations:2026-12-02 -> :1
+  new revision of parking-reservation (same image and settings, LOADTEST_RESET=20261201032637) to replace the instances
+Deploying...
+Creating Revision.............................................................................................................................................................................................................done
+Routing traffic.....done
+Done.
+Service [parking-reservation] revision [parking-reservation-00036-5bq] has been deployed and is serving 100 percent of traffic.
+Service URL: https://parking-reservation-866340516434.asia-southeast1.run.app
+  uploaded files: none left under gs://parking-project-demo-2026-loadtest/loadtest
+
+item                                       value
+----                                       -----
+load-test users                            0    
+load-test vehicles                         0    
+load-test ledger rows                      0    
+load-test reservations                     none 
+all reservations for tomorrow (2026-12-02) 0    
+other users                                9    
+other vehicles                             12   
+other reservations                         0    
+other ledger rows                          9    
+other balances (cents)                     90000
+demo data check: UNCHANGED since seeding (other users, vehicles, reservations, ledger, balances)
+== Load-test token after cleanup: GET /api/wallet -> 404, GET /api/spaces -> 200
+   NOT revoked: until it expires (2026-12-01T14:01:37.000Z) a load-test token still reads the lot board; anything that needs its user fails (the rows are gone).
+   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\infra\load-test\vm-gcp\vm-load-test.ps1 stop

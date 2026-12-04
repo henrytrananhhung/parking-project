@@ -1,0 +1,30 @@
+== gcloud: account <account hidden>, project parking-project-demo-2026
+== k6: k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+== psql: C:\Program Files\PostgreSQL\19\bin\psql.exe
+== Cloud Run parking-reservation
+    https://parking-reservation-b34av3twqa-as.a.run.app, revision parking-reservation-00036-5bq, profiles gcp,demo
+    2 vCPU, 2Gi, concurrency 200, instances min 1 max 10 (revision level: /10), CPU throttling true
+    M3 deployed (REDIS_ADDRESS set): True; DB_POOL_SIZE=10, permits=10
+== Cloud SQL parking-db: tier=db-custom-2-7680 flags=max_connections=300
+== Memorystore parking-redis: state=READY version=REDIS_7_2 tier=BASIC size=1GB maxmemory-policy=noeviction
+== Cloud Build for run -InGcp (asia-southeast1, bucket gs://parking-project-demo-2026-loadtest)
+    build service account: <account hidden>
+    ready: the account can read the staged source and upload the results (project and bucket IAM)
+== Through the bastion (read-only)
+  IAP SSH tunnel through parking-bastion: Cloud SQL 10.164.0.3:5432 -> localhost:25432, Redis 10.164.4.187:6379 -> localhost:16379
+
+item                                       value
+----                                       -----
+load-test users                            0    
+load-test vehicles                         0    
+load-test ledger rows                      0    
+load-test reservations                     none 
+all reservations for tomorrow (2026-12-02) 0    
+other users                                9    
+other vehicles                             12   
+other reservations                         0    
+other ledger rows                          9    
+other balances (cents)                     90000
+  redis: PING -> +PONG
+== Load-test users (D:\parking-project\infra\load-test\gcp\.session\users.json)
+    none: use run-load-test.ps1 seed

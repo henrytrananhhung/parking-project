@@ -60,7 +60,7 @@ It takes about 4–5 minutes. The first run takes longer, because it downloads C
 1. Creates `docs/presentation/demo/.work/venv` with Playwright and imageio-ffmpeg, the FFmpeg build that includes H.264. Nothing is installed system-wide.
 2. Builds the Angular production bundle into `.work/frontend`.
 3. Starts `gradlew bootRecordingRun`. This is the real application, with throwaway Testcontainers PostgreSQL and Redis and a simulated business clock, listening on 127.0.0.1 only. The test-only launcher is `backend/src/integrationTest/java/com/parking/recording/FunctionalDemoRecordingApplication.java`.
-4. Runs `recorder/record_functional_demo.py`. It creates the second driver through the public API (`demo.driver2`, plate `51B-67890`, $50). Then it plays the 13 scenes in headless Chromium and checks 33 on-screen results. If any check fails, it writes no video and saves `.work/run/failure.png` instead. Finally it encodes the MP4.
+4. Runs `tools/record_functional_demo.py`. It creates the second driver through the public API (`demo.driver2`, plate `51B-67890`, $50). Then it plays the 13 scenes in headless Chromium and checks 33 on-screen results. If any check fails, it writes no video and saves `.work/run/failure.png` instead. Finally it encodes the MP4.
 5. Stops the backend. Testcontainers removes both containers.
 
 The scene timeline and every check result are in `.work/run/run-summary.json`, and the backend log is in `.work/backend.log`. Everything in `.work/` is git-ignored. If you record again, the scene times can move by about half a second, so check the timeline before rehearsing.

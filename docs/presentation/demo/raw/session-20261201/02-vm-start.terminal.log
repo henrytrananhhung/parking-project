@@ -1,0 +1,27 @@
+== Starting lt-k6 (n2-standard-4)
+  Starting instance(s) lt-k6...
+  ...................................................done.
+  Updated [https://compute.googleapis.com/compute/v1/projects/parking-project-demo-2026/zones/asia-southeast1-c/instances/lt-k6].
+  Instance internal IP is 10.10.0.3
+  Instance external IP is 136.85.25.3
+== Preparing lt-k6 over IAP SSH: sudo, network tuning, grafana/k6:2.4.0
+  Existing host keys found in C:\Users\win11\.ssh\google_compute_known_hosts
+  Using private SSH key [C:\Users\win11\.ssh\google_compute_engine] to log in.
+  FATAL ERROR: Remote side unexpectedly closed network connection
+  System.Management.Automation.RemoteException
+  Recommendation: To check for possible causes of SSH connectivity issues and get
+  recommendations, rerun the ssh command with the --troubleshoot option.
+  System.Management.Automation.RemoteException
+  gcloud compute ssh lt-k6 --project=parking-project-demo-2026 --zone=asia-southeast1-c --troubleshoot
+  System.Management.Automation.RemoteException
+  Or, to investigate an IAP tunneling issue:
+  System.Management.Automation.RemoteException
+  gcloud compute ssh lt-k6 --project=parking-project-demo-2026 --zone=asia-southeast1-c --troubleshoot --tunnel-through-iap
+  System.Management.Automation.RemoteException
+  ERROR: (gcloud.compute.ssh) [C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\sdk\plink.exe] exited with return code [1].
+  not reachable yet (exit code 1; the VM may still be booting): retrying in 15 s
+  Existing host keys found in C:\Users\win11\.ssh\google_compute_known_hosts
+  Using private SSH key [C:\Users\win11\.ssh\google_compute_engine] to log in.
+ready: k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64); 4 vCPUs, 15999 MB memory
+== lt-k6 is ready for load tests
+   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: .\infra\load-test\vm-gcp\vm-load-test.ps1 stop

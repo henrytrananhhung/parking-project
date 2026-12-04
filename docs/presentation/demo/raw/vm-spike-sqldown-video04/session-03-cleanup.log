@@ -1,0 +1,4 @@
+﻿== lt-k6: run folders and the k6 container removed
+== gcp/run-load-test.ps1 cleanup -Force (every load-test user, reservation and token; minimum instances back to 1)
+   lt-k6 costs about $0.24/h while RUNNING (estimate); stopped: disk only. Stop it after the session: 
+.\infra\load-test\vm-gcp\vm-load-test.ps1 stop

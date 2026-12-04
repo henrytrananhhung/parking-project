@@ -9,7 +9,7 @@
     4. Starts the recording backend: gradlew bootRecordingRun = the real application with throwaway Testcontainers
        PostgreSQL and Redis, the production 20:00 Asia/Ho_Chi_Minh booking window, a simulated business clock
        (test code, src/integrationTest/.../recording) and 127.0.0.1 only.
-    5. Runs recorder\record_functional_demo.py: 13 scenes in a headless browser, a check of every on-screen result,
+    5. Runs tools\record_functional_demo.py: 13 scenes in a headless browser, a check of every on-screen result,
        FFmpeg encode (1920x1080, H.264, 30 fps, silent).
     6. Stops the backend; Testcontainers removes both containers.
 
@@ -72,7 +72,7 @@ if (-not (Test-Path $python)) {
 & $python -c 'import playwright, imageio_ffmpeg' *> $null
 if ($LASTEXITCODE -ne 0) {
     Write-Step 'Installing Playwright and imageio-ffmpeg into the venv'
-    & $python -m pip install --disable-pip-version-check -q -r (Join-Path $demoDir 'recorder\requirements.txt')
+    & $python -m pip install --disable-pip-version-check -q -r (Join-Path $demoDir 'tools\requirements.txt')
     Assert-ExitCode 'pip install'
 }
 & $python -m playwright install chromium; Assert-ExitCode 'playwright install chromium'
@@ -118,7 +118,7 @@ try {
     Write-Host "    simulated business time $($clock.businessTime) $($clock.zone), opens $($clock.openTime), booking for $($clock.targetDate)"
 
     Write-Step 'Recording (headless Chromium, about 2.5 minutes of scenes), then encoding'
-    $recorderArgs = @((Join-Path $demoDir 'recorder\record_functional_demo.py'), '--base-url', "http://127.0.0.1:$Port",
+    $recorderArgs = @((Join-Path $demoDir 'tools\record_functional_demo.py'), '--base-url', "http://127.0.0.1:$Port",
         '--out', $Output, '--work', (Join-Path $work 'run'))
     if ($KeepFrames) { $recorderArgs += '--keep-frames' }
     & $python @recorderArgs; Assert-ExitCode 'Recording'
