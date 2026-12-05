@@ -1,13 +1,19 @@
 # GCP load test with k6 on a Compute Engine VM
 
-The sustained test (1,500 requests/s for 180 s against the deployed Cloud Run service) with k6 running on a small VM
-in `asia-southeast1`, next to the service, instead of on the laptop (Wi-Fi) or on Cloud Build (only 2 vCPUs allowed
-in this project). Same workload, thresholds, reports, database audit and Cloud Run autoscaling figures as
-[`../gcp`](../gcp): this folder reuses those files unchanged and only replaces where k6 runs.
+Three tests against the deployed Cloud Run service with k6 running on a small VM in `asia-southeast1`, next to the
+service, instead of on the laptop (Wi-Fi) or on Cloud Build (only 2 vCPUs allowed in this project):
+
+- **sustained** (`vm-load-test.ps1 run`): 1,500 requests/s for 180 s;
+- **race** (`vm-load-test.ps1 race`): 1,000 users at once, then the board, database and Redis checked;
+- **spike** (`vm-spike-test.ps1 run`, `run-prepared`): the full rate from the first second, no warm-up (see
+  [The two VM tests](#the-two-vm-tests-sustained-and-spike)).
+
+Same workload, thresholds, reports, database audit and Cloud Run autoscaling figures as [`../gcp`](../gcp): this folder reuses
+those files unchanged and only replaces where k6 runs.
 
 ## Why
 
-Evidence from `../gcp/results/` (runs v2-v7, min 4 instances, 2,000 VUs):
+Evidence from the laptop runs v2-v7 (min 4 instances, 2,000 VUs; local results are git-ignored, the retained reports are in `docs/presentation/evidence/`, e.g. `gcp-1500-180s-min4-v2`, `-v7`):
 
 | Problem | Cause (measured) | What fixes it |
 |---|---|---|
@@ -40,9 +46,11 @@ stop the test. `attach` reconnects; `collect` fetches the results whenever the l
 | File | Purpose |
 |---|---|
 | [vm-load-test.ps1](vm-load-test.ps1) | Everything from the laptop: VM create/start/stop/delete/status/resize, reset, run, race, attach, collect, abort, report, cleanup |
+| [vm-spike-test.ps1](vm-spike-test.ps1) | The spike test: `run`, `run-prepared`; its other actions are `vm-load-test.ps1`'s |
+| [spike-load.js](spike-load.js), [run-spike.sh](run-spike.sh) | The spike workload (k6) and its runner inside the k6 container |
 | [vm-helper.sh](vm-helper.sh) | Runs on the VM; sent with every SSH call (nothing installed). One k6 run at a time: the container name `lt-k6` is the lock |
 | [run-race.sh](run-race.sh) | The race's runner inside the k6 container: `gcp/race-test.js`, console to `NAME.txt` (k6's real exit code kept through the pipe) |
-| `results/` | Results of VM runs (git-ignored), same files as `../gcp/results/` plus `NAME.capacity.txt` |
+| `results/` | Results of VM runs (git-ignored), same files as `../gcp/results/` plus `NAME.capacity.txt`; spike runs under `results/spike/`, prepared spikes under `results/prepared-spike/`. Retained benchmark results: `docs/presentation/evidence/` |
 | `.session/` | Git-ignored: active run, last k6 end time, short-lived staging copies of the tokens |
 
 Reused, loaded read-only: `../gcp/run-load-test.ps1` (its functions for the lot check, service info, audit, Cloud
@@ -52,7 +60,7 @@ Monitoring, report, and the race's checks and report; its `seed`, `reset` and `c
 
 ## Prerequisites (once)
 
-1. Everything `../gcp` needs ([README](../README.md#prerequisites-once), items 1, 3, 4): the deployed service, psql, the bastion SSH.
+1. Everything `../gcp` needs ([README](../README.md#prerequisites-once), items 1-4): the deployed service, k6 (`seed` runs k6 on this machine), psql, the bastion SSH. Item 5 (`-InGcp`) is not needed.
 2. Your account: Compute Instance Admin (`roles/compute.instanceAdmin.v1`), IAP-secured Tunnel User
    (`roles/iap.tunnelResourceAccessor`) and OS Admin Login (`roles/compute.osAdminLogin`, for `sudo docker` on the VM).
    A project Owner has all three.
@@ -72,13 +80,13 @@ gcloud compute ssh lt-k6 --zone=asia-southeast1-c --tunnel-through-iap --project
 .\infra\load-test\vm-gcp\vm-load-test.ps1 start          # sudo check, network tuning, pulls grafana/k6:2.4.0
 .\infra\load-test\vm-gcp\vm-load-test.ps1 status
 
-# --- Each session: start the VM, test users (12 h tokens), minimum instances as in the earlier runs
+# --- Each session: start the VM, test users (12 h tokens), minimum instances (3 = the live service and the 29 Nov benchmark; earlier runs used 4)
 .\infra\load-test\vm-gcp\vm-load-test.ps1 start
 .\infra\load-test\gcp\run-load-test.ps1 preflight
-.\infra\load-test\gcp\run-load-test.ps1 seed             # skip if the gcp session's tokens are still valid
+.\infra\load-test\gcp\run-load-test.ps1 seed             # skip if the gcp session's tokens are still valid; if they expired, run the VM `cleanup` first (seed refuses while test users exist)
 
 # --- VM capacity verification, step by step (each benchmark = reset + run; run collects at the end)
-.\infra\load-test\vm-gcp\vm-load-test.ps1 reset -MinInstances 4
+.\infra\load-test\vm-gcp\vm-load-test.ps1 reset -MinInstances 3
 .\infra\load-test\vm-gcp\vm-load-test.ps1 run vm-500-30s -Rate 500 -Duration 30s
 .\infra\load-test\vm-gcp\vm-load-test.ps1 reset
 .\infra\load-test\vm-gcp\vm-load-test.ps1 run vm-1000-30s -Rate 1000 -Duration 30s
@@ -101,10 +109,10 @@ no k6 runs on the VM, that its last requests are done (60 s), and that the last 
 | Command | What it does |
 |---|---|
 | `create [-MachineType n2-standard-4\|n2-standard-8]` | Checks the IAP firewall rule, creates the VM (Container-Optimized OS, 20 GB pd-balanced, OS Login, Shielded VM, no service account, labels `purpose=load-test`) |
-| `start` / `stop` / `delete [-Force]` | Start + prepare (retries while the VM boots); stop (refuses while k6 runs); delete with its disk (asks to type `DELETE`) |
+| `start` / `stop [-Force]` / `delete [-Force]` | Start + prepare (retries while the VM boots); stop (refuses while k6 runs; `-Force` overrides); delete with its disk (asks to type `DELETE`) |
 | `resize -MachineType n2-standard-8` | Changes the machine type of the stopped VM (then `start`) |
 | `status` | VM state, machine, k6 on the VM (running / finished / none), run folders left there, this machine's active run, cost note |
-| `reset [-MinInstances N]` | Guards above, then `../gcp/run-load-test.ps1 reset` unchanged |
+| `reset [-MinInstances N]` | Guards above, then `../gcp/run-load-test.ps1 reset` unchanged (`-MinInstances` is forwarded; `vm-spike-test.ps1 reset` forwards it too) |
 | `run NAME [-Rate 1500] [-Duration 180s] [-Vus 2000] [-ConnectSeconds 20] [-OpenSeconds 10]` | Refuses unless the lot is 80/80 free, the VM is idle and no other load test runs (local k6, load-test Cloud Build). Writes `NAME.env.txt`, uploads, starts k6 detached (`PRE_VUS = MAX_VUS = -Vus`), follows it, then `collect` |
 | `race NAME [-RaceUsers 1000] [-RaceAt HH:mm:ss]` | The 8 PM race from the VM ([below](#the-8-pm-race-1000-users-80-spaces)): the same guards, upload and detached k6 as `run`, then `collect` |
 | `attach [NAME]` | Follows a running k6 again (default: the active run); then `collect` |
@@ -135,10 +143,10 @@ backend or profile change.
 **Before the race (each session):**
 ```powershell
 .\infra\load-test\vm-gcp\vm-load-test.ps1 status                    # start the VM if it is TERMINATED
-# Tokens older than 12 h (status / run say so): end the old session, seed a new one
+# Tokens older than 12 h (status / run say so): end the old session, seed a new one (seed refuses while test users exist)
 .\infra\load-test\vm-gcp\vm-load-test.ps1 cleanup                   # type CLEANUP; minimum instances back to 1
 .\infra\load-test\gcp\run-load-test.ps1 seed                        # 5,000 users, unique plate suffixes
-.\infra\load-test\vm-gcp\vm-load-test.ps1 reset -MinInstances 4     # 80/80 free, fresh instances
+.\infra\load-test\vm-gcp\vm-load-test.ps1 reset -MinInstances 3     # 80/80 free, fresh instances (the race of 29 Nov ran at 4)
 # For section B of the report (backend FCFS tests), once per code change, from backend/:
 #   ./gradlew test integrationTest
 ```
@@ -154,7 +162,7 @@ backend or profile change.
 active-run mark stays until the database and Redis checks have run, so `reset` cannot remove the race's reservations
 first.
 
-**Show it in the UI.** Use the frontend as in [demo-guide.md](../../../docs/presentation/demo-guide.md). Register or log
+**Show it in the UI.** Use the frontend as in the root [README](../../../README.md#demo-instructions-for-teammates) (the 1–2 Dec demo guide, `docs/presentation/checkpoint-1/demo-guide.md`, describes the walkthrough that was presented, where kept). Register or log
 in as any viewer: the board of tomorrow shows the 80 numbered spaces, each reserved with its plate's last 3
 characters. The report prints the same board with the same suffixes. Do this before `reset`, which frees the spaces.
 
@@ -196,6 +204,8 @@ reruns the database checks: those need the lot as the race left it.
 
 ## The two VM tests: sustained and spike
 
+The VM also runs the race (`vm-load-test.ps1 race`, [above](#the-8-pm-race-1000-users-80-spaces)); "the two tests" here are the two load shapes below.
+
 | | Sustained test | Spike test |
 |---|---|---|
 | Command | `vm-load-test.ps1 run NAME` | [`vm-spike-test.ps1`](vm-spike-test.ps1) `run NAME` |
@@ -209,7 +219,7 @@ reruns the database checks: those need the lot as the race left it.
 Spike test, from the repository root:
 ```powershell
 .\infra\load-test\vm-gcp\vm-load-test.ps1 start                       # the VM, as above
-.\infra\load-test\gcp\run-load-test.ps1 seed                          # only if the load-test tokens expired (12 h)
+.\infra\load-test\gcp\run-load-test.ps1 seed                          # only if the load-test tokens expired (12 h): run vm-load-test.ps1 cleanup first, seed refuses while test users exist
 .\infra\load-test\vm-gcp\vm-spike-test.ps1 reset -MinInstances 3      # = vm-load-test.ps1 reset: 80/80 free, 3 instances ready
 .\infra\load-test\vm-gcp\vm-spike-test.ps1 run vm-spike-1500-180s-min3
 # Console closed or connection lost: vm-spike-test.ps1 attach vm-spike-1500-180s-min3 (or collect / report NAME later)
@@ -331,6 +341,15 @@ dropped <= 0.1%, failed < 1%, no unexpected failure, p95 < 1 s and p99 < 2 s per
   `.\infra\load-test\vm-gcp\vm-load-test.ps1 collect NAME`. Do not `reset` before that: the reset deletes the
   reservations the audit checks (`reset` refuses until the run is audited; `-Force` overrides).
 - **"k6 did not complete"**: `status` shows the container and the folder kept on the VM; `abort` deletes them.
+- **Firewall rule problems at `create`** ("Firewall rule parking-allow-iap-ssh not found", "is not tcp:22 from 35.235.240.0/20 on parking-vpc (or it is disabled)", or "applies only to service accounts"): the rule was created by hand and `create` only checks it. It must allow tcp:22 from `35.235.240.0/20` on `parking-vpc`, be enabled, and apply to the VM's network tags (or to all instances), not only to service accounts. Fix the rule, then run `create` again.
+
+## Limitations
+
+- **One load generator, one run at a time.** The container name `lt-k6` on the VM is the lock; there is no way to split a test over several VMs. If `NAME.capacity.txt` shows the VM at its CPU or memory target even as n2-standard-8, lower `-Vus`: the result then measures the generator, not the service.
+- **Numbers, not proof of capacity beyond what was run.** Results hold for the tested shapes (1,500 requests/s for 180 s; 1,000 racers; the spike) against the Cloud Run, Cloud SQL and Redis settings recorded in each run's `env.txt`. They were taken on one VM in the service's own region, so they exclude real client networks.
+- **The spike test has no pass/fail.** It reports numbers only (no thresholds, no load-generator classification); judge it against your own criteria.
+- **Tokens last 12 h.** After that the test users must be removed (`cleanup`) and seeded again.
+- **Needs IAP SSH.** The VM has no service account and is reached only through the hand-made firewall rule; the scripts check it but cannot create it.
 
 ## Cost (estimates, asia-southeast1 list prices; confirm in the Google Cloud pricing calculator)
 
@@ -367,7 +386,7 @@ mock of the API:
 
 Not verified yet (needs the real VM): IAP SSH and scp through gcloud on Windows, Docker and sudo on Container-Optimized
 OS, and the VM's real capacity: that is what the 500 -> 1,000 -> 1,500 steps measure. (Since then the real GCP runs of
-28 Nov worked end to end; see the results.)
+28 Nov worked end to end; the retained reports are in `docs/presentation/evidence/`, e.g. `vm-1500-180s-min3`.)
 
 ## Offline verification of `race` (2026-11-29, no GCP)
 

@@ -55,7 +55,7 @@ Requirements: Windows PowerShell, Docker Desktop running, Java 21, Node.js and P
 # Options: -BusinessDate 2026-12-02  -Port 18090  -Output <path.mp4>  -SkipFrontendBuild  -KeepFrames
 ```
 
-It takes about 4–5 minutes. The first run takes longer, because it downloads Chromium and Python packages and compiles the backend. The script:
+It takes about 4–6 minutes. The first run takes longer, because it downloads Chromium and Python packages and compiles the backend. The script:
 
 1. Creates `docs/presentation/demo/.work/venv` with Playwright and imageio-ffmpeg, the FFmpeg build that includes H.264. Nothing is installed system-wide.
 2. Builds the Angular production bundle into `.work/frontend`.

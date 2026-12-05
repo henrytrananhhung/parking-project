@@ -1,6 +1,6 @@
 // Builds docs/presentation/cost-optimization/cost-optimization.pptx (editable, 16:9) with pptxgenjs.
 // Numbers come from evidence.json (written by extract_evidence.py from the local raw evidence); notes from notes.js.
-// Visual style: the probation deck's "Ocean Depths" theme, layouts and helpers (docs/presentation/build/build-deck.js).
+// Visual style: the probation deck's "Ocean Depths" theme, layouts and helpers (docs/presentation/checkpoint-1/build/build-deck.js).
 // Run through build.sh, which sets NODE_PATH to the isolated packages in %USERPROFILE%\.claude-skill-deps.
 'use strict';
 

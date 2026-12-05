@@ -2,12 +2,17 @@
 
 80 parking spaces, $10 per day, reservations for tomorrow open daily at 20:00 (Asia/Ho_Chi_Minh).
 Spring Boot (Java 21) + Angular in **one container** on **Google Cloud Run**, PostgreSQL on **Cloud SQL**
-(private IP, SSL enforced), passwords protected with **Cloud KMS**.
+(private IP, SSL enforced), reservation coordination in **Redis** (Memorystore on GCP, `docker compose` locally),
+passwords protected with **Cloud KMS**. PostgreSQL stays the source of truth.
 
 **Live demo:** https://parking-reservation-866340516434.asia-southeast1.run.app
 
-Docs: [architecture](docs/architecture.md) · [decisions & pending mentor questions](docs/decisions.md) ·
-[Phase 1 status & verification](docs/phase1-status.md) · [AI usage log](docs/ai-log.md)
+Docs: [architecture](docs/design/architecture.md) · [reservation flow](docs/design/reservation-flow.md) ·
+[decisions & pending mentor questions](docs/design/decisions.md) · [GCP setup](docs/operations/m3-gcp-setup.md) ·
+[cost optimization](docs/operations/cost-optimization.md) · [infra scripts](infra/README.md) ·
+[load tests](infra/load-test/README.md) · [index of all docs](docs/README.md)
+
+Project records: [Phase 1 status & verification](docs/project/phase1-status.md) · [AI usage log](docs/project/ai-log.md)
 
 ## Features
 
@@ -43,8 +48,8 @@ npm start                                     # UI on http://localhost:4200, pro
 
 ```powershell
 cd backend
-.\gradlew.bat test              # 78 unit tests (JUnit 5 + Mockito); no Docker, GCP or network needed
-.\gradlew.bat integrationTest   # 75 integration tests (Testcontainers PostgreSQL + Redis); Docker required
+.\gradlew.bat test              # 80 unit tests (JUnit 5 + Mockito); no Docker, GCP or network needed
+.\gradlew.bat integrationTest   # 81 integration tests (Testcontainers PostgreSQL + Redis); Docker required
 ```
 
 Unit tests mock repositories and the KMS-backed `PasswordCipher`; time comes from `Clock.fixed`.
@@ -53,16 +58,16 @@ authenticated HTTP (one 201, the rest 409, only the winner charged), concurrent 
 vehicle, concurrent balance deductions, retries and double submits (idempotency), rollback after the debit, connection-pool
 exhaustion, the real 20:00 window (driven by a movable test clock), HTTP status codes, and concurrent demo seeding.
 After every integration test, a check verifies that each balance equals its ledger total and every reservation was charged once.
-Reports: `backend/build/test-results/`.
+Reports: `backend/build/test-results/`. Counts as of 5 Dec 2026 (all passing).
 The frontend has no tests by design.
 
 ## Deployment (Cloud Run)
 
 1. **One-time GCP setup** (Cloud Shell, idempotent): `PROJECT_ID=<id> REGION=asia-southeast1 bash infra/gcp/setup-foundation.sh`
-2. **M3 infrastructure** (once, before the first M3 deploy; run by hand, step by step): [docs/m3-gcp-setup.md](docs/m3-gcp-setup.md)
+2. **M3 infrastructure** (once, before the first M3 deploy; run by hand, step by step): [docs/operations/m3-gcp-setup.md](docs/operations/m3-gcp-setup.md)
    with `infra/gcp/setup-redis-and-cloud-sql.ps1` (backup, Cloud SQL `db-custom-1-3840` (1 vCPU, 3.75 GB) with `max_connections` 300,
    Memorystore `parking-redis`, secret `redis-password`). Cloud SQL was sized down from 2 vCPU / 7.5 GB on 2 Dec 2026:
-   [docs/cost-optimization.md](docs/cost-optimization.md).
+   [docs/operations/cost-optimization.md](docs/operations/cost-optimization.md).
 3. **Deploy** from the repo root. Unit and integration tests run first (Docker must be running) and abort the deploy on failure.
    The script first checks that Redis exists and that the Cloud SQL connection budget fits; `-DryRun` stops after the checks
    and prints the command:
@@ -70,12 +75,16 @@ The frontend has no tests by design.
    .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo   # teammate demo (window open all day)
    .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026                      # normal 20:00 rule
    ```
-   Defaults: 2 vCPU, 2 GiB, concurrency 200, instances 1..10 (10 × 2 vCPU is this project's regional quota), pool 10,
-   reservation permits 10; each is a
-   parameter (`-Cpu`, `-Memory`, `-Concurrency`, `-MinInstances`, `-MaxInstances`, `-CpuAllocation`, `-DbPoolSize`,
-   `-ReservationPermits`, `-RedisInstance` / `-RedisAddress`, `-RedisPasswordSecret`). For a load test, raise only the warm
-   instances, without a new revision: `gcloud run services update parking-reservation --region asia-southeast1 --min 8`
-   (and `--min 1` afterwards).
+   Script defaults: 2 vCPU, 2 GiB, concurrency 200, instances 1..10 (10 × 2 vCPU is this project's regional quota),
+   pool 10, reservation permits 10; each is a parameter (`-Cpu`, `-Memory`, `-Concurrency`, `-MinInstances`,
+   `-MaxInstances`, `-CpuAllocation`, `-DbPoolSize`, `-ReservationPermits`, `-RedisInstance` / `-RedisAddress`,
+   `-RedisPasswordSecret`, `-Profiles`).
+   **Warm instances:** the script sets the minimum on every deploy, and its default is 1. The live service was last
+   recorded with a minimum of **3** (3 Dec 2026, [cost-optimization.md §16](docs/operations/cost-optimization.md)),
+   so pass `-MinInstances 3` to keep it. For a load test, raise only the warm instances, without a new revision:
+   `gcloud run services update parking-reservation --region asia-southeast1 --min 8`, and set the previous value
+   again afterwards (`run-load-test.ps1 reset -MinInstances N` sets a level for a test; its `cleanup` restores 1,
+   not 3).
 4. **Smoke test** the live service (creates one `smoke-…` account, uses one space):
    ```powershell
    .\infra\operations\smoke-test.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
@@ -97,7 +106,7 @@ There is no API to bypass the opening time.
 
 Each smoke run records its account in `infra/operations/smoke-test-accounts.log` (git-ignored). To remove live smoke data, paste the usernames into
 [infra/operations/smoke-test-cleanup.sql](infra/operations/smoke-test-cleanup.sql) and run it in Cloud SQL Studio. Only listed usernames that also match the strict
-`smoke-yyyyMMdd-HHmmss-xxxx` pattern are deleted. Step-by-step: [docs/phase1-status.md](docs/phase1-status.md#cleaning-up-the-two-live-smoke-test-accounts).
+`smoke-yyyyMMdd-HHmmss-xxxx` pattern are deleted. Step-by-step: [docs/project/phase1-status.md](docs/project/phase1-status.md#cleaning-up-the-two-live-smoke-test-accounts).
 M3 runs on GCP, so a smoke cleanup also needs the Redis step of [GCP cleanup](#gcp-cleanup-cloud-sql--memorystore) below;
 otherwise the deleted reservation keeps showing as taken.
 
@@ -170,12 +179,20 @@ the running instances still remember with its old owner, and its reservations wo
 backend/    Spring Boot (Gradle Kotlin DSL): src/main, src/test (unit), src/integrationTest (Testcontainers)
 frontend/   Angular (plain CSS)
 infra/      scripts around the app (overview: infra/README.md)
-  gcp/          GCP provisioning and deployment: setup-foundation.sh, setup-redis-and-cloud-sql.ps1, deploy-cloud-run.ps1
+  gcp/          GCP provisioning and deployment: setup-foundation.sh, setup-redis-and-cloud-sql.ps1, deploy-cloud-run.ps1;
+                monitoring/ (Cloud Monitoring dashboard)
   operations/   smoke-test.ps1, smoke-test-cleanup.sql, clear-all-reservations.sql,
                 reset-local-reservations.ps1 + .sql (local only)
   load-test/    k6: local/ (disposable Docker stack, run-load-test.sh), gcp/ (deployed Cloud Run, run-load-test.ps1;
-                cloud-build/ runs k6 inside GCP), shared/ (workload, booking audit)
-docs/       architecture, decisions, Phase 1 status, AI log
+                cloud-build/ runs k6 inside GCP), vm-gcp/ (k6 on a GCP VM: vm-load-test.ps1, vm-spike-test.ps1),
+                shared/ (workload, booking audit). The four folders depend on each other's relative layout.
+docs/       index and moved paths: docs/README.md
+  design/       architecture, reservation flow, decisions
+  operations/   M3 GCP setup, cost optimization
+  project/      Phase 1 status, AI log, requirement verification
+  presentation/ one folder per deck (checkpoint-1/, checkpoint-2/, cost-optimization/), demo/ videos,
+                evidence/, interactive/ walkthrough (index: docs/presentation/README.md)
+.claude/skills/     Claude Code skills (vendored and project skills); CLAUDE.md: Claude Code instructions
 docker-compose.yml  local PostgreSQL + Redis for bootRun
 Dockerfile  node → Gradle bootJar → Java 21 JRE
 ```

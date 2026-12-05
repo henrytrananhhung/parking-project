@@ -1,13 +1,16 @@
 # CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 ## Tech stacks
 - **Backend**: Java 21 (virtual threads enabled: `spring.threads.virtual.enabled`), Spring Boot 4.2 — Web MVC, Data JPA, Security (OAuth2 resource server), Validation, Actuator
 - **Database**: PostgreSQL 17, schema migrations with Flyway
 - **Frontend**: Angular 22, TypeScript 6
 - **Testing**: JUnit 5 + Mockito + AssertJ (unit), Testcontainers + PostgreSQL + Redis (integration)
 - **Deployment**: GCP — Cloud Run, Cloud SQL (Cloud SQL Java Connector), Cloud KMS, Secret Manager, Artifact Registry; provisioned and deployed by the scripts in `infra/gcp/` (overview of every infra script: `infra/README.md`)
-- **Redis 7.2 + Redisson 4.8** (M3): reservation coordination only (per-space fair lock, one global reservation-permit semaphore, confirmed-reservation cache); PostgreSQL stays the source of truth. Local: docker compose; GCP: Memorystore `parking-redis` (Basic 1 GB, private IP, AUTH), provisioned by `infra/gcp/setup-redis-and-cloud-sql.ps1` (docs/m3-gcp-setup.md)
+- **Redis 7.2 + Redisson 4.8** (M3): reservation coordination only (per-space fair lock, one global reservation-permit semaphore, confirmed-reservation cache); PostgreSQL stays the source of truth. Local: docker compose; GCP: Memorystore `parking-redis` (Basic 1 GB, private IP, AUTH), provisioned by `infra/gcp/setup-redis-and-cloud-sql.ps1` (docs/operations/m3-gcp-setup.md)
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Documentation index and moved paths: `docs/README.md`. Frontend commands: `frontend/README.md`. Infra and load-test scripts: `infra/README.md`.
 
 ## Project Overview
 

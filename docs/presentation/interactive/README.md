@@ -12,7 +12,7 @@ page, the Cloud Run instances, Redis and PostgreSQL, driven by a model that foll
 
 ## Sequence diagram page
 
-The main presentation file: `dist/parking-sequence-diagram.html` (source: `sequence.html`). Also one offline file.
+The original page: `dist/parking-sequence-diagram.html` (source: `sequence.html`), also one offline file. The checkpoint-2 deck presents the improved **v2** page, `dist/parking-sequence-diagram-v2.html` (see "Sequence page v2" below).
 It has four tabs and opens on chapter 1:
 
 1. **Redis key design** (5 slides): the four key families (reservation cache, space lock, cache reload lock,
@@ -33,7 +33,7 @@ Chapters 1 and 2 are short slide decks in the same player: Next/Previous/Autopla
 - **One press, one idea.** In presentation mode, Next moves through groups of steps: consecutive steps of the same
   request in the same stage (checks, lock, transaction, clean-up), or requests sent at the same moment. All arrows of
   the group are highlighted together. A decision (waits in line, gets the lock, rolls back, commits, gives up…)
-  always ends a group, so the caption names it. Execution order never changes. FIFO: 41 story steps → 26 presses.
+  always ends a group, so the caption names it. Execution order never changes. FIFO: 41 story steps → 27 presses on the original page (39 → 26 on v2).
   Technical mode keeps one step per press.
 - The right panel (25 %) shows the Redis and PostgreSQL state after the current step. What changed comes first,
   under "Changed by this step"; the rest follows under "Redis: unchanged" / "PostgreSQL: unchanged".
@@ -203,7 +203,7 @@ test-output/          screenshots and the last test report
 From this folder:
 
 ```
-node tools/inline.mjs                                    # both single files -> dist/
+node tools/inline.mjs                                    # the three single files -> dist/
 node --test tests/model/model.test.mjs tests/model/sequence.test.mjs
                                                          # model: 12 + 11 checks
 ../demo/.work/venv/Scripts/python.exe -I tests/browser/run_browser_tests.py

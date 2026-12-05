@@ -7,8 +7,8 @@ Cloud metrics. Nothing is deployed and no infrastructure is added: it is a page 
 **Open it:** https://console.cloud.google.com/monitoring/dashboards/custom/e0d2af4a-98d4-43a0-9917-30af64ea532c?project=parking-project-demo-2026
 (created 2026-11-30; `projects/866340516434/dashboards/e0d2af4a-98d4-43a0-9917-30af64ea532c`).
 
-Every chart uses the same metric, aligner, reducer, group-by and 1-minute alignment as the report's Cloud Monitoring
-part (`Get-MonitoringPoints` in [run-load-test.ps1](../../load-test/gcp/run-load-test.ps1)). If you change a query there,
+Each chart that has a counterpart in the report's Cloud Monitoring part (the logs panel has none)
+uses the same metric, aligner, reducer, group-by and 1-minute alignment as that part (`Get-MonitoringPoints` in [run-load-test.ps1](../../load-test/gcp/run-load-test.ps1)). If you change a query there,
 change the matching chart here.
 
 ## What is on it, and what is not
@@ -120,7 +120,7 @@ for the benchmark window (2026-11-29 07:49-07:58 UTC, revision `parking-reservat
   likely they reached GCP after it was written (those metrics arrive a few minutes late).
 - **Filters:** the right service, revision, database and Redis instance return data; a wrong value returns nothing.
   In that window only revision 00024 served, so "all revisions" shows the same data.
-- **Legends:** all 9 legend templates use labels that exist in the returned data.
+- **Legends:** all 11 legend templates use labels that exist in the returned data.
 - **Request logs:** the logs panel query with the service and revision finds the benchmark's requests (07:52 UTC,
   `GET /api/wallet 200`).
 

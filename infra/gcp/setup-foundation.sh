@@ -5,7 +5,7 @@
 # Re-runnable: each step skips resources that already exist.
 #
 # Phase 1 foundation only: do NOT re-run it for M3. The M3 changes (Cloud SQL upgrade, Memorystore parking-redis,
-# secret redis-password) are in infra/gcp/setup-redis-and-cloud-sql.ps1, explained step by step in docs/m3-gcp-setup.md.
+# secret redis-password) are in infra/gcp/setup-redis-and-cloud-sql.ps1, explained step by step in docs/operations/m3-gcp-setup.md.
 # Created by hand, not by this script: VM parking-bastion (e2-micro, parking-run-subnet, OS Login, no external IP)
 # and firewall rule parking-allow-iap-ssh (tcp:22 from the IAP range 35.235.240.0/20).
 #

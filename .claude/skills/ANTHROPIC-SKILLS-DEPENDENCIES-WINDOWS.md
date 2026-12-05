@@ -12,7 +12,7 @@ Covers the four upstream skills recorded in `ANTHROPIC-SKILLS-SOURCE.md`. Nothin
 | pptx: build a deck | Node.js (already installed: v24), `pptxgenjs` (npm) | `react-icons`, `react`, `react-dom`, `sharp` (npm), only for icons |
 | pptx: QA steps (SKILL.md marks them required) | Python 3 + `python-pptx`, `Pillow`, `defusedxml`, `lxml` (pip); LibreOffice (`soffice`); Poppler (`pdftoppm`) | none |
 
-Status on 2026-11-28: the pptx dependencies are installed (isolated, as below); webapp-testing's Playwright and Chromium are not. LibreOffice and Poppler are not added to the user PATH; `docs/presentation/build/build.sh` sets PATH per run.
+Status on 2026-11-28: the pptx dependencies are installed (isolated, as below); webapp-testing's Playwright and Chromium are not. LibreOffice and Poppler are not added to the user PATH; `docs/presentation/checkpoint-1/build/build.sh` sets PATH per run.
 
 ## Isolation rule
 
@@ -109,7 +109,7 @@ pdftoppm -v
 
 Installed and checked on 2026-11-28: Python 3.13.17, python-pptx 1.0.2, pptxgenjs 4.0.1, LibreOffice 26.8.3.1, Poppler 26.09.0.
 
-- **`soffice.py` fails on Windows (confirmed).** It probes `socket.AF_UNIX`, a Linux-sandbox workaround, and Windows Python raises `AttributeError: module 'socket' has no attribute 'AF_UNIX'`. Run LibreOffice directly instead, as `docs/presentation/build/build.sh` does: `soffice --headless --convert-to pdf output.pptx`.
+- **`soffice.py` fails on Windows (confirmed).** It probes `socket.AF_UNIX`, a Linux-sandbox workaround, and Windows Python raises `AttributeError: module 'socket' has no attribute 'AF_UNIX'`. Run LibreOffice directly instead, as `docs/presentation/checkpoint-1/build/build.sh` does: `soffice --headless --convert-to pdf output.pptx`.
 - **No `pdftoppm` alias (confirmed).** winget did not create the `WinGet\Links` alias. Use the Poppler `Library\bin` folder (see step 4); `build.sh` finds it automatically.
 - **`with_server.py` cleanup.** It starts the server with `shell=True`. On Windows, stopping it may kill only `cmd.exe` and leave the dev server holding its port. Check with `Get-NetTCPConnection -LocalPort <port>` and stop the leftover process.
 - **"Preinstalled" claims.** pptx `SKILL.md` says `pptxgenjs`, `react-icons` and `sharp` are preinstalled. That is true in the claude.ai sandbox, not on this PC.

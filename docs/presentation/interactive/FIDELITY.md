@@ -61,7 +61,7 @@ first caption on this page only ("Alice's page asks the server for the parking b
 ## Deliberate simplifications
 
 - **Network and database timings** are fixed illustrative values (`net` in constants.js), shown as "simulated".
-- **Permit count** uses the GCP profile (10). The code default is 4; both are in constants.js.
+- **Permit count** is the value the deploy script sets for Cloud Run (`deploy-cloud-run.ps1`, `-ReservationPermits 10`; the `gcp` profile does not set it). The code default is `application.yaml:88` (4); both values are in constants.js.
 - **Fair lock internals** are modelled as holder + queue + lease, with each waiter's `redisson_lock_timeout` score
   (previous score, or the lock's remaining lease, + wait), the clean-up of stale queue heads, and lease expiry. The
   Redisson client ids shown in the technical layer (`5d1c9a0e-…:72`) are illustrative, not real UUIDs.
@@ -79,12 +79,12 @@ first caption on this page only ("Alice's page asks the server for the parking b
 2. On a replayed 201 (a retry after success) the page still says "$10.00 deducted", although nothing new was charged
    (`dashboard.ts:111` builds the text from the response).
 3. `ReservationStateCache.isFresh` uses `System.currentTimeMillis()`, not the injected `Clock`.
-4. `docs/reservation-flow.md` shows one fair-lock channel; Redisson 4.8 uses one channel per waiter.
+4. `docs/design/reservation-flow.md` shows one fair-lock channel; Redisson 4.8 uses one channel per waiter.
 5. `reservation-flow.md` and the cache javadoc say "one HSET"; Redisson `putAll` sends HMSET (same atomicity).
 6. `application.yaml:63` comment says deposits answer 503 without Redis; deposits never use Redis (`RedisUnavailableIT`).
 7. `application-test.yaml:7-8` comment says "10 s production default"; the real connect timeout is 3000 ms.
-8. `architecture.md:116` says permits default 4 without noting that GCP runs 10 (live key `…:reservation:10`).
-9. `demo-guide.md:52` calls reserved spaces "grey"; they are red (`#c2463d`).
+8. `architecture.md:116` (now [docs/design/architecture.md](../../design/architecture.md)) said permits default 4 without noting that GCP runs 10 (live key `…:reservation:10`). Corrected 5 Dec 2026: the document's configuration table now lists both.
+9. `demo-guide.md:52` (now `docs/presentation/checkpoint-1/demo-guide.md`) calls reserved spaces "grey"; they are red (`#c2463d`).
 
 10. PostgreSQL disk full (SQLSTATE 53100) is expected to answer **500**, not 503. Hibernate raises
     `GenericJDBCException`; Spring's `HibernateExceptionTranslator` gives it no specific `DataAccessException`, and
@@ -120,7 +120,7 @@ and, for some cases, adds one condition (a crashed holder, full permits, `redis.
 | 3B | Redis unavailable | 503 before PostgreSQL | tested (`RedisUnavailableIT`) |
 | 3B | Redis memory full | HMGET works; the lock script is refused, retried once, 503; no key left | **untested** |
 | 3B | PostgreSQL disk full | INSERT fails (53100) → ROLLBACK → permit and lock released → 500 (finding 10) | **untested** |
-| 3B | Retry after a lost answer | `v:<vehicle>` in the cache → the original reservation again, charged once | tested (`ReservationCoordinationIT`) |
+| 3B | Retry after a lost answer | `v:<vehicle>` in the cache → the original reservation again, charged once | tested (`ReservationIdempotencyIT`) |
 | 3B | Free on screen, taken in fact | the board is up to 15 s old; the server decides → 409 | from the code |
 
 All times on this page are simulated (illustrative), not measured.
@@ -146,6 +146,18 @@ numbers the diagram shows. Labels on each slide say which facts are tested, from
 **Wording rule (all scenarios).** A fact present in Redis is trusted; PostgreSQL is asked only for what Redis does not
 know. On the same-space path the read checks the car, never the space again: "Space 15 is already taken. No booking
 transaction needed." / "Check vehicle's reservation status."
+
+## Sequence page v2 (added 5 Dec 2026)
+
+`dist/parking-sequence-diagram-v2.html` presents the same scenarios as the original page, with a visual state panel,
+participant highlighting and four chapter 2 Redis demos. It adds no new fact about the system:
+- The scenario outcomes, statement counts and wording still come from the sections above (the same `js/model` flows).
+- The extra busy request (`js/seq/v2-scenarios.js`) is an added step in a tested world, not a new code path.
+- `js/seq/v2-redis.js` models the Redisson 4.8.0 lock and permit scripts at key level. It is a model for teaching, checked
+  by `tests/model/sequence-v2-demos.test.mjs`; the Redis behaviour itself is not re-tested against a real server.
+- Presentation groups differ from the original page: FIFO is 39 story steps → 26 presses (original: 41 → 27).
+- v2 tests: `tests/model/sequence-v2.test.mjs`, `tests/model/sequence-v2-demos.test.mjs` and
+  `tests/browser/run_sequence_v2_tests.py` (results in `test-output/sequence-v2/report.md`).
 
 ## How this is checked
 

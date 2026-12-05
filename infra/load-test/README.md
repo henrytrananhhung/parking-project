@@ -8,8 +8,8 @@ load-test/
   local/    disposable Docker stack on this machine: run-load-test.sh + its k6 scripts and seed (sections 1-3)
   gcp/      the deployed Cloud Run service: run-load-test.ps1 + its k6 scripts and SQL (section 4)
     cloud-build/   k6 inside GCP for run -InGcp (builds and deploys nothing)
-  vm-gcp/   the gcp/ sustained test with k6 on a Compute Engine VM (lt-k6): vm-load-test.ps1, see vm-gcp/README.md
-  shared/   used by both: the sustained-load workload and the booking audit
+  vm-gcp/   k6 on a Compute Engine VM (lt-k6): sustained, race and spike tests (vm-load-test.ps1, vm-spike-test.ps1), see vm-gcp/README.md
+  shared/   used by local/, gcp/ and vm-gcp/: the sustained-load workload and the booking audit
 ```
 
 Two targets, kept apart:
@@ -26,8 +26,8 @@ Two targets, kept apart:
 
 | File | Purpose |
 |---|---|
-| [shared/sustained-load-workload.js](shared/sustained-load-workload.js) | Shared by both stress tests: the workload, outcome classes, metrics and thresholds |
-| [local/sustained-load.js](local/sustained-load.js) | Local sustained load: 70% reserve / 20% parking availability / 10% deposit, constant arrival rate, default 1,500 TPS for 180 s |
+| [shared/sustained-load-workload.js](shared/sustained-load-workload.js) | Shared by the local, GCP and VM sustained and spike tests: the workload, outcome classes, metrics and thresholds |
+| [local/sustained-load.js](local/sustained-load.js) | Local sustained load: 70% reserve / 20% parking availability / 10% deposit, constant arrival rate, default 1,500 req/s for 180 s |
 | [local/concurrency-scenarios.js](local/concurrency-scenarios.js) | Local concurrency and correctness scenarios (`one-space`, `all-spaces`, `fifo`) and the older `mix` read/reservation workloads, including the `warmup` mix |
 | [local/race-with-registration.js](local/race-with-registration.js) | End-to-end 8 PM race through the public API (register → deposit → vehicle → reserve), against a single local app |
 | [local/seed-test-users.sql](local/seed-test-users.sql) | Local: 5,000 funded users ($100, one vehicle each, vehicle id = user id) + 300 users with $0 |
@@ -44,10 +44,12 @@ Two targets, kept apart:
 | [gcp/cloud-build/cloudbuild.yaml](gcp/cloud-build/cloudbuild.yaml) | GCP, `run -InGcp`: the Cloud Build config that runs k6 (`grafana/k6:2.4.0`) on a worker in `asia-southeast1` |
 | [gcp/cloud-build/run-k6.sh](gcp/cloud-build/run-k6.sh) | GCP, `run -InGcp`: the same single k6 run on the worker, the k6 exit code, and the load generator's CPU, memory, network and k6 time series (same files as on the laptop) |
 | [gcp/observe.ps1](gcp/observe.ps1) | GCP, dot-sourced by `run-load-test.ps1`: the load-generator sampler, the k6 time series, the run stages |
-| [vm-gcp/vm-load-test.ps1](vm-gcp/vm-load-test.ps1) | GCP, k6 on a Compute Engine VM: VM lifecycle, reset, run, attach, collect, abort, report, cleanup; reuses the gcp/ files unchanged and adds `NAME.capacity.txt`. Runbook: [vm-gcp/README.md](vm-gcp/README.md) (offline-verified only so far) |
+| [vm-gcp/vm-load-test.ps1](vm-gcp/vm-load-test.ps1) | GCP, k6 on a Compute Engine VM: VM lifecycle, reset, run (sustained), race, attach, collect, abort, report, cleanup; reuses the gcp/ files unchanged and adds `NAME.capacity.txt`. Runbook: [vm-gcp/README.md](vm-gcp/README.md). Benchmark results of the VM tests are in `docs/presentation/evidence/` |
+| [vm-gcp/vm-spike-test.ps1](vm-gcp/vm-spike-test.ps1), [vm-gcp/spike-load.js](vm-gcp/spike-load.js), [vm-gcp/run-spike.sh](vm-gcp/run-spike.sh) | GCP, the spike test on the VM: the full rate from the first second, no warm-up (`run`, `run-prepared`); numbers only, no pass/fail |
+| [vm-gcp/run-race.sh](vm-gcp/run-race.sh) | Runs on the VM: the race (`gcp/race-test.js`) in a k6 container, started by `vm-helper.sh` |
 | [vm-gcp/vm-helper.sh](vm-gcp/vm-helper.sh) | Runs on the VM, sent with every SSH call: one k6 container (`lt-k6`) at a time, upload, start, logs, clean-up |
 
-## Prerequisites
+## Prerequisites (local)
 
 Docker and Git Bash (or Linux), plus a current application jar:
 
@@ -88,7 +90,7 @@ configured size, with every permit free. It checks again after the run (no leake
 Run it with `bench`, which gives comparable runs:
 
 1. `reset`;
-2. a reads-only warm-up (`local/concurrency-scenarios.js` `MIX=warmup` at half the rate for `WARMUP_DURATION`, default 60 s);
+2. a reads-only warm-up (`local/concurrency-scenarios.js` `MIX=warmup` at `WARMUP_RATE`, default half the run's rate, for `WARMUP_DURATION`, default 60 s);
 3. a pause (`WARMUP_PAUSE`, default 5 s);
 4. the measured run;
 5. PostgreSQL / Hikari diagnostics and the report.
@@ -96,7 +98,7 @@ Run it with `bench`, which gives comparable runs:
 The diagnostics, the database audit and the report are produced even when k6 thresholds fail.
 
 ```bash
-# full test (1,500 TPS, 180 s)
+# full test (1,500 req/s, 180 s)
 infra/load-test/local/run-load-test.sh bench lst-1500-180
 
 # preliminary runs: shorter run, short warm-up
@@ -300,7 +302,7 @@ revision replacement starts 1 instance, not 8).
 
 ### Prerequisites (once)
 
-1. The M3 infrastructure and deploy are done ([docs/m3-gcp-setup.md](../../docs/m3-gcp-setup.md)).
+1. The M3 infrastructure and deploy are done ([docs/operations/m3-gcp-setup.md](../../docs/operations/m3-gcp-setup.md)).
 2. **k6**: `winget install k6 --source winget`, then open a new terminal (`k6 version`).
 3. **psql**, client tools only (no PostgreSQL server is installed; `gcp/run-load-test.ps1` finds any version in
    `C:\Program Files\PostgreSQL\<version>\bin`, e.g. 17 or 19):
@@ -332,7 +334,8 @@ revision replacement starts 1 instance, not 8).
 # 0. Read-only check: tools, Cloud Run (M3 deployed?), Cloud SQL and Redis through the bastion, users, lot.
 .\infra\load-test\gcp\run-load-test.ps1 preflight
 
-# 1. Warm instances for the whole session (service-level setting: no new revision, no build).
+# 1. Warm instances for the whole session (service-level setting: no new revision, no build). Alternative: skip this and
+#    pass -MinInstances 8 to the first reset below (one new revision, and the script waits until the instances are ready).
 gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 
 # 2. Test users, once per session: 5,000 through the API (a few minutes); their tokens are valid for 12 hours.
@@ -344,7 +347,7 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 .\infra\load-test\gcp\run-load-test.ps1 run gcp-500-10s -Rate 500 -Duration 10s
 
 .\infra\load-test\gcp\run-load-test.ps1 reset
-.\infra\load-test\gcp\run-load-test.ps1 run gcp-1500-180s                  # 20 s connect phase, then 1,500 TPS for 180 s
+.\infra\load-test\gcp\run-load-test.ps1 run gcp-1500-180s                  # 20 s connect phase, then 1,500 req/s for 180 s
 
 # Comparing minimum instances: reset sets the service-level minimum with its new revision (no extra deployment).
 .\infra\load-test\gcp\run-load-test.ps1 reset -MinInstances 3
@@ -364,7 +367,8 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 .\infra\load-test\gcp\run-load-test.ps1 reset
 .\infra\load-test\gcp\run-load-test.ps1 race race-1000
 
-# 4. End of the session: minimum instances back to 1, every load-test row removed.
+# 4. End of the session: minimum instances back to 1 (the script's normal minimum; the live service was last recorded at 3,
+#    so set that again afterwards), every load-test row removed.
 .\infra\load-test\gcp\run-load-test.ps1 cleanup
 # (no cleanup this session? scale back by hand: gcloud run services update parking-reservation --region=asia-southeast1 --min=1)
 ```
@@ -373,7 +377,7 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 |---|---|
 | `preflight` | Read-only. Prints the Cloud Run revision and settings (M3 deployed, pool, permits, min/max), Cloud SQL tier and flags, Redis, whether `run -InGcp` is set up (bucket, build service account's access), then through the bastion `gcp/check-test-data.sql` and a Redis `PING`; the users and token lifetime; whether the lot is ready (80/80 free, window open) |
 | `seed [-Users 5000] [-SeedBatch 50]` | Refuses while load-test users exist. Saves the demo fingerprint, registers the users through the API (BCrypt + KMS per user: more instances seed faster), writes the tokens to `gcp/.session/users.json` |
-| `reset [-MinInstances N]` | Shows the current, requested and maximum instances; refuses a minimum below 0 or above the maximum before changing anything. Waits for quiet (above). [gcp/reset-test-data.sql](gcp/reset-test-data.sql): deletes the load-test reservations and their charges and refunds them, so balances still match the ledger; users, vehicles, deposits and tokens stay. Then the Redis cache of those dates and a new revision (skipped if nothing was removed); `-MinInstances` changes the service-level minimum in that same update (alone, without a new revision, if none was needed; skipped if already set). Then `gcp/check-test-data.sql`, the demo data check and the lot check. Then the **instance wait**: the revision with 100% of the traffic, its Cloud Monitoring instance count (active + idle, that revision only, minutes after its creation or the minimum change, at most 5 min old), polled every 30 s for up to 5 min until it reaches the minimum (skipped at 0). Ends with a summary: `RESET COMPLETED ... Ready for load testing`, or `RESET NOT COMPLETE` with what is done, the last observation and exit code 2 (timed out) or 3 (monitoring, sign-in or traffic problem) |
+| `reset [-MinInstances N]` | Shows the current, requested and maximum instances; refuses a minimum below 0 or above the maximum before changing anything. Waits for quiet (above). [gcp/reset-test-data.sql](gcp/reset-test-data.sql): deletes the load-test reservations and their charges and refunds them, so balances still match the ledger; users, vehicles, deposits and tokens stay. Then the Redis cache of those dates and a new revision (skipped if nothing was removed); `-MinInstances` changes the service-level minimum in that same update (alone, without a new revision, if none was needed; skipped if already set). Then `gcp/check-test-data.sql`, the demo data check and the lot check. Then the **instance wait**: the revision with 100% of the traffic, its Cloud Monitoring instance count (active + idle, that revision only, minutes after its creation or the minimum change, at most 5 min old), polled every 30 s for up to 5 min until it reaches the minimum (skipped at 0). Ends with a summary: `RESET COMPLETED ... Ready for load testing`, or `RESET NOT COMPLETE` with what is done, the last observation and exit code 1 (load-test reservations still in the database), 2 (timed out) or 3 (monitoring, sign-in or traffic problem) |
 | `reset -InstancesOnly` | After `RESET NOT COMPLETE`: no database, Redis or revision change. The read-only checks (`gcp/check-test-data.sql`, demo data, lot), then the same instance wait and summary for the revision that serves now |
 | `run NAME [-Rate 1500] [-Duration 180s] [-PreVus 2000] [-MaxVus 2000] [-OpenSeconds 10] [-ConnectSeconds 20]` | Refuses unless 80/80 free (it never resets: `reset` is its own command). Checks (service info read once), then **one k6 run**: the connect phase (`-ConnectSeconds`, not measured), then at once the measured window at a constant `-Rate` for `-Duration`. Then the audit (`shared/booking-audit.sql` + `gcp/check-test-data.sql`), a 4-minute wait for Cloud Monitoring (Ctrl+C is safe: `monitor NAME` and `report NAME` later), the resources and the report. The window starts about 30 s after the command (was about 2 minutes with the old separate warm-up run). The console shows the configuration, the lot check, the connection initialization, the window's progress every 10 s (elapsed time, requests/s sent and completed), the audit result, then the report (`NAME.report.txt`) and the result files; k6's warnings go to `NAME.k6.log` only. A failed threshold does not stop the audit or the report; a k6 run that stops before the window does |
 | `run NAME -InGcp [-BuildMachine e2-highcpu-8\|e2-highcpu-32]` (plus the options above) | The same k6 run in one Cloud Build build (live k6 output in this terminal). Refuses if the setup is missing or a load-test build runs. Prints the build status (did the load generator run?) apart from the benchmark verdict (k6's exit code). Machine: Cloud Build's default, e2-standard-2 (2 vCPUs, 8 GB); k6 ran it at 98% at 500 requests/s (`gcp-500-10s-cb`). This project may not use larger types in asia-southeast1: `-BuildMachine e2-highcpu-8` fails with "due to quota restrictions, Cloud Build cannot run builds of this machine type in this region" (default-pool quota, not adjustable; only Google Cloud Support can change it) |
@@ -426,6 +430,11 @@ gcloud run services update parking-reservation --region=asia-southeast1 --min=8
 
 ### Results so far (2026-11-27)
 
+> **Dated record, superseded.** This is the first GCP run, over a phone hotspot, on `db-custom-2-7680` with min 8. Later runs reached the
+> 1,500 req/s target: `gcp-1500-180s-wired` (1,495.3 req/s, wired connection) and `vm-1500-180s-min3` (1,499.4 req/s, k6 on the VM, min 3).
+> Cloud SQL has been `db-custom-1-3840` since 2 Dec 2026. Reports: `docs/presentation/evidence/`; the sizing history is in
+> [cost-optimization.md](../../docs/operations/cost-optimization.md).
+
 Setup: Cloud Run 2 vCPU / 2 GiB, concurrency 200, min 8 / max 10, pool 10, permits 10, profiles `gcp,demo`; Cloud SQL
 `db-custom-2-7680` (`max_connections` 300); Memorystore Basic 1 GB. 5,000 users seeded through the API in 104 s.
 k6 v2.4.0 on a Windows laptop, **over a phone hotspot**.
@@ -439,19 +448,19 @@ k6 v2.4.0 on a Windows laptop, **over a phone hotspot**.
 measured 1.42 s overall; by Little's law, about 170 requests were in flight at Cloud Run against about 590 at k6. The
 slowest endpoint was `/api/spaces`, the largest response but cheap for the service (served from the cache), and the 19
 failures were connect timeouts and dropped connections to Google's front end. The service had spare CPU and never added
-instances. So this run is not yet a valid 1,500 TPS verdict: repeat it from a wired connection, and check that
+instances. So this run is not yet a valid 1,500 req/s@@verdict: repeat it from a wired connection, and check that
 `dropped_iterations` stays at most 5, that no network errors appear, and that k6's p95 comes close to Cloud Run's. The
 worst minute (Cloud Run p95 994 ms) is the part to explain if latency stays high: it needs per-endpoint server metrics.
 For comparison, the best local run (`t-i5-p10-h10`: 5 × 2 CPU / 1 GiB, pool 10, permits 10) completed 1,223 req/s with
 reserve p95 6.8 s.
 
 `reserve` successes can exceed 80 (120 in `gcp-1500-180s`): a winner that asks again for the space it already holds gets
-its original reservation back (idempotent replay, [decision 14](../../docs/decisions.md)), not a new one.
+its original reservation back (idempotent replay, [decision 14](../../docs/design/decisions.md)), not a new one.
 
 ### Cost of a session
 
 At asia-southeast1 list prices, 8 to 10 busy 2-vCPU Cloud Run instances cost about $2.10 to $2.70 per hour (idle warm
-instances much less); a 3-minute run at 1,500 TPS is about 270,000 requests. Seeding 5,000 users makes 5,000 Cloud KMS
+instances much less); a 3-minute run at 1,500 req/s is about 270,000 requests. Seeding 5,000 users makes 5,000 Cloud KMS
 encryptions (cents). `-InGcp` adds Cloud Build minutes for the worker (about 5 minutes for a 180 s run with its connect phase)
 and an empty bucket between runs. Cloud SQL and Memorystore cost the same whether or not a test runs
-([docs/m3-gcp-setup.md](../../docs/m3-gcp-setup.md#costs)). `cleanup` scales back to `--min=1`; run it right after the session.
+([docs/operations/m3-gcp-setup.md](../../docs/operations/m3-gcp-setup.md#costs)). `cleanup` scales back to `--min=1` (not the live 3); run it right after the session.

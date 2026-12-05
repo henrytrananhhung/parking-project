@@ -3,6 +3,9 @@
 Everything around the application that is not application code: provisioning and deploying the GCP environment, checking
 and repairing a running environment, and load testing (locally and against GCP). Run every command **from the repository
 root**. PowerShell scripts need Windows PowerShell 5.1 or later; shell scripts need Git Bash (or Linux / Cloud Shell).
+"M3" below is the milestone that added Redis coordination (see [docs/design/architecture.md](../docs/design/architecture.md)).
+The current deployed configuration is the table in [architecture.md, "Deployment settings"](../docs/design/architecture.md#deployment-settings);
+this file describes the scripts, not the live values.
 
 The application itself is built from the root [Dockerfile](../Dockerfile); local development uses the root
 [docker-compose.yml](../docker-compose.yml) (PostgreSQL + Redis for `./gradlew bootRun`). Both stay at the root, where
@@ -13,7 +16,8 @@ The application itself is built from the root [Dockerfile](../Dockerfile); local
 ```
 infra/
   gcp/                                   GCP provisioning and application deployment
-    setup-foundation.sh                    one-time GCP foundation (network, Cloud SQL, secrets, KMS, service account, ...)
+    setup-foundation.sh                    one-time GCP foundation (network, Cloud SQL, secrets, KMS, service account, ...); the bastion VM
+                                           parking-bastion and the firewall rule parking-allow-iap-ssh were created by hand (see its header)
     setup-redis-and-cloud-sql.ps1          one-time upgrade: Cloud SQL tier + Memorystore Redis, one step per call
     deploy-cloud-run.ps1                   tests locally, then builds the image on Cloud Build and deploys a revision
     monitoring/                            Cloud Monitoring dashboard (server-side metrics); commands: its README.md
@@ -38,6 +42,8 @@ infra/
       seed-test-users.js                     registers the test users through the API, keeps their tokens
       sustained-load.js                      1,500 requests/s for 180 s against Cloud Run
       race-test.js                           the 8 PM race: 1,000 users at once, then the board and plate suffixes checked
+      race-audit.sql, race-holders.sql       read-only SQL after a race: per-racer facts, and the plate suffix and Redis ids per space
+      observe.ps1                            generator sampling and report helpers of run-load-test.ps1 (dot-sourced, not run directly)
       check-test-data.sql                    read-only overview of test data + fingerprint of everything else
       reset-test-data.sql                    removes the test reservations (refunded); users stay
       cleanup-test-data.sql                  removes every test user and their rows
@@ -46,9 +52,12 @@ infra/
         run-k6.sh                              runs k6 on the worker, measures the worker's CPU and memory
       results/                               generated (git-ignored)
       .session/                              test tokens, demo-data fingerprint, last-run time, staging (git-ignored)
-    vm-gcp/                                the gcp/ sustained test with k6 on a Compute Engine VM (lt-k6); runbook: its README.md
-      vm-load-test.ps1                       every VM command (create ... delete); reuses gcp/ files unchanged
+    vm-gcp/                                k6 on a Compute Engine VM (lt-k6): sustained, race and spike tests; runbook: its README.md
+      vm-load-test.ps1                       every VM command (create ... delete, run, race); reuses gcp/ files unchanged
+      vm-spike-test.ps1                      the spike test (run, run-prepared) and the VM actions of vm-load-test.ps1
       vm-helper.sh                           runs on the VM, sent with every SSH call (nothing installed)
+      run-race.sh, run-spike.sh              the k6 runners that vm-helper.sh starts on the VM for the race and the spike
+      spike-load.js                          the spike workload (no warm-up, no connect phase)
       results/                               generated (git-ignored)
       .session/                              active run, last k6 end time, short-lived token staging (git-ignored)
     shared/                                used by local/, gcp/ and vm-gcp/
@@ -99,14 +108,15 @@ The measured latency includes your connection: a phone hotspot distorts it, a wi
 
 In this project Cloud Build may only use its default 2-vCPU machine in asia-southeast1, about 500 requests/s at most. For
 1,500 requests/s, use flow 2 on a wired connection, or k6 on a Compute Engine VM in the same region
-([load-test/vm-gcp/README.md](load-test/vm-gcp/README.md); not yet run on real GCP).
+([load-test/vm-gcp/README.md](load-test/vm-gcp/README.md)). The VM tests have run on real GCP: benchmark results are kept in
+`docs/presentation/evidence/` (not in every branch).
 
 ### 4. Building the image and deploying, with Cloud Build as the image builder
 
 ```
  this machine                                              GCP (asia-southeast1)
  gcp/deploy-cloud-run.ps1
-   1. read-only checks (quotas, Redis, Cloud SQL connection budget)
+   1. read-only checks (Redis instance, Cloud SQL connection budget, Cloud Run limits against the quota values set in the script)
    2. ./gradlew test integrationTest  (local; Docker)  -- a failure stops here
    3. gcloud run deploy --source . -->  upload (.gcloudignore: no infra/, docs/, build output, secrets)
                                         Cloud Build: root Dockerfile = npm ci + ng build, gradle bootJar (NO tests)
@@ -130,23 +140,24 @@ In this project Cloud Build may only use its default 2-vCPU machine in asia-sout
 | Command (from the repo root) | Parameters | Runs on | Tests | Cloud Build | New revision | Changes in GCP / data | Cost |
 |---|---|---|---|---|---|---|---|
 | `PROJECT_ID=<id> bash infra/gcp/setup-foundation.sh` | env `PROJECT_ID` (required), `REGION` (asia-southeast1), `BILLING_ACCOUNT` (optional: budget alert) | Cloud Shell | – | – | – | **Creates** APIs, VPC + subnet, Cloud SQL, secrets, KMS key, service account, Artifact Registry, budget (skips what exists) | Standing monthly cost (Cloud SQL mostly) |
-| `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step <step>` | `-Step status \| backup \| sql-upgrade \| redis-api \| redis \| redis-secret \| iam`, `-DryRun`, `-ProjectId`, `-Region` | Local → gcloud | – | – | – | `status`/`-DryRun`: none. Otherwise backup, **Cloud SQL restart** to a bigger tier, Memorystore, secret, IAM binding | Higher monthly cost ([docs/m3-gcp-setup.md](../docs/m3-gcp-setup.md#costs)) |
-| `.\infra\gcp\deploy-cloud-run.ps1 -ProjectId <id>` | `-Profiles gcp,demo` (window open all day) or `gcp` (20:00 rule), `-MinInstances 1`, `-MaxInstances 10`, `-Cpu`, `-Memory`, `-Concurrency`, `-DbPoolSize`, `-ReservationPermits`, `-DryRun` (checks + command only) | Local + Cloud Build | **Unit + integration, locally** (needs Docker) | **Yes: image build** | **Yes** | Service settings (min/max, env, secrets, public access) | Build minutes, image storage, instance time from the minimum |
+| `.\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step <step>` | `-Step status \| backup \| sql-upgrade \| redis-api \| redis \| redis-secret \| iam`, `-DryRun`, `-ProjectId`, `-Region` | Local → gcloud | – | – | – | `status`/`-DryRun`: none. Otherwise backup, **Cloud SQL restart** to a bigger tier, Memorystore, secret, IAM binding | Higher monthly cost ([docs/operations/m3-gcp-setup.md](../docs/operations/m3-gcp-setup.md#costs)) |
+| `.\infra\gcp\deploy-cloud-run.ps1 -ProjectId <id>` | `-Profiles gcp,demo` (window open all day) or `gcp` (the default, 20:00 rule), `-MinInstances` (default **1**: the live service was last recorded at 3, so pass `-MinInstances 3`), `-MaxInstances 10`, `-Cpu 2`, `-Memory 2Gi`, `-Concurrency 200`, `-CpuAllocation`, `-TimeoutSeconds`, `-DbPoolSize 10`, `-ReservationPermits 10`, `-RedisInstance` / `-RedisAddress`, `-RedisPasswordSecret`, `-ExtraEnv`, `-Region`, `-DryRun` (checks + command only) | Local + Cloud Build | **Unit + integration, locally** (needs Docker) | **Yes: image build** | **Yes** | Service settings (min/max, env, secrets, public access) | Build minutes, image storage, instance time from the minimum |
 | `.\infra\operations\smoke-test.ps1 -BaseUrl <url>` | `-BaseUrl` (required): `http://localhost:8080` or the Cloud Run URL | Local → target | Smoke | – | – | **Writes data:** 1 account, deposits, **1 real reservation for tomorrow**; logs the account name | Negligible |
 | `operations/smoke-test-cleanup.sql` | the usernames, pasted into its `VALUES` list | By hand: Cloud SQL Studio or psql | – | – | – | **Deletes** the listed smoke accounts and their rows | – |
 | `operations/clear-all-reservations.sql` | – | By hand: Cloud SQL Studio | – | – | – | **Deletes every reservation of every user** and refunds it | – |
 | `.\infra\operations\reset-local-reservations.ps1` | `-Date yyyy-MM-dd` (default: the date the app books now), `-Force` (no prompt) | Local docker compose only (app stopped) | Checks 80 free + ledger | – | – | **Deletes that date's local reservations** and refunds them; deletes one local Redis key | none |
-| `infra/load-test/local/run-load-test.sh <cmd>` | `up`, `reset`, `run NAME`, `load NAME`, `bench NAME`, `report NAME`, `verify`, `samples`, `metrics`, `semaphore`, `config`, `down`; env `INSTANCES`, `APP_CPUS`, `APP_MEMORY`, `PERMITS`, `DB_POOL_SIZE`, `RATE`, `DURATION`, ... | Local Docker (needs the jar: `./gradlew bootJar`) | Load, concurrency | – | – | none (local containers only) | none |
+| `infra/load-test/local/run-load-test.sh <cmd>` | `up`, `reset`, `run NAME`, `load NAME`, `bench NAME`, `report NAME`, `verify`, `samples`, `metrics`, `semaphore`, `config`, `down`; env `INSTANCES`, `APP_CPUS`, `APP_MEMORY`, `PERMITS`, `DB_POOL_SIZE`, ...; `RATE=`, `DURATION=`, `SCENARIO=` are `VAR=value` arguments of `run` / `load` / `bench` (not environment variables) | Local Docker (needs the jar: `./gradlew bootJar`) | Load, concurrency | – | – | none (local containers only) | none |
 | `docker run ... grafana/k6:1.3.0 run /scripts/race-with-registration.js` | env `BASE_URL`, `DISPOSABLE_TARGET=yes`, `USERS` (1000) | Local Docker → a local app | Race | – | – | 1,000 accounts + 80 reservations in that **disposable** local database | none |
 | `.\infra\load-test\gcp\run-load-test.ps1 preflight` | – | Local → GCP | – | – | – | none (read-only) | – |
 | `... run-load-test.ps1 seed` | `-Users 5000`, `-SeedBatch 50` | Local → Cloud Run | – | – | – | **Creates** the test users (`gcplt-…`), vehicles, $100 deposits; tokens in `gcp/.session/` | KMS encryptions (cents) |
-| `... run-load-test.ps1 reset` | `-MinInstances N` (service-level minimum, same revision), `-InstancesOnly` (only the instance wait) | Local → GCP | – | – | **Yes, without a build** | **Deletes** the test reservations (refunded), Redis cache of their dates; then waits for the minimum instances (Cloud Monitoring) | Cloud Run instance start-up |
+| `... run-load-test.ps1 reset` | `-MinInstances N` (sets the service-level minimum in the same update that creates the new revision), `-InstancesOnly` (only the instance wait; cannot be combined with `-MinInstances`) | Local → GCP | – | – | **Yes, without a build** | **Deletes** the test reservations (refunded), Redis cache of their dates; then waits for the minimum instances (Cloud Monitoring) | Cloud Run instance start-up |
 | `... run-load-test.ps1 run NAME` | `-Rate 1500`, `-Duration 180s`, `-PreVus 2000`, `-MaxVus 2000`, `-OpenSeconds 10`, `-ConnectSeconds 20` | Local → Cloud Run | Load + audit | – | – | Test reservations and deposits | Cloud Run instance time (min 8: about $2–3 per hour) |
 | `... run-load-test.ps1 run NAME -InGcp` | the above + `-BuildMachine` (only where the quota allows) | Cloud Build → Cloud Run | Load + audit | **Yes: k6 only** | – | Same + files in `gs://<project>-loadtest` (deleted after) | + build minutes |
 | `... run-load-test.ps1 race NAME` | `-RaceUsers 1000` | Local → Cloud Run | Race + board + audit | – | – | 80 test reservations | small |
 | `... run-load-test.ps1 report NAME` / `monitor NAME` / `verify [NAME]` | – | Local (→ Monitoring API, tunnel) | Audit (`verify`) | – | – | none (read-only) | – |
-| `... run-load-test.ps1 cleanup` | `-Force` (no `CLEANUP` prompt) | Local → GCP | – | – | **Yes, without a build** | **Deletes all test users** and rows, min instances → 1, leftover uploads | – |
-| `.\infra\load-test\vm-gcp\vm-load-test.ps1 <cmd>` | `create`, `start`, `stop`, `resize`, `delete`, `status`, `reset`, `run NAME` (`-Rate`, `-Duration`, `-Vus`), `attach`, `collect`, `abort`, `report` / `monitor` / `verify`, `cleanup`; details in [load-test/vm-gcp/README.md](load-test/vm-gcp/README.md) | Local → VM `lt-k6` (IAP SSH) → Cloud Run | Load + audit + VM capacity | – | Only `reset` / `cleanup` (they call the gcp ones) | **Creates / deletes** the VM `lt-k6`; `run` as `run-load-test.ps1 run` | VM about $0.24/h while running (n2-standard-4), disk about $2-3/month while it exists |
+| `... run-load-test.ps1 cleanup` | `-Force` (no `CLEANUP` prompt) | Local → GCP | – | – | **Yes, without a build** | **Deletes all test users** and rows, **min instances → 1 (not the live 3)**, leftover uploads | – |
+| `.\infra\load-test\vm-gcp\vm-load-test.ps1 <cmd>` | `create`, `start`, `stop [-Force]`, `resize`, `delete`, `status`, `reset` (forwards `-MinInstances`), `run NAME` (`-Rate`, `-Duration`, `-Vus`), `race NAME`, `attach`, `collect`, `abort`, `report` / `monitor` / `verify`, `cleanup`; details in [load-test/vm-gcp/README.md](load-test/vm-gcp/README.md) | Local → VM `lt-k6` (IAP SSH) → Cloud Run | Load + audit + VM capacity | – | Only `reset` / `cleanup` (they call the gcp ones) | **Creates / deletes** the VM `lt-k6`; `run` as `run-load-test.ps1 run` | VM about $0.24/h while running as n2-standard-4, about $0.48/h as n2-standard-8, disk about $2-3/month while it exists |
+| `.\infra\load-test\vm-gcp\vm-spike-test.ps1 <cmd>` | `run NAME`, `run-prepared NAME` (`-PrepareSeconds`, `-PrepareRate`, `-PrepareVus`), `-Rate`, `-Duration`, `-Vus`, `-OpenSeconds`, `-ExpectMinInstances 3`; the other actions are `vm-load-test.ps1`'s | Local → VM `lt-k6` → Cloud Run | Spike (numbers only, no pass/fail) | – | Only `reset` / `cleanup` | Test reservations and deposits, as `run` | As the VM row |
 
 The 20:00 reservation rule itself is covered by automated tests (`ReservationWindowTest`, `ReservationWindowIT`), which
 `deploy-cloud-run.ps1` runs before every deploy. With `-Profiles gcp,demo` the window is open all day, which load tests
@@ -186,9 +197,9 @@ need.
 ## Common workflows
 
 ```powershell
-# Deploy (window open all day for demos/tests; 8 warm instances for a load-test session)
+# Deploy (window open all day for demos/tests). -MinInstances sets the warm instances: the default is 1, the live service was last recorded at 3
 .\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -DryRun   # checks only
-.\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -MinInstances 8
+.\infra\gcp\deploy-cloud-run.ps1 -ProjectId parking-project-demo-2026 -Profiles gcp,demo -MinInstances 3
 
 # Smoke test the live service
 .\infra\operations\smoke-test.ps1 -BaseUrl https://parking-reservation-866340516434.asia-southeast1.run.app
@@ -204,6 +215,10 @@ need.
 .\infra\load-test\gcp\run-load-test.ps1 run gcp-400-60s-cb -Rate 400 -Duration 60s -InGcp   # k6 inside GCP
 .\infra\load-test\gcp\run-load-test.ps1 cleanup                       # end of session: min instances back to 1
 ```
+
+`cleanup` restores a minimum of 1, not the live 3. To raise it for a test or set it again afterwards use `reset -MinInstances N`
+(one new revision) or `gcloud run services update parking-reservation --region asia-southeast1 --min N` (no new revision).
+The full session runbook is [load-test/README.md](load-test/README.md#4-gcp-cloud-run).
 
 ```bash
 # Local load tests (Git Bash), never touching GCP

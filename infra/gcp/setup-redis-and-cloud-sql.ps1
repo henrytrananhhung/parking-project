@@ -6,7 +6,7 @@
   Access, parking-run-sa, Cloud KMS, Secret Manager, Artifact Registry, bastion). infra/gcp/setup-foundation.sh is NOT re-run.
 
   Run one step at a time, in this order. Each step first checks the current state and skips what is already done,
-  so every step is safe to re-run. What each step does, how to verify it, cost and rollback: docs/m3-gcp-setup.md
+  so every step is safe to re-run. What each step does, how to verify it, cost and rollback: docs/operations/m3-gcp-setup.md
 
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step status         read-only overview (run it before and after every step)
     .\infra\gcp\setup-redis-and-cloud-sql.ps1 -Step backup         1. on-demand backup of parking-db, then deletion protection
@@ -41,7 +41,7 @@ $Redis = 'parking-redis'
 $RedisSecret = 'redis-password'
 $BackupDescription = 'pre-m3'
 $BackupMaxAgeHours = 24                      # the upgrade needs a successful backup at most this old
-$TargetTier = 'db-custom-1-3840'             # 1 dedicated vCPU, 3.75 GB (M3 used db-custom-2-7680; docs/cost-optimization.md)
+$TargetTier = 'db-custom-1-3840'             # 1 dedicated vCPU, 3.75 GB (M3 used db-custom-2-7680; docs/operations/cost-optimization.md)
 $TargetMaxConnections = 300
 # The connection budget the upgrade is sized for (infra/gcp/deploy-cloud-run.ps1 defaults):
 # max instances x pool, twice while an old and a new revision overlap during a deploy, plus admin connections
@@ -293,7 +293,7 @@ function Invoke-SqlUpgradeStep {
     else { Stop-Step "No successful '$BackupDescription' backup of $SqlInstance in the last $BackupMaxAgeHours h: run -Step backup first." }
 
     foreach ($f in $flags.GetEnumerator()) {
-        if ("$($f.Value)" -match ',') { throw "Flag $($f.Key) has a comma in its value: set the flags by hand (docs/m3-gcp-setup.md)." }
+        if ("$($f.Value)" -match ',') { throw "Flag $($f.Key) has a comma in its value: set the flags by hand (docs/operations/m3-gcp-setup.md)." }
     }
     $flags['max_connections'] = "$TargetMaxConnections"   # every other existing flag is kept as is
     Write-Host "  rollback values (keep them): tier $($sql.settings.tier), flags $before"
@@ -306,7 +306,7 @@ function Invoke-SqlUpgradeStep {
     if (-not $DryRun) {
         $sql = Get-SqlInstance
         Write-Host "  now: state $($sql.state), tier $($sql.settings.tier), flags $(Format-Flags (Get-DatabaseFlags $sql))"
-        Write-Host '  next: confirm in Cloud SQL Studio that SHOW max_connections returns 300 (docs/m3-gcp-setup.md, step 2)'
+        Write-Host '  next: confirm in Cloud SQL Studio that SHOW max_connections returns 300 (docs/operations/m3-gcp-setup.md, step 2)'
     }
 }
 
@@ -326,7 +326,7 @@ function Invoke-RedisStep {
         if ($bad.Count -eq 1 -and $bad[0] -eq 'maxmemory-policy noeviction') {
             Invoke-Change @('redis', 'instances', 'update', $Redis, "--region=$Region", '--update-redis-config=maxmemory-policy=noeviction')
         } elseif ($bad.Count -gt 0) {
-            throw "$Redis differs from the expected configuration ($($bad -join ', ')). Most of these settings are fixed at creation: delete and recreate it (docs/m3-gcp-setup.md)."
+            throw "$Redis differs from the expected configuration ($($bad -join ', ')). Most of these settings are fixed at creation: delete and recreate it (docs/operations/m3-gcp-setup.md)."
         }
         return
     }

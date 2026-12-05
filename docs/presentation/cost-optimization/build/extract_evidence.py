@@ -1,6 +1,6 @@
 """Read the existing local evidence (read-only) and write evidence.json for the cost-optimization deck.
 
-Every value carries its source file. Values that exist only in docs/cost-optimization.md (no raw file kept locally)
+Every value carries its source file. Values that exist only in docs/operations/cost-optimization.md (no raw file kept locally)
 are marked "doc" and labelled on the slides. At the end, every extracted value is compared with the figure the
 cost-optimization document states; any mismatch stops the build (exit 1) unless it is a known, documented correction.
 
@@ -379,7 +379,7 @@ for run in ["mem15-spike-1", "mem15-spike-2", "mem15-race-1", "mem15-sus-1"]:
                               "maxCommittedMiB": int(m.group(5)), "maxAfterGcMiB": int(m.group(6))}
     gc[run] = {"fullGCs": find(r"full GCs: (\d+)", t, p), "phases": phases, "source": rel(p)}
 
-# ---------- Costs (prices: docs/cost-optimization.md sections 2 and 17, Google list prices) ----------
+# ---------- Costs (prices: docs/operations/cost-optimization.md sections 2 and 17, Google list prices) ----------
 H = 730
 sql_price = lambda vcpu, gib: round((vcpu * 0.0578 + gib * 0.0098) * H, 2)
 storage = 2.38 + 0.02
@@ -411,7 +411,7 @@ doc_only = {
     "runMemHistMaxPct": {"value": 62, "note": "older image (rev 00014); section 13"},
 }
 
-# ---------- Cross-check against docs/cost-optimization.md ----------
+# ---------- Cross-check against docs/operations/cost-optimization.md ----------
 EXPECT = [
     ("video 04 before dropped", video["before"]["dropped"], 1607, 0),
     ("video 04 after dropped", video["after"]["dropped"], 286, 0),
@@ -522,4 +522,4 @@ if mismatches:
     for m in mismatches:
         print("  -", m)
     sys.exit(1)
-print(f"cross-check: {len(EXPECT)} values match docs/cost-optimization.md")
+print(f"cross-check: {len(EXPECT)} values match docs/operations/cost-optimization.md")

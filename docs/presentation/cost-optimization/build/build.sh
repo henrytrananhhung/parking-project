@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild and check the cost-optimization deck (Git Bash on Windows). Internal build resource.
-# Dependencies are isolated from the application (same as docs/presentation/build/build.sh):
+# Dependencies are isolated from the application (same as docs/presentation/checkpoint-1/build/build.sh):
 #   %USERPROFILE%\.claude-skill-deps\venv and \node, LibreOffice + Poppler (winget).
 # Usage: bash docs/presentation/cost-optimization/build/build.sh [qa-output-dir]
 # Reads only local evidence; no network, no GCP. Writes ../cost-optimization.pptx, evidence.json and QA images.
@@ -17,7 +17,7 @@ POPPLER_BIN="$(ls -d "$(cygpath -u "$LOCALAPPDATA")"/Microsoft/WinGet/Packages/o
 export PATH="$DEPS/venv/Scripts:/c/Program Files/LibreOffice/program:${POPPLER_BIN:+$POPPLER_BIN:}$PATH"
 export NODE_PATH="$(cygpath -m "$DEPS/node/node_modules")"
 
-echo "== evidence (read-only extraction + cross-check against docs/cost-optimization.md)"
+echo "== evidence (read-only extraction + cross-check against docs/operations/cost-optimization.md)"
 python "$HERE/extract_evidence.py" "$ROOT" "$HERE/evidence.json"
 
 echo "== build (pptxgenjs)"

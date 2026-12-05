@@ -1,0 +1,180 @@
+{
+ "race": {
+  "source": "docs/presentation/evidence/race-1000-vm.report.txt",
+  "racers": 1000,
+  "won": 80,
+  "lotFull": 920,
+  "techErrors": 0,
+  "completionS": 5.4,
+  "reserveSent": 1481,
+  "busy503": 4,
+  "retried": 4,
+  "unanswered": 0,
+  "failedPct": 0.27,
+  "wonByFirst": 41,
+  "earlier409": 91,
+  "winnerLagMedianMs": 2.0,
+  "winnerLagMaxMs": 20.1,
+  "redisContradicting": 0,
+  "audit": "CONSISTENT",
+  "simulated": true,
+  "date": "29 Nov 2026"
+ },
+ "sustained": {
+  "source": [
+   "docs/presentation/evidence/vm-1500-180s-min3.report.txt",
+   "docs/presentation/evidence/vm-1500-180s-min3.diagnostics.txt"
+  ],
+  "tps": 1499.4,
+  "pct": 99.96,
+  "openingTps": 1491.0,
+  "steadyTps": 1495.0,
+  "sent": 269914,
+  "answered": 269914,
+  "ok2xx": 80995,
+  "biz409": 188919,
+  "cap503": 0,
+  "unexpected": 0,
+  "noResponse": 0,
+  "dropped": 0,
+  "schedulingGap": 86,
+  "p95": {
+   "reserve": 25,
+   "spaces": 21,
+   "deposit": 46
+  },
+  "p99": {
+   "reserve": 1225,
+   "spaces": 1129,
+   "deposit": 1320
+  },
+  "scaling": "3 -> 5 -> 3",
+  "sqlCpuPeak": 22,
+  "sqlConnPeak": 42,
+  "audit": "PASSED",
+  "date": "29 Nov 2026"
+ },
+ "tests": {
+  "unit": {
+   "tests": 80,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "lastRunUtc": "2026-12-04T02:13:25.135Z",
+   "source": "backend/build/test-results/test"
+  },
+  "integration": {
+   "tests": 81,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "lastRunUtc": "2026-12-01T01:24:11.899Z",
+   "source": "backend/build/test-results/integrationTest"
+  }
+ },
+ "code": {
+  "reserve() never runs inside a transaction (NEVER)": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "cache check before the lock, recheck under the lock": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "permit inside the lock, cache write after the permit is released": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "cached 'taken' answered by a vehicle-only DB read (space not re-checked)": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "sold-out day answered from cache": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "DB refused a space the cache thought free: reload": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationService.java"
+  },
+  "fair lock per (date, space)": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/SpaceLocks.java"
+  },
+  "explicit lease, no watchdog": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/SpaceLocks.java"
+  },
+  "ambiguous Redis error: retry resumes the same queue entry": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/SpaceLocks.java"
+  },
+  "permit semaphore name carries its size": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/DbPermits.java"
+  },
+  "permit-expirable semaphore": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/DbPermits.java"
+  },
+  "cache hash per date": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "reload lock per date, tryLock(0)": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "reload lease 10 s": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "database fallback memo 1 s": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "reload merges, never removes": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "failed cache write only logged": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/concurrency/ReservationStateCache.java"
+  },
+  "insert ON CONFLICT DO NOTHING": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/repository/ReservationRepository.java"
+  },
+  "conditional debit": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/repository/WalletRepository.java"
+  },
+  "no isolation level set (PostgreSQL default READ COMMITTED)": {
+   "ok": true,
+   "source": "backend/src/main/java/com/parking/service/ReservationBookingService.java"
+  },
+  "no Isolation.* anywhere": {
+   "ok": true,
+   "source": "backend/src/main/java"
+  }
+ },
+ "config": {
+  "lockWait": "10s",
+  "lockLease": "20s",
+  "permitsDefault": "4",
+  "permitWait": "3s",
+  "permitLease": "15s",
+  "cacheRefresh": "60s",
+  "poolDefault": "10",
+  "lockWaitRationale": true,
+  "source": "backend/src/main/resources/application.yaml"
+ },
+ "deploy": {
+  "permits": 10,
+  "pool": 10,
+  "maxInstances": 10,
+  "concurrency": 200,
+  "budgetFormula": true,
+  "source": "infra/gcp/deploy-cloud-run.ps1"
+ }
+}

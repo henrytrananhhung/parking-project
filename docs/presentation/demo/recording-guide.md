@@ -1,6 +1,6 @@
 # Recording Videos 02 and 03
 
-How the two technical demo videos are captured from real runs on Google Cloud and rendered into MP4s. Video 01 has its own script, [record-01-functional-demo.ps1](record-01-functional-demo.ps1), and is not covered here.
+How the two technical demo videos are captured from real runs on Google Cloud and rendered into MP4s. Video 01 has its own script, [record-01-functional-demo.ps1](record-01-functional-demo.ps1), and is not covered here. **Video 04** (the Video 03 test on the smaller Cloud SQL tier) uses the Video 03 recorder for the run and adds [record-04-sql-downgrade.ps1](record-04-sql-downgrade.ps1) for the Cloud SQL capture and the render; its procedure is in [cost-optimization.md §5.1](../../operations/cost-optimization.md) and its raw evidence is in `raw/vm-spike-sqldown-video04/`.
 
 | Video | Story | Output | Script |
 |---|---|---|---|

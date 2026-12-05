@@ -6,7 +6,7 @@
   size (G1 at 2 vCPU / 2 GiB).
 
   M3 needs the infrastructure from infra/gcp/setup-redis-and-cloud-sql.ps1 first (Memorystore parking-redis, secret redis-password,
-  Cloud SQL with max_connections=300): see docs/m3-gcp-setup.md. Before running the tests, this script checks that
+  Cloud SQL with max_connections=300): see docs/operations/m3-gcp-setup.md. Before running the tests, this script checks that
   Redis exists and that the Cloud SQL connection budget fits.
 
   Usage (from the repo root):
@@ -90,7 +90,7 @@ if ($DbPoolSize -lt $ReservationPermits) {
 if (-not $RedisAddress) {
     $redis = Get-GcloudJson redis instances describe $RedisInstance --region $Region
     if (-not $redis) {
-        Stop-Deploy "Memorystore instance '$RedisInstance' not found in $Region (or its API is disabled): run infra\gcp\setup-redis-and-cloud-sql.ps1 (docs\m3-gcp-setup.md), or pass -RedisAddress."
+        Stop-Deploy "Memorystore instance '$RedisInstance' not found in $Region (or its API is disabled): run infra\gcp\setup-redis-and-cloud-sql.ps1 (docs\operations\m3-gcp-setup.md), or pass -RedisAddress."
         $RedisAddress = "redis://<$RedisInstance-host>:6379"
     } elseif ($redis.state -ne 'READY') {
         Stop-Deploy "Memorystore instance '$RedisInstance' is $($redis.state), not READY."

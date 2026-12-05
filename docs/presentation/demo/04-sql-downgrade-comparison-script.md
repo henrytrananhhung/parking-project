@@ -27,7 +27,7 @@ Every number comes from the two runs' own files. Video 03 is reused only as two 
 | 1:04 | Cloud Monitoring (6 panels: requests, instances, CPU, memory, Cloud SQL connections, Cloud SQL CPU) | `console-after.*` (headless re-capture) |
 | 1:25 | **BEFORE** excerpt of Video 03: its Cloud SQL panels | `03-performance-demo.mp4` 2:09.3–2:18.3 |
 | 1:34 | Database audit: CONSISTENT, demo data unchanged | `verify.*` |
-| 1:40 | Comparison card and disclosed differences | both reports, `sql-metrics.json`, `docs/cost-optimization.md` |
+| 1:40 | Comparison card and disclosed differences | both reports, `sql-metrics.json`, `docs/operations/cost-optimization.md` |
 
 A persistent chip on every new scene reads "AFTER · CLOUD SQL db-custom-1-3840 · 1 vCPU / 3.75 GB".
 
@@ -40,7 +40,7 @@ A persistent chip on every new scene reads "AFTER · CLOUD SQL db-custom-1-3840 
 | p99 after the first 10 s | 21 / 21 / 37 ms | 36 / 33 / 50 ms |
 | Dropped (no free VU) | 1,607 | 286 |
 | Technical errors | 12 of 268,394 (0.004%) | 6 of 269,715 (0.002%) |
-| Cloud SQL CPU / memory / connections (1-minute peaks) | 21% of 2 vCPU / 3,741 MiB (50%) / 60 | 36% of 1 vCPU / 1,203 MiB (33%) / 80 |
+| Cloud SQL CPU / memory / connections (1-minute peaks; connections of the `parking` database only: Video 03's own report shows 62 for all databases) | 21% of 2 vCPU / 3,741 MiB (50%) / 60 | 36% of 1 vCPU / 1,203 MiB (33%) / 80 |
 | Database audit | CONSISTENT (0 violations) | CONSISTENT (0 violations) |
 | Cloud SQL cost per month (list-price estimate) | $140.44 | $71.42 (−$69.02) |
 
@@ -48,11 +48,11 @@ A persistent chip on every new scene reads "AFTER · CLOUD SQL db-custom-1-3840 
 
 - **Instances up before the window:** 3 (1 active / 2 idle) in Video 03, 4 (2 active / 2 idle) here. Min 3 in both; after this run's reset Cloud Run reported 4.
 - **Reset to test start:** 14 min in Video 03, 8 min here.
-- So this run's better opening is **not** evidence that the smaller database is faster. The regression evidence is in `docs/cost-optimization.md` sections 5–6.
+- So this run's better opening is **not** evidence that the smaller database is faster. The regression evidence is in `docs/operations/cost-optimization.md` sections 5–6.
 - **One run each.** Console values are 1-minute points.
 - **Cloud SQL memory** is not on the dashboard; it was read from the Monitoring API (`sql-metrics.json`).
 - **The first Console capture** after the run was distorted (headed Chrome window taller than the screen); the same range was re-recorded headless.
 
 ## Re-render (local, no GCP)
 
-`.\docs\presentation\demo\record-04-sql-downgrade.ps1 render`. Capture steps and session order: `docs/cost-optimization.md` section 5.1.
+`.\docs\presentation\demo\record-04-sql-downgrade.ps1 render`. Capture steps and session order: `docs/operations/cost-optimization.md` section 5.1.

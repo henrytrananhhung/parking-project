@@ -4,7 +4,7 @@
 
 **What it is:** a new live run on Google Cloud, recorded on **1 December 2026**, named `vm-spike-video03`: reset at 09:42, the run itself 09:58–10:07, the final Console capture at 10:18 (Asia/Ho_Chi_Minh). It used `vm-spike-test.ps1 run-prepared`, after the approved `reset -MinInstances 3`. It is not the 30 November runs (`vm-prepared-spike-1500-180s-min3` and others). Every number on screen and in this script comes from this run's own files, listed under [The facts of this run](#the-facts-of-this-run). The video gives numbers only, with no pass/fail.
 
-**Where it fits:** after the performance slides, in place of a live spike test, or as its fallback. Speak at about 130 words per minute. Each "Say" line fits its scene.
+**Where it fits:** slide 13, *Live Demo 3* of the checkpoint-1 deck, after the performance slides, in place of a live spike test, or as its fallback. Speak at about 130 words per minute. Each "Say" line fits its scene.
 
 ## Timeline
 
@@ -89,7 +89,7 @@
   - **Instances:** 3 before (09:58–09:59), then 5 (4 active / 1 idle) in 09:59–10:00, 4, 3, 3, and 3 after (10:04–10:05).
   - **Concurrency p99:** 205 in the first two minutes (limit 200); 20 in the third.
   - **CPU p99:** 55% at most; memory 41–43%.
-  - **Cloud SQL:** connections 32 → 62 → 32; CPU at most 21%.
+  - **Cloud SQL:** connections 32 → 62 → 32 (all databases of the instance, as the report counts them; the Video 04 comparison counts only the `parking` database, 60); CPU at most 21%.
   - **Redis:** at most 773 commands/s; 0 rejected connections.
 - **Problem solved:** the client view (k6) and the server view (Cloud Monitoring) agree on the rate. The panels prove which revision and which minutes were measured.
 - **Limitation:** 1-minute aggregation. The minute 09:59–10:00 is only partly inside the measured window, so the scale-up to 5 cannot be tied to a specific second. Cloud Run decides on its own signals; the report calls this "inferred, not proven".

@@ -38,7 +38,7 @@ from video03 import facts_from, run_entries
 TOTAL = 6
 TITLE = "Video 04 · the Video 03 test on the smaller Cloud SQL"
 VIDEO03 = DEMO / "03-performance-demo.mp4"
-COST_DOC = DEMO.parents[1] / "cost-optimization.md"
+COST_DOC = DEMO.parents[1] / "operations" / "cost-optimization.md"
 # Video 03 excerpts (seconds in 03-performance-demo.mp4; .work/render/vm-spike-video03/timeline.json and
 # raw/vm-spike-video03/console-after.markers.json): the preflight with the Cloud SQL tier line, and the Cloud SQL panels.
 EXCERPT_CONFIG = (13.0, 18.6)
