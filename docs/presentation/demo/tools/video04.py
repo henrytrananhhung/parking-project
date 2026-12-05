@@ -214,7 +214,7 @@ After: {html.escape(a['tier'])} ({html.escape(a['cpu'])} / {html.escape(a['mem']
         async def run(clip):
             await stage.source(f"<code>{html.escape(run_cmd)}</code><br>terminal log of this run, replayed")
             await stage.caption(2, TOTAL, "The same test as Video 03",
-                                f"20 s read-only preparation (not measured), then **{a['rate']} requests/s** for "
+                                f"**{a['rate']} requests/s** for "
                                 f"**{a['seconds']} s**: 70% reservations, 20% board reads, 10% deposits.")
             entries = run_entries(run_log)
             done: set[str] = set()

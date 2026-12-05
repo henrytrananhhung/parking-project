@@ -141,6 +141,13 @@ JS_CLIPPED = """
 """
 
 
+# slides per chapter (the v2 runner sets its own: chapter 2 has four extra demo slides there)
+CHAPTER_SLIDES = {'keys': 5, 'structures': 6}
+# the read-only car check after "space already taken": drawn in presentation mode ('shown', this page) or only in the
+# technical layer ('hidden', set by the v2 runner)
+PLAIN_CAR_CHECK = 'shown'
+
+
 class Run:
     def __init__(self):
         self.results = []
@@ -212,7 +219,7 @@ def suite(run, browser, target, url, screenshots):
 
     def chapter_controls():
         out = []
-        for cid, n in (('keys', 5), ('structures', 6)):
+        for cid, n in CHAPTER_SLIDES.items():
             page.evaluate(f"PW.seq.load('{cid}')")
             assert page.evaluate('PW.seq.shownCount()') == n, (cid, page.evaluate('PW.seq.shownCount()'))
             assert page.evaluate('PW.seq.pos()') == 1 and page.is_disabled('#prev')
@@ -290,9 +297,12 @@ def suite(run, browser, target, url, screenshots):
         assert t[1] == ('Redis confirms the space is taken. PostgreSQL checks whether the vehicle already has another reservation '
                         'to determine the correct business error.'), t[1]
         labels = ' | '.join(x[2] for x in st)
-        assert "Check vehicle's reservation status" in labels, 'SQL arrow label'
         allt = ' '.join(' '.join(x[:2]) for x in st)
         assert 'One read decides' not in allt and 'look up the facts' not in labels, 'old wording'
+        if PLAIN_CAR_CHECK == 'hidden':
+            assert "Check vehicle's reservation status" not in labels, 'car check drawn in presentation mode'
+            return 'title and note use the agreed wording; the car check is not drawn in presentation mode'
+        assert "Check vehicle's reservation status" in labels, 'SQL arrow label'
         return 'title, note and SQL arrow use the agreed wording'
     T('Same-space step: agreed wording on the page', same_space_wording)
 

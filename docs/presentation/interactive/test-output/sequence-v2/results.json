@@ -1,0 +1,597 @@
+[
+  {
+    "target": "v2-source",
+    "test": "Landing page and the four chapter tabs",
+    "ok": true,
+    "ms": 194,
+    "detail": "opens on chapter 1; tabs 1, 2, 3A, 3B in that order; each tab opens its chapter"
+  },
+  {
+    "target": "v2-source",
+    "test": "Chapters 1-2: slide counts and controls",
+    "ok": true,
+    "ms": 746,
+    "detail": "keys 5, structures 10 slides; Next / Previous / Reset / menu / keys / Autoplay; Overview disabled"
+  },
+  {
+    "target": "v2-source",
+    "test": "Chapters 1-2: commands, constraint names and Redisson keys only in the technical layer",
+    "ok": true,
+    "ms": 134,
+    "detail": "8 technical terms only with T; plain 12137 chars, technical 15272 chars"
+  },
+  {
+    "target": "v2-source",
+    "test": "Chapters 1-2: key examples and Alice's values equal the 3B success run",
+    "ok": true,
+    "ms": 75,
+    "detail": "keys for 2026-12-04; s:15 = 7:1:345, v:7 = 15:1:524:1000, reservation 524, wallet $25.00 -> $15.00, payment 925"
+  },
+  {
+    "target": "v2-source",
+    "test": "Same-space step: agreed wording on the page",
+    "ok": true,
+    "ms": 155,
+    "detail": "title and note use the agreed wording; the car check is not drawn in presentation mode"
+  },
+  {
+    "target": "v2-source",
+    "test": "every scenario reaches its expected end (HTTP, wallets, locks)",
+    "ok": true,
+    "ms": 451,
+    "detail": "21 scenarios"
+  },
+  {
+    "target": "v2-source",
+    "test": "scenario menu: two diagrams, Main flows / Advanced, untested labelled",
+    "ok": true,
+    "ms": 95,
+    "detail": "3A 8 + 3B 13 scenarios, grouped Main / Advanced, untested labelled"
+  },
+  {
+    "target": "v2-source",
+    "test": "Next / Previous restore the exact state",
+    "ok": true,
+    "ms": 302,
+    "detail": "12 forward, 11 back, identical states"
+  },
+  {
+    "target": "v2-source",
+    "test": "Presentation groups: execution order kept, decisions end a group, technical = one step per press",
+    "ok": true,
+    "ms": 565,
+    "detail": "FIFO 39 -> 26 presses; hit 5->3, miss 9->4, stale 9->4, busy 20->15, instances 19->13, soldout 10->6, redisdown3a 5->4, oom3a 7->5, success 15->7, same 25->16, parallel 30->27, permits 8->7, low 13->8, locktimeout 21->12, lost 18->9, redisdown 3->3, oom 6->5, diskfull 12->8, retry 4->3, taken 4->3"
+  },
+  {
+    "target": "v2-source",
+    "test": "Captions, changed-first state panel, \"Final state\" label",
+    "ok": true,
+    "ms": 555,
+    "detail": "standalone 3A caption; simultaneous requests named; changed items on top; \"Final state\" in overview"
+  },
+  {
+    "target": "v2-source",
+    "test": "Overview of a long scenario stays readable",
+    "ok": true,
+    "ms": 41,
+    "detail": "long scenario: compact rows, labels 16 px, not scaled; short scenario: normal layout"
+  },
+  {
+    "target": "v2-source",
+    "test": "Reset and the first/last step",
+    "ok": true,
+    "ms": 82,
+    "detail": "Reset to 0; Previous disabled at start, Next at the end"
+  },
+  {
+    "target": "v2-source",
+    "test": "Autoplay runs to the end and stops",
+    "ok": true,
+    "ms": 269,
+    "detail": "plays to the end, then stops"
+  },
+  {
+    "target": "v2-source",
+    "test": "Overview shows the whole sequence; Esc leaves it",
+    "ok": true,
+    "ms": 77,
+    "detail": "25 arrows rows shown at once"
+  },
+  {
+    "target": "v2-source",
+    "test": "Technical toggle keeps the state and shows raw keys only on demand",
+    "ok": true,
+    "ms": 117,
+    "detail": "26 story steps / 51 technical steps; raw keys only in technical mode"
+  },
+  {
+    "target": "v2-source",
+    "test": "State panel collapses and reopens; diagram ~75 %",
+    "ok": true,
+    "ms": 66,
+    "detail": "diagram 73% of the width with the panel open"
+  },
+  {
+    "target": "v2-source",
+    "test": "Keyboard controls",
+    "ok": true,
+    "ms": 65,
+    "detail": "\u2192 \u2190 End Home O S Esc"
+  },
+  {
+    "target": "v2-source",
+    "test": "Fullscreen button",
+    "ok": true,
+    "ms": 257,
+    "detail": "button calls the Fullscreen API without errors"
+  },
+  {
+    "target": "v2-source",
+    "test": "Every slide and step readable at 1920x1080 (no clipped caption, title, panel, label or slide text)",
+    "ok": true,
+    "ms": 9754,
+    "detail": "654 states (2 chapters + 21 scenarios, every slide and step, both modes), nothing clipped"
+  },
+  {
+    "target": "v2-source",
+    "test": "Every slide and step readable at 1366x768 (no clipped caption, title, panel, label or slide text)",
+    "ok": true,
+    "ms": 9324,
+    "detail": "654 states (2 chapters + 21 scenarios, every slide and step, both modes), nothing clipped"
+  },
+  {
+    "target": "v2-source",
+    "test": "1366x768: stage scales, arrow labels stay legible",
+    "ok": true,
+    "ms": 251,
+    "detail": "stage scale 0.71; arrow labels 13.5 px on screen"
+  },
+  {
+    "target": "v2-source",
+    "test": "No console errors, no network requests (works offline)",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: widgets present (cache, refresh lock, local copy, space lock, permits)",
+    "ok": true,
+    "ms": 1479,
+    "detail": "9 scenarios: cache age, refresh lock, local copy, space lock, permits widgets present"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: lock widget follows Next / Previous / Reset / Autoplay",
+    "ok": true,
+    "ms": 3339,
+    "detail": "holder + FIFO line equal the model at every press, forward and back; Reset; Autoplay end: fifo 26, same 16, locktimeout 12"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: a sent notification is distinct from the channel of the next one",
+    "ok": true,
+    "ms": 782,
+    "detail": "2 messages actually sent (Bob \u2192 Alice, Alice \u2192 Carol); the future channel labelled separately on 5 steps"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: busy shows query, reuse at 400 ms, query again after 1 s",
+    "ok": true,
+    "ms": 99,
+    "detail": "No copy on this server: PostgreSQL queried, kept for 1 s / Reused this server's copy (400 ms old, under 1 s). No PostgreSQL query / Its copy is 1.5 s old (over 1 s): PostgreSQL queried again  (Board queries to PostgreSQL from server A so far: 2)"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: 3B \"Cache write lost\" shows the PostgreSQL refusal and the refresh lock during repair",
+    "ok": true,
+    "ms": 106,
+    "detail": "refresh lock shown in 3B on 1 presses (Alice holds it during the repair); double booking refused by PostgreSQL"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: plain layer stays simple; technical layer shows keys, structures and identities",
+    "ok": true,
+    "ms": 1646,
+    "detail": "plain: no keys or commands; technical: keys, structure types, identity table (user / instance / client / thread / permit id)"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: panel has no sideways overflow at 1920x1080 (both modes, every step)",
+    "ok": true,
+    "ms": 4599,
+    "detail": "620 panel states, no sideways overflow; tallest panel: plain 1.51, technical 1.88 screens"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: panel has no sideways overflow at 1366x768 (both modes, every step)",
+    "ok": true,
+    "ms": 4524,
+    "detail": "620 panel states, no sideways overflow; tallest panel: plain 1.51, technical 1.88 screens"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: plain-mode panel height stays close to the original page",
+    "ok": true,
+    "ms": 1741,
+    "detail": "tallest plain panel, original \u2192 v2: stale 1.00\u21921.00, busy 1.00\u21921.00, instances 1.00\u21921.24, success 1.00\u21921.04, same 1.08\u21921.16, fifo 1.23\u21921.34, locktimeout 1.08\u21921.13, permits 1.00\u21921.06, lost 1.03\u21921.19"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 demos: own Previous / Next / Reset / Play, arrow keys step first, footer moves slides",
+    "ok": true,
+    "ms": 3398,
+    "detail": "demo-cache 9 steps; demo-fair 27 steps; demo-reload 10 steps; demo-permits 10 steps: buttons, \u2190/\u2192, T, Reset, example tabs, Play/Pause, footer independent, ends hand over to the slides"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 demos: page equals the model, no clipping, at 1920x1080",
+    "ok": true,
+    "ms": 804,
+    "detail": "112 demo steps (both modes): ZSET values, permit counter and Pub/Sub message equal the model; nothing clipped, no slide scroll, no label overlap"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 demos: page equals the model, no clipping, at 1366x768",
+    "ok": true,
+    "ms": 797,
+    "detail": "112 demo steps (both modes): ZSET values, permit counter and Pub/Sub message equal the model; nothing clipped, no slide scroll, no label overlap"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 focus: highlighted participants follow the model on every press",
+    "ok": true,
+    "ms": 2775,
+    "detail": "header box, column background, lifeline and activation bars equal PW.SeqFocus on every press (both modes): fifo, same, busy, instances, locktimeout, lost, parallel, permits"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 focus: strong highlighting measured from computed colours (both modes)",
+    "ok": true,
+    "ms": 2037,
+    "detail": "computed colours: acting box contrast \u2265 4.5 with white text on every press, faults stay deep coral while involved (16 presses), waiting/notified filled, acting column strongest, solid activation bars"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 focus: answered requests are shown finished (3A answers carry their status in step.http)",
+    "ok": true,
+    "ms": 95,
+    "detail": "busy: every browser whose board answer (200, in step.http) arrived shows \u2713 200, never \"request sent\" alone"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: the read-only car check is invisible in Technical OFF and complete in Technical ON (rendered DOM)",
+    "ok": true,
+    "ms": 9913,
+    "detail": "car check not drawn in Technical OFF (no row, server\u2194PostgreSQL arrow, label or PostgreSQL highlight; no gap; also Overview, mode switching, Previous, Reset, Autoplay); fully drawn in Technical ON: same: plain 16 presses, decision \u2192 409 adjacent (rows 23\u219224), technical SELECT at step 30; fifo: plain 26 presses, decision \u2192 409 adjacent (rows 37\u219238), technical SELECT at step 48; taken: plain 3 presses, decision \u2192 409 adjacent (rows 2\u21923), technical SELECT at step 5"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: slide navigation and demo-step navigation are named differently",
+    "ok": true,
+    "ms": 33,
+    "detail": "chapters: \"Previous slide / Next slide\"; scenarios: \"Previous / Next\"; demo buttons: \"\u25c0 Step / Step \u25b6\" in a framed \"Demo step n of N\" group"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 demos: acting caller, timing only where needed, changed structures and Pub/Sub channels (computed styles)",
+    "ok": true,
+    "ms": 652,
+    "detail": "112 demo steps: acting caller filled (text contrast \u2265 4.5), clock and time axis only on timed steps, changed structures marked, others dimmed; Pub/Sub lane and the channel concerned filled on SUBSCRIBE / UNSUBSCRIBE / PUBLISH, receivers marked, dashed border kept"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2 demos: Pub/Sub highlighting comes from the steps (fair lock, reload lock, permits)",
+    "ok": true,
+    "ms": 1,
+    "detail": "channel activity per demo (highlighted / SUBSCRIBE, UNSUBSCRIBE or PUBLISH steps): fair 15/15, reload 1/1, permits 5/5"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: review screenshots (both modes, both sizes)",
+    "ok": true,
+    "ms": 174444,
+    "detail": "468 screenshots in test-output/sequence-v2/screens"
+  },
+  {
+    "target": "v2-source",
+    "test": "v2: no console errors, no network requests",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Landing page and the four chapter tabs",
+    "ok": true,
+    "ms": 176,
+    "detail": "opens on chapter 1; tabs 1, 2, 3A, 3B in that order; each tab opens its chapter"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Chapters 1-2: slide counts and controls",
+    "ok": true,
+    "ms": 681,
+    "detail": "keys 5, structures 10 slides; Next / Previous / Reset / menu / keys / Autoplay; Overview disabled"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Chapters 1-2: commands, constraint names and Redisson keys only in the technical layer",
+    "ok": true,
+    "ms": 138,
+    "detail": "8 technical terms only with T; plain 12137 chars, technical 15272 chars"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Chapters 1-2: key examples and Alice's values equal the 3B success run",
+    "ok": true,
+    "ms": 91,
+    "detail": "keys for 2026-12-04; s:15 = 7:1:345, v:7 = 15:1:524:1000, reservation 524, wallet $25.00 -> $15.00, payment 925"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Same-space step: agreed wording on the page",
+    "ok": true,
+    "ms": 97,
+    "detail": "title and note use the agreed wording; the car check is not drawn in presentation mode"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "every scenario reaches its expected end (HTTP, wallets, locks)",
+    "ok": true,
+    "ms": 447,
+    "detail": "21 scenarios"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "scenario menu: two diagrams, Main flows / Advanced, untested labelled",
+    "ok": true,
+    "ms": 84,
+    "detail": "3A 8 + 3B 13 scenarios, grouped Main / Advanced, untested labelled"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Next / Previous restore the exact state",
+    "ok": true,
+    "ms": 300,
+    "detail": "12 forward, 11 back, identical states"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Presentation groups: execution order kept, decisions end a group, technical = one step per press",
+    "ok": true,
+    "ms": 551,
+    "detail": "FIFO 39 -> 26 presses; hit 5->3, miss 9->4, stale 9->4, busy 20->15, instances 19->13, soldout 10->6, redisdown3a 5->4, oom3a 7->5, success 15->7, same 25->16, parallel 30->27, permits 8->7, low 13->8, locktimeout 21->12, lost 18->9, redisdown 3->3, oom 6->5, diskfull 12->8, retry 4->3, taken 4->3"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Captions, changed-first state panel, \"Final state\" label",
+    "ok": true,
+    "ms": 576,
+    "detail": "standalone 3A caption; simultaneous requests named; changed items on top; \"Final state\" in overview"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Overview of a long scenario stays readable",
+    "ok": true,
+    "ms": 50,
+    "detail": "long scenario: compact rows, labels 16 px, not scaled; short scenario: normal layout"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Reset and the first/last step",
+    "ok": true,
+    "ms": 69,
+    "detail": "Reset to 0; Previous disabled at start, Next at the end"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Autoplay runs to the end and stops",
+    "ok": true,
+    "ms": 276,
+    "detail": "plays to the end, then stops"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Overview shows the whole sequence; Esc leaves it",
+    "ok": true,
+    "ms": 85,
+    "detail": "25 arrows rows shown at once"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Technical toggle keeps the state and shows raw keys only on demand",
+    "ok": true,
+    "ms": 130,
+    "detail": "26 story steps / 51 technical steps; raw keys only in technical mode"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "State panel collapses and reopens; diagram ~75 %",
+    "ok": true,
+    "ms": 69,
+    "detail": "diagram 73% of the width with the panel open"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Keyboard controls",
+    "ok": true,
+    "ms": 68,
+    "detail": "\u2192 \u2190 End Home O S Esc"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Fullscreen button",
+    "ok": true,
+    "ms": 248,
+    "detail": "button calls the Fullscreen API without errors"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Every slide and step readable at 1920x1080 (no clipped caption, title, panel, label or slide text)",
+    "ok": true,
+    "ms": 9621,
+    "detail": "654 states (2 chapters + 21 scenarios, every slide and step, both modes), nothing clipped"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "Every slide and step readable at 1366x768 (no clipped caption, title, panel, label or slide text)",
+    "ok": true,
+    "ms": 9113,
+    "detail": "654 states (2 chapters + 21 scenarios, every slide and step, both modes), nothing clipped"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "1366x768: stage scales, arrow labels stay legible",
+    "ok": true,
+    "ms": 239,
+    "detail": "stage scale 0.71; arrow labels 13.5 px on screen"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "No console errors, no network requests (works offline)",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: widgets present (cache, refresh lock, local copy, space lock, permits)",
+    "ok": true,
+    "ms": 1428,
+    "detail": "9 scenarios: cache age, refresh lock, local copy, space lock, permits widgets present"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: lock widget follows Next / Previous / Reset / Autoplay",
+    "ok": true,
+    "ms": 3441,
+    "detail": "holder + FIFO line equal the model at every press, forward and back; Reset; Autoplay end: fifo 26, same 16, locktimeout 12"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: a sent notification is distinct from the channel of the next one",
+    "ok": true,
+    "ms": 1239,
+    "detail": "2 messages actually sent (Bob \u2192 Alice, Alice \u2192 Carol); the future channel labelled separately on 5 steps"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: busy shows query, reuse at 400 ms, query again after 1 s",
+    "ok": true,
+    "ms": 139,
+    "detail": "No copy on this server: PostgreSQL queried, kept for 1 s / Reused this server's copy (400 ms old, under 1 s). No PostgreSQL query / Its copy is 1.5 s old (over 1 s): PostgreSQL queried again  (Board queries to PostgreSQL from server A so far: 2)"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: 3B \"Cache write lost\" shows the PostgreSQL refusal and the refresh lock during repair",
+    "ok": true,
+    "ms": 166,
+    "detail": "refresh lock shown in 3B on 1 presses (Alice holds it during the repair); double booking refused by PostgreSQL"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: plain layer stays simple; technical layer shows keys, structures and identities",
+    "ok": true,
+    "ms": 2564,
+    "detail": "plain: no keys or commands; technical: keys, structure types, identity table (user / instance / client / thread / permit id)"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: panel has no sideways overflow at 1920x1080 (both modes, every step)",
+    "ok": true,
+    "ms": 6986,
+    "detail": "620 panel states, no sideways overflow; tallest panel: plain 1.51, technical 1.88 screens"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: panel has no sideways overflow at 1366x768 (both modes, every step)",
+    "ok": true,
+    "ms": 6790,
+    "detail": "620 panel states, no sideways overflow; tallest panel: plain 1.51, technical 1.88 screens"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: plain-mode panel height stays close to the original page",
+    "ok": true,
+    "ms": 2656,
+    "detail": "tallest plain panel, original \u2192 v2: stale 1.00\u21921.00, busy 1.00\u21921.00, instances 1.00\u21921.24, success 1.00\u21921.04, same 1.08\u21921.16, fifo 1.23\u21921.34, locktimeout 1.08\u21921.13, permits 1.00\u21921.06, lost 1.03\u21921.19"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 demos: own Previous / Next / Reset / Play, arrow keys step first, footer moves slides",
+    "ok": true,
+    "ms": 3993,
+    "detail": "demo-cache 9 steps; demo-fair 27 steps; demo-reload 10 steps; demo-permits 10 steps: buttons, \u2190/\u2192, T, Reset, example tabs, Play/Pause, footer independent, ends hand over to the slides"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 demos: page equals the model, no clipping, at 1920x1080",
+    "ok": true,
+    "ms": 1283,
+    "detail": "112 demo steps (both modes): ZSET values, permit counter and Pub/Sub message equal the model; nothing clipped, no slide scroll, no label overlap"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 demos: page equals the model, no clipping, at 1366x768",
+    "ok": true,
+    "ms": 1221,
+    "detail": "112 demo steps (both modes): ZSET values, permit counter and Pub/Sub message equal the model; nothing clipped, no slide scroll, no label overlap"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 focus: highlighted participants follow the model on every press",
+    "ok": true,
+    "ms": 4542,
+    "detail": "header box, column background, lifeline and activation bars equal PW.SeqFocus on every press (both modes): fifo, same, busy, instances, locktimeout, lost, parallel, permits"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 focus: strong highlighting measured from computed colours (both modes)",
+    "ok": true,
+    "ms": 2039,
+    "detail": "computed colours: acting box contrast \u2265 4.5 with white text on every press, faults stay deep coral while involved (16 presses), waiting/notified filled, acting column strongest, solid activation bars"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 focus: answered requests are shown finished (3A answers carry their status in step.http)",
+    "ok": true,
+    "ms": 93,
+    "detail": "busy: every browser whose board answer (200, in step.http) arrived shows \u2713 200, never \"request sent\" alone"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: the read-only car check is invisible in Technical OFF and complete in Technical ON (rendered DOM)",
+    "ok": true,
+    "ms": 8527,
+    "detail": "car check not drawn in Technical OFF (no row, server\u2194PostgreSQL arrow, label or PostgreSQL highlight; no gap; also Overview, mode switching, Previous, Reset, Autoplay); fully drawn in Technical ON: same: plain 16 presses, decision \u2192 409 adjacent (rows 23\u219224), technical SELECT at step 30; fifo: plain 26 presses, decision \u2192 409 adjacent (rows 37\u219238), technical SELECT at step 48; taken: plain 3 presses, decision \u2192 409 adjacent (rows 2\u21923), technical SELECT at step 5"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: slide navigation and demo-step navigation are named differently",
+    "ok": true,
+    "ms": 26,
+    "detail": "chapters: \"Previous slide / Next slide\"; scenarios: \"Previous / Next\"; demo buttons: \"\u25c0 Step / Step \u25b6\" in a framed \"Demo step n of N\" group"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 demos: acting caller, timing only where needed, changed structures and Pub/Sub channels (computed styles)",
+    "ok": true,
+    "ms": 456,
+    "detail": "112 demo steps: acting caller filled (text contrast \u2265 4.5), clock and time axis only on timed steps, changed structures marked, others dimmed; Pub/Sub lane and the channel concerned filled on SUBSCRIBE / UNSUBSCRIBE / PUBLISH, receivers marked, dashed border kept"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2 demos: Pub/Sub highlighting comes from the steps (fair lock, reload lock, permits)",
+    "ok": true,
+    "ms": 1,
+    "detail": "channel activity per demo (highlighted / SUBSCRIBE, UNSUBSCRIBE or PUBLISH steps): fair 15/15, reload 1/1, permits 5/5"
+  },
+  {
+    "target": "v2-single-file",
+    "test": "v2: no console errors, no network requests",
+    "ok": true,
+    "ms": 0,
+    "detail": "0 console errors, 0 network requests"
+  }
+]

@@ -1,6 +1,7 @@
-// Builds the two standalone pages: every stylesheet and script inlined, no dependencies, no external references.
+// Builds the three standalone pages: every stylesheet and script inlined, no dependencies, no external references.
 //   index.html    -> dist/parking-walkthrough.html
 //   sequence.html -> dist/parking-sequence-diagram.html
+//   sequence-v2.html -> dist/parking-sequence-diagram-v2.html   (improved state panel; the original page is unchanged)
 // Usage (from docs/presentation/interactive):  node tools/inline.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -29,3 +30,4 @@ function build(entry, outName) {
 
 build('index.html', 'parking-walkthrough.html');
 build('sequence.html', 'parking-sequence-diagram.html');
+build('sequence-v2.html', 'parking-sequence-diagram-v2.html');

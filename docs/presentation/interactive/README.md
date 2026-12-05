@@ -56,6 +56,58 @@ Chapters 1 and 2 are short slide decks in the same player: Next/Previous/Autopla
 | S | focus the scenario menu |
 | F | fullscreen |
 
+### Sequence page v2 (improved state panel)
+
+`dist/parking-sequence-diagram-v2.html` (source `sequence-v2.html`) is the same page with a visual state panel for
+3A and 3B. It is a separate file; the original page is unchanged. It loads every original file plus
+`js/seq/v2-scenarios.js`, `js/seq/v2-state.js` and `css/sequence-v2.css`:
+
+- 3A: cache age against the 60 s refresh interval, the refresh lock (holder, lease left, the `tryLock(0 s, 10 s)`
+  result, why there is no line), each server's local copy (age against 1 s, reused or queried, queries so far). In
+  technical mode it also shows the `ReentrantLock` + double check path. "Refresh already running elsewhere" gets one
+  more request 1.5 s later, so the local copy is seen expiring (query, reuse, query again). This is the only
+  simulation change.
+- 3B: the space lock's holder (lease left) and FIFO line (position, own 10 s wait); tryLock, unlock, sent messages,
+  timeouts and ended leases; permits (in use, free, lease left, tryAcquire / tryRelease); the refresh lock during the
+  "Cache write lost" repair.
+- Technical mode: keys, HASH fields, LIST members, ZSET members and scores (the fair-lock score is Redisson's cleanup
+  time, not the caller's deadline), the permit STRING, the channel of a sent message (`0`), and an identity table
+  (user, Cloud Run instance, Redisson client, thread, permit id; client and thread ids are illustrative).
+
+- Who is doing what (`js/seq/v2-focus.js`): each participant's header box, column, lifeline and activation bar show
+  its state, worked out from the steps and snapshots: acting (box filled teal, white text; solid activation bar),
+  involved, waiting (lock line or permit), notified, working, done, failed, idle. An infrastructure fault (Redis down
+  or full, disk full, a crashed server) stays deep coral even while involved. Request colours stay the same. Under
+  each header box, a short chip per request shows its state (a board request ends "✓ 200", read from its HTTP
+  line). In plain mode the chips replace a Requests list; in technical mode the panel also has a Now / Requests /
+  Next block.
+- Plain mode does not draw the read-only check of the car that follows "Space N is already taken" (same space,
+  queue order, space already taken): the SELECT and its "space taken" verdict are technical-layer steps, so plain
+  mode shows the decision ("Space N is already taken. No booking transaction needed.", with the agreed note) and
+  then the 409. The technical layer shows the SELECT, its arrows and PostgreSQL as before. A check that finds
+  something else (not your car, the car holds another space, a repeat) stays visible. No step, snapshot, SQL or
+  outcome changes.
+- Technical mode stays short: structures the step did not touch show only their keys, with values in a fold.
+- Chapter 2 has four interactive Redis demos (`js/seq/v2-redis.js` models the Redisson 4.8.0 scripts;
+  `js/seq/v2-demos.js` draws them), each right after the slide it explains: cache, fair lock (12 main steps, plus
+  three extra examples: a caller gives up, the lease ends, a waiter's server crashes), reload lock (wait 0, no line)
+  and permits (lazy reclaim; counter + every ZSET entry = 10; no FIFO). Each demo has its own Previous / Next /
+  Reset / Play buttons ("◀ Step", "Step ▶", in a framed "Demo step n of N" group). The acting caller's card is
+  filled; changed structures are marked (old value struck through) and the others step back. The Pub/Sub lane
+  (dashed: a channel stores nothing) is filled on a step that subscribes, unsubscribes or publishes, read from the
+  step's listeners before and after and its message; the channel concerned is filled strongly and named (SUBSCRIBE,
+  UNSUBSCRIBE, PUBLISH), the servers that receive a message are marked, and other channels step back. A message only
+  wakes a server: it hands over no lock and no permit. The clock, the "What
+  happens when" axis and the callers' time limits appear only on steps where a time explains something (giving up,
+  a lease or permit ending, a stale entry, cache freshness). Owner ids, permit ids, Redis commands and score
+  calculations are folded in technical mode. ← and → step the demo first; at its last step → goes to the next
+  slide. The footer buttons always change slides and say so ("Previous slide / Next slide").
+
+Tests: `node --test tests/model/sequence-v2.test.mjs tests/model/sequence-v2-demos.test.mjs` and
+`../demo/.work/venv/Scripts/python.exe -I tests/browser/run_sequence_v2_tests.py` (runs the whole sequence suite on v2
+plus the v2 checks, at 1920×1080 and 1366×768; screenshots of every scenario and every demo step go to
+`test-output/sequence-v2/screens`).
+
 `sequence.html#fifo` opens a scenario directly (any id from `js/seq/scenarios.js`); `#keys` and `#structures` open
 chapters 1 and 2.
 
@@ -136,7 +188,11 @@ css/sequence.css      sequence-diagram page styles
 js/seq/               scenarios (compose js/model; no business rules), diagram (SVG layout), state (panel),
                       chapters (slides of chapters 1-2), app (player)
 css/chapters.css      chapter 1-2 slide styles
-tools/inline.mjs      builds both dist/ files
+sequence-v2.html      improved sequence page shell (adds the three files below to the original page)
+js/seq/v2-*.js        v2 only: the extra busy request (v2-scenarios), the visual state panel (v2-state),
+                      participant highlighting (v2-focus), Redis-level model (v2-redis), chapter 2 demos (v2-demos)
+css/sequence-v2.css   v2 only: state panel widgets
+tools/inline.mjs      builds the three dist/ files
 tests/model/          node --test (no dependencies)
 tests/browser/        Playwright checks (uses the existing demo venv)
 test-output/          screenshots and the last test report
