@@ -1,6 +1,13 @@
-# Local development against docker-compose PostgreSQL.
+# Local development against docker-compose PostgreSQL and Redis.
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/parking
+    url: jdbc:postgresql://localhost:15432/parking
     username: parking
     password: parking
+
+parking:
+  reservation:
+    # Open all day for local testing (same rules, tomorrow's date only). GCP keeps the 20:00 default from application.yaml.
+    open-time: ${RESERVATION_OPEN_TIME:00:00}
+  redis:
+    password: ${REDIS_PASSWORD:parking}
