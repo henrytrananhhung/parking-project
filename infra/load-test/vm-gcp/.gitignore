@@ -1,0 +1,5 @@
+# vm-load-test.ps1 session state: the active run, the last k6 end time, and short-lived staging copies of the
+# load-test tokens (deleted after each upload). Never commit.
+.session/
+# Load-test results (also covered by the repository's infra/load-test/*/results/ rule).
+results/

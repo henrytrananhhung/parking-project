@@ -1,13 +1,35 @@
+# Docker build context: only Dockerfile, backend/ and frontend/ sources are needed.
 .git
 .idea
 .vscode
-**/node_modules
-frontend/dist
-frontend/.angular
-backend/.gradle
-backend/build
-backend/bin
-backend/src/main/resources/static
+.claude
 docs
 infra
+# Already covered by "infra" above; listed so that narrowing that rule can never put them in an image:
+# load-test bearer tokens and session state, load-test results, smoke-test account names.
+infra/load-test/gcp/.session
+infra/load-test/*/results
+infra/operations/smoke-test-accounts.log
 *.md
+*.log
+
+# Build output / dependencies (rebuilt inside the image)
+**/node_modules
+**/build
+**/.gradle
+backend/bin
+frontend/dist
+frontend/.angular
+backend/src/main/resources/static
+
+# Secrets must never enter an image
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.jks
+*-key.json
+*service-account*.json
+credentials.json
